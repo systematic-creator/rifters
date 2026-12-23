@@ -1,4 +1,6 @@
 --!strict
+local Actions = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -10,40 +12,52 @@ local Device = require(script.Parent:WaitForChild("Device"))
 local Nav = require(script.Parent:WaitForChild("Nav"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 
-local Model = require(Shared:WaitForChild("CharacterSheetModel"))
+local Controls = require(Shared:WaitForChild("Controls"))
+local Menu = require(Shared:WaitForChild("CharacterMenuModel"))
 local CharacterSheet = {}
 function CharacterSheet.mount(gui: Instance, player: Player)
-	local panel = Ui.panel(gui, UDim2.fromOffset(420, 460), UDim2.fromScale(0, 0))
+	-- Dock the outer frame in HUD units. Scale its contents independently
+	-- so small HUD settings never shrink a tap target below 44 pixels.
+	local frame = Ui.make("Frame", { BackgroundTransparency = 1, Parent = gui })
+	local panel = Ui.panel(frame, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
 	panel.Visible = false
-	Ui.make("UISizeConstraint", { MaxSize = Vector2.new(440, 460), Parent = panel })
+	local zoom = Ui.make("UIScale", { Parent = panel })
 	local function place()
 		local w, h = Device.screen()
 		local scale = math.max(0.1, Device.hudScale)
+		local factor = math.max(1, scale)
 		if Device.mode == "touch" then
 			local rect =
 				InputMode.panelRect({}, w, h, Device.mode, Device.settings.buttonScale, Device.settings.leftHanded)
-			local width = math.min(rect.w / scale, 440)
-			panel.Size = UDim2.fromOffset(width, math.min(460, h / scale - 16))
-			panel.AnchorPoint = Vector2.new(0, 0.5)
-			panel.Position = UDim2.new(0, rect.x / scale + (rect.w / scale - width) / 2, 0.5, 0)
+			local width = rect.w / scale
+			frame.Size = UDim2.fromOffset(width, math.min(460 * factor, h - 16) / scale)
+			frame.AnchorPoint = Vector2.new(0, 0.5)
+			frame.Position = UDim2.new(0, rect.x / scale, 0.5, 0)
 		else
 			-- same dock as the hub panels: inside the title-safe area, clear of the gear
 			-- button and the controller hints
 			local hints = Device.mode == "gamepad" and Device.settings.showHints
 			local rect = SafeArea.dockRight(
 				Device.safeArea(),
-				420 * scale,
-				460 * scale,
-				440 * scale,
-				460 * scale,
+				500 * factor,
+				460 * factor,
+				500 * factor,
+				460 * factor,
 				SafeArea.TopReserve * scale,
 				if hints then SafeArea.HintReserve * scale else 0
 			)
 			local r = Device.toSafeFrame(rect)
-			panel.Size = UDim2.fromOffset(r.w, r.h)
-			panel.AnchorPoint = Vector2.new(0, 0)
-			panel.Position = UDim2.fromOffset(r.x, r.y)
+			frame.Size = UDim2.fromOffset(r.w, r.h)
+			frame.AnchorPoint = Vector2.new(0, 0)
+			frame.Position = UDim2.fromOffset(r.x, r.y)
 		end
+		-- Leave room for six rows even with controller hints on a short TV.
+		factor = math.min(factor, frame.Size.Y.Offset * scale / 340)
+		if Device.mode == "touch" then
+			factor = math.min(factor, frame.Size.X.Offset * scale / 360)
+		end
+		zoom.Scale = math.max(1, factor) / scale
+		panel.Size = UDim2.fromScale(1 / zoom.Scale, 1 / zoom.Scale)
 	end
 	place()
 	Device.onChange(place)
@@ -59,9 +73,10 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		Nav.close("character")
 	end)
 	close.Position = UDim2.new(1, -touch, 0, 0)
+	local contentTop = 2 * touch + 6
 	local track = Ui.make("Frame", {
 		Parent = panel,
-		Position = UDim2.fromOffset(0, touch + 6),
+		Position = UDim2.fromOffset(0, contentTop + 4),
 		Size = UDim2.new(1, 0, 0, 5),
 		BackgroundColor3 = Ui.Colors.Surface,
 		BorderSizePixel = 0,
@@ -70,22 +85,32 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 	local body = Ui.make("Frame", {
 		Parent = panel,
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(0, touch + 16),
-		Size = UDim2.new(1, 0, 1, -2 * touch - 24),
+		Position = UDim2.fromOffset(0, contentTop + 12),
+		Size = UDim2.new(1, 0, 1, -contentTop - touch - 18),
 	})
 	local index = 1
 	local state: any = nil
-	local counter = Ui.label(panel, "", UDim2.new(0.28, 0, 0, touch))
-	counter.Position = UDim2.new(0.36, 0, 1, -touch)
+	local tab = Menu.Tabs[1]
+	local buttons: { [string]: TextButton } = {}
+	local marks: { [string]: Frame } = {}
+	local footer = Ui.make("Frame", {
+		Parent = panel,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, touch),
+		Position = UDim2.new(0, 0, 1, -touch),
+	})
+	local counter = Ui.label(footer, "", UDim2.new(0.28, 0, 0, touch))
+	counter.Position = UDim2.fromScale(0.36, 0)
 	local function render(step: number)
-		local sheet = Model.build(state, player:GetAttribute("Class"))
-		local total = #sheet.pages
+		local pages, progress = Menu.build(tab, state, player:GetAttribute("Class"))
+		local total = #pages
 		index = (index - 1 + step) % total + 1
-		local page = sheet.pages[index]
+		local page = pages[index]
 		heading.Text = page.name
+		footer.Visible = total > 1
 		counter.Text = `{index} / {total}`
-		track.Visible = index == 1 and sheet.progress ~= nil
-		fill.Size = UDim2.fromScale(sheet.progress or 0, 1)
+		track.Visible = index == 1 and progress ~= nil
+		fill.Size = UDim2.fromScale(progress or 0, 1)
 		Ui.clear(body)
 		for i, row in page.rows do
 			local label = Ui.label(
@@ -98,14 +123,60 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		end
 	end
 	local size = UDim2.new(0.36, 0, 0, touch)
-	local previous = Ui.button(panel, "Previous", size, function()
+	Ui.button(footer, "Previous", size, function()
 		render(-1)
 	end)
-	previous.Position = UDim2.new(0, 0, 1, -touch)
-	local forward = Ui.button(panel, "Next", size, function()
+	local forward = Ui.button(footer, "Next", size, function()
 		render(1)
 	end)
-	forward.Position = UDim2.new(0.64, 0, 1, -touch)
+	forward.Position = UDim2.fromScale(0.64, 0)
+	local function selectTab(id: string)
+		tab = id
+		index = 1
+		for key, mark in marks do
+			mark.Visible = key == tab
+		end
+		render(0)
+		Nav.refocus("character")
+	end
+
+	-- Give the longer captions more room at the console text floor.
+	local edges = { 0, 0.29, 0.54, 0.82, 1 }
+	for i, id in Menu.Tabs do
+		local button = Ui.button(panel, Menu.Labels[id], UDim2.new(edges[i + 1] - edges[i], -4, 0, touch), function()
+			selectTab(id)
+		end)
+		button.Position = UDim2.new(edges[i], 2, 0, touch + 4)
+		button.TextWrapped = false
+		buttons[id] = button
+		marks[id] = Ui.make("Frame", {
+			Parent = button,
+			BorderSizePixel = 0,
+			BackgroundColor3 = Ui.Colors.Accent,
+			Position = UDim2.new(0, 6, 1, -5),
+			Size = UDim2.new(1, -12, 0, 3),
+		})
+	end
+
+	local keys: { Enum.KeyCode } = {}
+	for _, name in Controls.bindKeys("tabs") do
+		table.insert(keys, (Enum.KeyCode :: any)[name])
+	end
+	local function switchTab(_, inputState: Enum.UserInputState, input: InputObject)
+		local selected = GuiService.SelectedObject
+		if not panel.Visible or (selected and not selected:IsDescendantOf(panel)) then
+			return Enum.ContextActionResult.Pass
+		end
+		if inputState == Enum.UserInputState.Begin then
+			selectTab(Menu.step(tab, if input.KeyCode == keys[1] then -1 else 1))
+		end
+		return Enum.ContextActionResult.Sink
+	end
+	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not panel.Visible then
+			Actions:UnbindAction("EX_CharacterTabs")
+		end
+	end)
 	local function refresh()
 		if panel.Visible then
 			render(0)
@@ -118,18 +189,26 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 			refresh()
 		end,
 		open = function()
-			index = 1
-			render(0)
+			selectTab(Menu.Tabs[1])
 			panel.Visible = true
 			Nav.open("character", {
 				root = panel,
-				first = forward,
+				first = function()
+					return buttons[tab]
+				end,
 				trap = true,
-				hints = { "select", "back" },
+				hints = Controls.PanelHints,
 				onClose = function()
 					panel.Visible = false
 				end,
 			})
+			Actions:BindActionAtPriority(
+				"EX_CharacterTabs",
+				switchTab,
+				false,
+				Enum.ContextActionPriority.High.Value + 1,
+				table.unpack(keys)
+			)
 		end,
 	}
 end
