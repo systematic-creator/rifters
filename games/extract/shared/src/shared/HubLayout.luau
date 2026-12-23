@@ -181,8 +181,13 @@ end
 -- Homestead Isle (OT-184; docs/base_plots.md section 2): a terrain island south of the plaza,
 -- reached by a plank bridge from behind the vault, with 14 plot slots on a ring around a small
 -- commons. Built by places/hub/src/server/HubHomestead.luau (not one of `Islands`: the faction
--- code walks those). `isle` has the Island fields HubTerrainShape reads. H13 moves the isle
--- about 55 studs closer (hub.md D3): change `isle.z` and the bridge's `to.z` here only.
+-- code walks those). `isle` has the Island fields HubTerrainShape reads.
+--
+-- H13 (hub.md D3): the isle moved 55 studs closer, z 370 -> 315. Straight in it would sit 2 studs
+-- from the cartoon island (needs 15) and reach into the main island's terrain chunks (its bounds
+-- must start at z 192 or later), so it also moved 10 studs east, to x 10, and its radius went from
+-- 128 to 122 with the flat top at 121.5 (the slot corners reach 121.34). The bridge stays straight
+-- along +z: it leaves the south rim at x 10 and is about 41 studs long.
 --
 -- The slots: 36 x 36 build areas (40 studs high) facing the commons. On a ring of radius 90,
 -- 14 of them would overlap at their inner corners (two neighbours meet once the step is under
@@ -194,11 +199,11 @@ do
 		id = "homestead",
 		kind = "faction", -- the faction islands' materials (ground over rock); never in `Islands`
 		order = 0,
-		x = 0,
+		x = 10,
 		y = -4,
-		z = 370,
-		radius = 128,
-		flatRadius = 124,
+		z = 315,
+		radius = 122,
+		flatRadius = 121.5,
 		outlineNoise = 1,
 		lip = 3,
 		lipDrop = 2,
@@ -237,8 +242,8 @@ do
 		-- the plank bridge: from the crest of the main island's south rim behind the vault (its
 		-- grass rises to about y 1 at z 158, then the lip drops away) to the isle's flat top
 		bridge = {
-			from = { x = 0, y = 1, z = 158 },
-			to = { x = 0, y = isle.y, z = isle.z - isle.flatRadius + 6 },
+			from = { x = isle.x, y = 1, z = 158 },
+			to = { x = isle.x, y = isle.y, z = isle.z - isle.flatRadius + 6 },
 			width = 8,
 		},
 		-- the commons in the middle: signpost, plot board and benches

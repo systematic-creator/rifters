@@ -280,6 +280,8 @@ export type Chunk = { x: number, y: number, z: number, core: number, rocks: { Ro
 
 -- 12-16 floating rock chunks around the main island: a terrain core (FillBall, radius
 -- `core`) with 2-4 Slate parts on it. Never over an island or a bridge.
+local moveDebrisOffHomestead: (layout: any, out: { Chunk }) -> ()
+
 function HubTerrainShape.debris(layout: any): { Chunk }
 	local cfg = layout.Debris
 	local rand = generator(9001)
@@ -313,7 +315,67 @@ function HubTerrainShape.debris(layout: any): { Chunk }
 			table.insert(out, { x = x, y = y, z = z, core = core, rocks = rocks })
 		end
 	end
+	moveDebrisOffHomestead(layout, out)
 	return out
+end
+
+-- Homestead Isle (hub D3) moved 55 studs closer, onto three debris chunks: one floating over the
+-- isle, one just under its keel and one near its north-east rim. Those chunks (and any within DebrisClearance of
+-- the isle's bounds or its bridge) move to the next free spot from a generator of their own, so
+-- every other chunk keeps its place. Runs after the main draw, which is unchanged.
+local function hitsHomestead(layout: any, c: Chunk): boolean
+	local hs = layout.Homestead
+	if not hs then
+		return false
+	end
+	local size = c.core + 6
+	local isle = hs.isle
+	local d = math.sqrt((c.x - isle.x) ^ 2 + (c.z - isle.z) ^ 2)
+	local b = HubTerrainShape.bounds(isle)
+	if d < (b[2] - b[1]) / 2 + size + HubTerrainShape.DebrisClearance then
+		return true
+	end
+	return HubTerrainShape.segmentDistance(c.x, c.z, hs.bridge.from, hs.bridge.to)
+		< size + HubTerrainShape.DebrisClearance
+end
+
+moveDebrisOffHomestead = function(layout: any, out: { Chunk })
+	local cfg = layout.Debris
+	local rand = generator(9002)
+	for _, c in out do
+		if hitsHomestead(layout, c) then
+			local placed = false
+			local tries = 0
+			while not placed and tries < 2000 do
+				tries += 1
+				local theta = rand() * 2 * math.pi
+				local r = range(rand, cfg.minRadius, cfg.maxRadius)
+				local x = layout.RingCentre.x + r * math.cos(theta)
+				local z = layout.RingCentre.z + r * math.sin(theta)
+				local y = range(rand, cfg.minY, cfg.maxY)
+				local size = c.core + 6
+				local free = clearOfLand(layout, x, z, size)
+					and not HubTerrainShape.crossesHorizon(y, size, r)
+					and not hitsHomestead(layout, { x = x, y = y, z = z, core = c.core, rocks = {} })
+				for _, other in out do
+					if other ~= c then
+						local dx, dy, dz = x - other.x, y - other.y, z - other.z
+						if math.sqrt(dx * dx + dy * dy + dz * dz) < size + other.core + 6 then
+							free = false
+						end
+					end
+				end
+				if free then
+					local mx, my, mz = x - c.x, y - c.y, z - c.z
+					c.x, c.y, c.z = x, y, z
+					for _, rock in c.rocks do
+						rock.x, rock.y, rock.z = rock.x + mx, rock.y + my, rock.z + mz
+					end
+					placed = true
+				end
+			end
+		end
+	end
 end
 
 -- 6 distant chunks (parts only, 4-8 Slate wedges each) for depth against the stars.
