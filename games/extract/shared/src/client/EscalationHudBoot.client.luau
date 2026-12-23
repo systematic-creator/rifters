@@ -69,7 +69,9 @@ local function boot(gui: Instance)
 		return
 	end
 	booted = true
-	local ok, err = pcall(start, gui)
+	local ok, err = pcall(function()
+		start(gui)
+	end)
 	if not ok then
 		warn(`[EX] escalation HUD failed: {err}`)
 	end
