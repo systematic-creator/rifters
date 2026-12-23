@@ -72,13 +72,49 @@ return function(_ExtractTestCtx)
 			near(tiered.finishValue[map.id], Sim.bossFinishValue(data, map), map.id .. " finish value")
 		end
 		check(data.finishValue == nil, "the live data keeps the D31 grant")
-		local base = Sim.run(data, 12, 20)
-		local after = Sim.run(tiered, 12, 20)
-		for i, row in Sim.compareBossTiers(base, after) do
-			eq(base.archetypes[i].totals.raids, after.archetypes[i].totals.raids, row.id .. ": the same raids")
-			check(row.finishLootAfter <= row.finishLootBefore, row.id .. ": D105 pays less finish loot than D31")
-			check(row.earlierDays <= 1, row.id .. ": no tier or offer more than a day earlier")
-			eq(row.crossed, 0, row.id .. ": nothing newly reached by most")
+		-- OT-144: the Rust Lands map (dust_creek) now has two regions with their own loot tables.
+		-- A raid plays one region (and walks into its neighbour), and the sim draws every search
+		-- from one map-wide pool, so the pacing check runs once per region loot pool: Dust Creek's
+		-- own spots, then Rust Junction's postapoc spots. Other maps are checked whole, as before.
+		local pools: { { label: string, data: any, tiered: any } } = { { label = "", data = data, tiered = tiered } }
+		local dustIndex: number? = nil
+		for i, map in data.maps do
+			if map.id == "dust_creek" then
+				dustIndex = i
+			end
+		end
+		if dustIndex then
+			local own, rust = {}, {}
+			for _, spot in data.maps[dustIndex].spots do
+				table.insert(if string.sub(spot, 1, 9) == "postapoc_" then rust else own, spot)
+			end
+			if #rust > 0 then
+				pools = {}
+				for _, pool in { { "dust_creek region: ", own }, { "rust_junction region: ", rust } } do
+					local d = table.clone(data)
+					d.maps = table.clone(data.maps)
+					d.maps[dustIndex] = table.clone(data.maps[dustIndex])
+					d.maps[dustIndex].spots = pool[2]
+					table.insert(pools, { label = pool[1], data = d, tiered = Sim.withBossTiers(d) })
+				end
+			end
+		end
+		for _, pool in pools do
+			local base = Sim.run(pool.data, 12, 20)
+			local after = Sim.run(pool.tiered, 12, 20)
+			for i, row in Sim.compareBossTiers(base, after) do
+				eq(
+					base.archetypes[i].totals.raids,
+					after.archetypes[i].totals.raids,
+					pool.label .. row.id .. ": the same raids"
+				)
+				check(
+					row.finishLootAfter <= row.finishLootBefore,
+					pool.label .. row.id .. ": D105 pays less finish loot than D31"
+				)
+				check(row.earlierDays <= 1, pool.label .. row.id .. ": no tier or offer more than a day earlier")
+				eq(row.crossed, 0, pool.label .. row.id .. ": nothing newly reached by most")
+			end
 		end
 	end)
 end

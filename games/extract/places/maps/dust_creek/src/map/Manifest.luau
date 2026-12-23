@@ -93,7 +93,7 @@ return {
 	description = "Pick through an abandoned gold-rush town, then get out with what you can carry.",
 	author = "(RW)dum",
 	version = "0.1.0",
-	size = { x = 600, z = 450 },
+	size = { x = 1480, z = 450 },
 	playerCap = 4,
 	-- OT-210 (docs/rift_points.md section 10): one region and its four rift points, on the old
 	-- S1 to S4 trail entries. The extracts stay as field exits.
@@ -104,7 +104,7 @@ return {
 			genre = "western",
 			origin = { 0, 0, 0 },
 			size = { 600, 450 },
-			neighbors = {},
+			neighbors = { "rust_junction" },
 			unlock = { kind = "open" },
 			tier = 1, -- a starter region: enemy levels 1 to 8 (OT-191, enemy_levels.md section 2)
 			levelBand = { 1, 8 },
@@ -114,6 +114,27 @@ return {
 				{ id = "south_track", name = "South Track", blurb = "Open ground by the rail line.", default = true },
 				{ id = "rail_siding", name = "Rail Siding", blurb = "Between the old freight cars." },
 			},
+		},
+		{
+			id = "rust_junction",
+			name = "Rust Junction",
+			genre = "postapoc",
+			origin = { 520, 0, 0 },
+			size = { 440, 360 },
+			neighbors = { "dust_creek" },
+			unlock = { kind = "open" },
+			tier = 1,
+			levelBand = { 1, 8 },
+			rifts = {
+				{
+					id = "rust_junction_interchange",
+					name = "Interchange Ramp",
+					blurb = "Below the fallen highway spans.",
+					default = true,
+				},
+				{ id = "rust_junction_scrapyard", name = "Scrapyard Gate", blurb = "By the fenced scrap rows." },
+				{ id = "rust_junction_convoy", name = "Convoy Halt", blurb = "Beside the stalled convoy." },
+			} :: { { id: string, name: string, blurb: string, default: boolean? } },
 		},
 	},
 	raidSeconds = 660,

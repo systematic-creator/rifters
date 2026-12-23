@@ -30,12 +30,13 @@ return function(_ExtractTestCtx)
 		test("OT-210 Dust Creek: one open western region with four rifts, South Track the default", function()
 			local ok, errs = ManifestSchema.validate(manifest, ItemDb, LootTables, LightingPresets, killerIds, Sounds)
 			check(ok, "manifest valid: " .. table.concat(errs, "; "))
-			eq(#manifest.regions, 1, "one region")
+			-- OT-144: Rust Junction joined as the second region; Dust Creek stays the first (default).
+			eq(#manifest.regions, 2, "one region")
 			local region = manifest.regions[1]
 			eq(region.id, "dust_creek", "region id is the map id")
 			eq(region.genre, "western", "western")
 			eq(region.unlock.kind, "open", "open")
-			eq(#region.neighbors, 0, "no neighbours")
+			eq(table.concat(region.neighbors, ","), "rust_junction", "no neighbours")
 			eq(`{region.size[1]}x{region.size[2]}`, "600x450", "size (OT-271 expansion)")
 			eq(#region.rifts, 4, "four rifts")
 			for i, w in want do
@@ -91,6 +92,10 @@ return function(_ExtractTestCtx)
 			end
 			local extracts, spawns = 0, 0
 			for _, d in map:GetDescendants() do
+				-- OT-144: Rust Junction's own field exit is not one of Dust Creek's.
+				if d:FindFirstAncestor("rust_junction") then
+					continue
+				end
 				if d:IsA("BasePart") and d:HasTag("EX_Extract") then
 					extracts += 1
 				elseif d:IsA("BasePart") and d:HasTag("EX_RaidSpawn") then

@@ -30,7 +30,8 @@ return function(_ExtractTestCtx)
 	local function tagged(tag: string)
 		local out = {}
 		for _, m in scene:GetDescendants() do
-			if m:IsA("BasePart") and m:HasTag(tag) then
+			-- OT-144: Dust Creek's own markers only; Rust Junction lives under Regions/rust_junction.
+			if m:IsA("BasePart") and m:HasTag(tag) and m:FindFirstAncestor("rust_junction") == nil then
 				table.insert(out, m)
 			end
 		end

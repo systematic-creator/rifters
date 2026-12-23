@@ -663,6 +663,16 @@ return function(_ExtractTestCtx)
 			if type(manifest.regions) == "table" and #manifest.regions > 1 and regionsFolder then
 				for _, region in manifest.regions do
 					local folder = regionsFolder:FindFirstChild(region.id)
+					-- OT-144: Dust Creek, the default region, still builds at the map root (its build is
+					-- unchanged), so its scope is the whole map without the other regions' folders.
+					if folder == nil and region.id == id then
+						local own = root:Clone()
+						local ownRegions = own:FindFirstChild("Regions")
+						if ownRegions then
+							ownRegions:Destroy()
+						end
+						folder = own
+					end
 					check(folder ~= nil, id .. ": region " .. tostring(region.id) .. " builds its folder")
 					if folder then
 						table.insert(scopes, { label = id .. "/" .. region.id, root = folder })
@@ -1430,7 +1440,14 @@ return function(_ExtractTestCtx)
 			build(scene, manifest)
 			local layout = {}
 			local parts, plastic, lights, neon = 0, 0, 0, 0
+			-- OT-144: Dust Creek's own parts only; Rust Junction (Regions/rust_junction) is budgeted
+			-- as its own region.
+			local rustJunction = scene:FindFirstChild("Regions")
+			rustJunction = rustJunction and rustJunction:FindFirstChild("rust_junction")
 			for _, item in scene:GetDescendants() do
+				if rustJunction and item:IsDescendantOf(rustJunction) then
+					continue
+				end
 				if item:IsA("BasePart") then
 					parts += 1
 					check(item.Anchored, "no unanchored dressing")

@@ -274,10 +274,20 @@ return function(_ExtractTestCtx)
 		"OT-141 regions: the default region is the map id and a hostile or locked regionId falls back to it",
 		function()
 			local fixture = ot141Fixture()
-			local plain = ot141Manifest("dust_creek")
-			eq(ManifestSchema.regions(plain)[1].id, "dust_creek", "a map without regions is one region, the map id")
+			-- OT-144: Dust Creek now has a neighbour region, so Forest Cabin stands for a one-region map.
+			local plain = ot141Manifest("forest_cabin")
+			eq(ManifestSchema.regions(plain)[1].id, "forest_cabin", "a map without regions is one region, the map id")
 			eq(#ManifestSchema.regions(plain), 1, "one region")
-			eq(ManifestSchema.resolveRegion(plain, nil), "dust_creek", "no teleport data")
+			local dust = ot141Manifest("dust_creek")
+			eq(ManifestSchema.regions(dust)[1].id, "dust_creek", "Dust Creek stays the default region")
+			eq(#ManifestSchema.regions(dust), 2, "Dust Creek plus Rust Junction")
+			eq(ManifestSchema.resolveRegion(dust, nil), "dust_creek", "Dust Creek: no teleport data")
+			eq(
+				ManifestSchema.resolveRegion(dust, { regionId = "rust_junction" }),
+				"rust_junction",
+				"the open neighbour"
+			)
+			eq(ManifestSchema.resolveRegion(plain, nil), "forest_cabin", "no teleport data")
 			-- old TeleportData (before regions) still resolves
 			eq(
 				ManifestSchema.resolveRegion(fixture, { source = "hub", mapId = "slasher_town" }),
@@ -301,7 +311,11 @@ return function(_ExtractTestCtx)
 			do
 				eq(ManifestSchema.resolveRegion(fixture, hostile), "slasher_town", "hostile: " .. tostring(hostile))
 			end
-			eq(ManifestSchema.resolveRegion(plain, { regionId = "slasher_town" }), "dust_creek", "another map's region")
+			eq(
+				ManifestSchema.resolveRegion(plain, { regionId = "slasher_town" }),
+				"forest_cabin",
+				"another map's region"
+			)
 			-- the raid server and the teleport use it; nothing else reads TeleportData
 			local raid = fs.readFile(GAME .. "/shared/src/server/RaidManager.luau")
 			check(string.find(raid, "ManifestSchema.resolveRegion(", 1, true) ~= nil, "RaidManager resolves the region")
@@ -362,8 +376,12 @@ return function(_ExtractTestCtx)
 			local want = {}
 			for _, r in ManifestSchema.regions(manifest) do
 				table.insert(want, r.id)
-				if r.genre then
+				-- OT-144: Rust Junction is the post-apocalyptic region of the western Rust Lands map
+				-- (D120); every other region keeps its map's genre.
+				if r.genre and r.id ~= "rust_junction" then
 					eq(r.genre, m.genre, `{m.id}: region {r.id} genre matches MapList`)
+				elseif r.id == "rust_junction" then
+					eq(r.genre, "postapoc", "rust_junction is the post-apocalyptic region")
 				end
 			end
 			eq(table.concat(m.regions, ","), table.concat(want, ","), m.id .. ": regions summary")
@@ -386,8 +404,11 @@ return function(_ExtractTestCtx)
 			local map, manifest = RaidMapBudget.buildMap(id)
 			local rows = RaidMapBudget.regions(map, manifest)
 			map:Destroy()
-			eq(#rows, 1, id .. ": one region")
-			eq(#rows[1].issues, 0, id .. ": within the region and window caps")
+			-- OT-144: the Rust Lands map (dust_creek) now has two regions, Dust Creek and Rust Junction.
+			eq(#rows, if id == "dust_creek" then 2 else 1, id .. ": one region")
+			for _, row in rows do
+				eq(#row.issues, 0, id .. "/" .. row.id .. ": within the region and window caps")
+			end
 		end
 		local rows, ok = RaidMapBudget.report()
 		check(ok, rows)

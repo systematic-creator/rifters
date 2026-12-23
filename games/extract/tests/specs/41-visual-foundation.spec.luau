@@ -267,8 +267,11 @@ return function(_ExtractTestCtx)
 		build(root, manifest)
 		local counts: { [string]: number } = {}
 		local parts = 0
+		-- OT-144: count Dust Creek only; Rust Junction (Regions/rust_junction) has its own budget.
+		local rustJunction = root:FindFirstChild("Regions")
+		rustJunction = rustJunction and rustJunction:FindFirstChild("rust_junction")
 		for _, part in root:GetDescendants() do
-			if part:IsA("BasePart") then
+			if part:IsA("BasePart") and not (rustJunction and part:IsDescendantOf(rustJunction)) then
 				parts += 1
 				local name = part.Material.Name
 				counts[name] = (counts[name] or 0) + 1

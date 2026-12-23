@@ -55,7 +55,8 @@ return function(_ExtractTestCtx)
 	local function lootSpots(root: any): ({ any }, { any })
 		local markers, spots = {}, {}
 		for _, node in root:GetDescendants() do
-			if node:HasTag("EX_LootSpawn") then
+			-- OT-144: Dust Creek's loot spots only; Rust Junction (Regions/rust_junction) adds its own.
+			if node:HasTag("EX_LootSpawn") and node:FindFirstAncestor("rust_junction") == nil then
 				local p = node.CFrame.Position
 				local t = node:GetAttribute("LootTable")
 				table.insert(markers, node)
@@ -1229,7 +1230,18 @@ return function(_ExtractTestCtx)
 
 	test("OT-116 Dust Creek interiors leave the original mobile limits unchanged", function()
 		local RaidMapBudget = luau.load(fs.readFile(GAME .. "/tools/map_budget.luau"))("module")
+		-- OT-144: Dust Creek's own region row (its parts plus shared parts), not the whole map,
+		-- which now also holds Rust Junction.
+		local map, builtManifest = RaidMapBudget.buildMap("dust_creek")
 		local budget = RaidMapBudget.build("dust_creek")
+		for _, row in RaidMapBudget.regions(map, builtManifest) do
+			if row.id == "dust_creek" then
+				budget = table.clone(budget)
+				budget.parts, budget.lights = row.stats.parts, row.stats.lights
+				budget.neon, budget.transparent = row.stats.neon, row.stats.transparent
+			end
+		end
+		map:Destroy()
 		eq(#RaidMapBudget.violations(budget), 0, "map budget")
 		check(budget.parts > 2639 and budget.parts <= 2639 + 700, "part allowance includes the searchable containers")
 		eq(budget.lights, 10, "same lights")
@@ -1835,7 +1847,18 @@ return function(_ExtractTestCtx)
 		eq(#dustManifest.containers, 18, "15 indoors and three shelters")
 		eq(next(sites), nil, "no empty shelters")
 		local RaidMapBudget = luau.load(fs.readFile(GAME .. "/tools/map_budget.luau"))("module")
+		-- OT-144: Dust Creek's own region row (its parts plus shared parts), not the whole map,
+		-- which now also holds Rust Junction.
+		local map, builtManifest = RaidMapBudget.buildMap("dust_creek")
 		local stats = RaidMapBudget.build("dust_creek")
+		for _, row in RaidMapBudget.regions(map, builtManifest) do
+			if row.id == "dust_creek" then
+				stats = table.clone(stats)
+				stats.parts, stats.lights = row.stats.parts, row.stats.lights
+				stats.neon, stats.transparent = row.stats.neon, row.stats.transparent
+			end
+		end
+		map:Destroy()
 		eq(#RaidMapBudget.violations(stats), 0, "existing limits")
 		check(stats.parts <= 2792 + 500, "shelter part allowance (OT-271 outer ring)")
 		eq(stats.lights, 10, "no new lights")
