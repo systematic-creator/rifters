@@ -2,6 +2,18 @@
 
 Notable changes to Rifters (repo `systematic-creator/rbx-dev-studio`), grouped into versions. Newest first. Dates are America/New_York (ET).
 
+## v0.09 — Public Rifters Batch: Quest Chains, Hub Move, Rust Junction (Dec 23, 2026 · PRs #1–#8)
+
+- First batch shipped on the public `systematic-creator/rifters` repo: quest chains for four worlds, the Homestead Isle hub move, two hub/raid HUD fixes and a new Rust Lands region.
+- Cartoon (Wacky World) quest chains (`OT-258`, PR #1): the Toon Brigade's four questlines, *Wind Down the Mayor*, *Assembly Line Panic*, *Lost and Found* and *High Tea at the Cloud Docks*, brought over from the earlier private-repo work. No cartoon map is registered yet, so these steps are valid but not offered until one exists.
+- Rust Lands quest chains (`OT-256`, PR #2): two Dust Creek questlines for the Ashfall Union contract board, *Water for Dust Creek* and *The Assay Ledger*.
+- Homestead Isle moved 55 studs closer to the hub (hub D3, PR #3): the 14 plot pads and Rift Anchors sit nearer, so players walk a shorter plank bridge (about 41 studs instead of about 94). Floating debris that would overlap the moved isle or bridge is moved aside.
+- Fantasy (Sundered Realm) quest chains (`OT-260`, PR #4): three questlines for The Gilded Oath, *The Fallen Vigil*, *Stones That Remember* and *The Market of Emberfall*. They are offered once a Sundered Realm map is registered.
+- Neon Spire quest chains (`OT-262`, PR #5): four questlines, *Static in the Undercity* (Neon Syndicate), *The Elevator Key*, *Dead Decks* and *Lights in the Lab* (Orbital Salvage Union). They are offered once a Neon Spire map is registered.
+- Class dais prompt hide (`OT-307`, PR #6): a Rifter who already picked a class no longer sees "Choose class" on the hub dais, so controller players on the walk to the Central Rift get the Delve prompt instead of a prompt that does nothing.
+- Rift Escalation HUD (`OT-308`, PR #7): during the escalation after the raid timer ends, the raid HUD now shows the current tier, the countdown to the next tier and the Rift collapse warning, so players can weigh staying for better drops against banking the haul. Display only; no numbers changed.
+- Rust Junction (`OT-144`, PR #8): the tier 1 post-apocalyptic region of the Rust Lands, east of Dust Creek and linked to it both ways, with three rift points (Interchange Ramp, Scrapyard Gate, Convoy Halt) and a West Trail field exit. Dust Creek's geometry and rift points are unchanged, and internal ids stay the same.
+
 ## v0.08 — Pilot Follow-up & Builder Batch (Dec 20, 2026 · PRs #265, #271–#277, #279)
 
 - The 48-hour pilot (D160, Dec 18 9:22 AM ET → Dec 20 9:22 AM ET) closed and normal production continued with outside builders shipping steadily.
