@@ -1,0 +1,99 @@
+# On-demand real-engine smoke tests for the Extract Dev places, using Roblox Open Cloud
+# Luau Execution (stable v2 API). Each run submits a read-only Luau script that loads the
+# published place in a temporary Roblox server, checks shared modules, remotes, hub spawns
+# or raid markers, and returns a summary. Nothing is saved or published.
+#
+# Usage:
+#   gh workflow run extract-cloud-smoke.yml                 # all four Dev places
+#   gh workflow run extract-cloud-smoke.yml -f place=hub    # one place
+#   Locally: python3 studio/tools/cloud_smoke_test.py --universe-id <universe> \
+#              --place-id <place> --script games/extract/tools/cloud_smoke/hub_smoke.luau --dry-run
+#
+# Needs:
+#   Secret    ROBLOX_API_KEY with the Creator Hub scope "universe.place.luau-execution-session"
+#             (Read + Write) on the Dev experience. Without it the run fails with HTTP 401/403
+#             and a message naming the scope.
+#   Variables RBX_EXTRACT_UNIVERSE_ID_DEV, RBX_EXTRACT_HUB_DEV_PLACE_ID,
+#             RBX_EXTRACT_MAP_SLASHER_TOWN_DEV_PLACE_ID, RBX_EXTRACT_MAP_FOREST_CABIN_DEV_PLACE_ID,
+#             RBX_EXTRACT_MAP_DUST_CREEK_DEV_PLACE_ID
+#
+# Manual only (workflow_dispatch): it never blocks pull requests.
+name: extract-cloud-smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      place:
+        description: "Which Dev place to check"
+        type: choice
+        options: [all, hub, slasher_town, forest_cabin, dust_creek]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extract-cloud-smoke
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan (which places)
+    if: github.actor == 'systematic-creator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      places: ${{ steps.pick.outputs.places }}
+    steps:
+      - id: pick
+        env:
+          PLACE: ${{ inputs.place }}
+        run: |
+          set -euo pipefail
+          hub='{"name":"hub","var":"RBX_EXTRACT_HUB_DEV_PLACE_ID","script":"hub_smoke"}'
+          slasher='{"name":"slasher_town","var":"RBX_EXTRACT_MAP_SLASHER_TOWN_DEV_PLACE_ID","script":"raid_smoke"}'
+          forest='{"name":"forest_cabin","var":"RBX_EXTRACT_MAP_FOREST_CABIN_DEV_PLACE_ID","script":"raid_smoke"}'
+          dust='{"name":"dust_creek","var":"RBX_EXTRACT_MAP_DUST_CREEK_DEV_PLACE_ID","script":"raid_smoke"}'
+          case "${PLACE:-all}" in
+            all) places="[$hub,$slasher,$forest,$dust]" ;;
+            hub) places="[$hub]" ;;
+            slasher_town) places="[$slasher]" ;;
+            forest_cabin) places="[$forest]" ;;
+            dust_creek) places="[$dust]" ;;
+            *) echo "::error::Unknown place $PLACE"; exit 1 ;;
+          esac
+          echo "places=$places" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    name: Cloud smoke (${{ matrix.place.name }})
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        place: ${{ fromJSON(needs.plan.outputs.places) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run Luau Execution smoke check
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          UNIVERSE_ID: ${{ vars.RBX_EXTRACT_UNIVERSE_ID_DEV }}
+          PLACE_ID: ${{ vars[matrix.place.var] }}
+          PLACE_NAME: ${{ matrix.place.name }}
+          SCRIPT: games/extract/tools/cloud_smoke/${{ matrix.place.script }}.luau
+          PLACE_VAR: ${{ matrix.place.var }}
+        run: |
+          set -euo pipefail
+          if [ -z "$UNIVERSE_ID" ] || [ -z "$PLACE_ID" ]; then
+            echo "::error::Missing RBX_EXTRACT_UNIVERSE_ID_DEV or $PLACE_VAR repository variable."
+            exit 1
+          fi
+          python3 studio/tools/cloud_smoke_test.py \
+            --universe-id "$UNIVERSE_ID" \
+            --place-id "$PLACE_ID" \
+            --place-name "$PLACE_NAME" \
+            --script "$SCRIPT" \
+            --timeout 300

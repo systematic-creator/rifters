@@ -1,0 +1,756 @@
+{
+  "creatorUserId": "12118687553",
+  "assetType": "Image",
+  "files": {
+    "8550a608ccf11062db6344ecf9a7238fbf593afe89e4490ec58808d5ec15909b": {
+      "file": "antique_locket.png",
+      "sha256": "8550a608ccf11062db6344ecf9a7238fbf593afe89e4490ec58808d5ec15909b",
+      "assetId": 94697898788081,
+      "imageId": 94697898788081,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/2f4e8043-0ddd-45b4-9016-04374c0aa072",
+      "uploadedAt": "2026-12-05T01:19:02Z"
+    },
+    "8721ecf527e18b3a2c00d966ea360522104ccc5311117c24e0cfe86b34d65216": {
+      "file": "bandage.png",
+      "sha256": "8721ecf527e18b3a2c00d966ea360522104ccc5311117c24e0cfe86b34d65216",
+      "assetId": 120519823703902,
+      "imageId": 120519823703902,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/c2eac177-f9b0-4e20-86a3-55172c24f6c7",
+      "uploadedAt": "2026-12-05T01:19:08Z"
+    },
+    "8c3b48f3f5b4317904620101a0f97c8aeeaa2667e2b49098176fa78d9f71083a": {
+      "file": "battery.png",
+      "sha256": "8c3b48f3f5b4317904620101a0f97c8aeeaa2667e2b49098176fa78d9f71083a",
+      "assetId": 118539749113440,
+      "imageId": 118539749113440,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/cd903e28-89c0-4837-a0dc-92b8f65a952a",
+      "uploadedAt": "2026-12-05T01:19:14Z"
+    },
+    "b53340a1b35733d89995f2ca6f32dfe34185662eb4eec0c13095f95216f77b90": {
+      "file": "canned_food.png",
+      "sha256": "b53340a1b35733d89995f2ca6f32dfe34185662eb4eec0c13095f95216f77b90",
+      "assetId": 91192591869823,
+      "imageId": 91192591869823,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/2bc2c9b1-8708-4d0c-9e58-0a3e51179ea7",
+      "uploadedAt": "2026-12-05T01:19:19Z"
+    },
+    "8d66febc6bde89cabc663f705a2a55573e866b73c8a643d67dd2b991275cd206": {
+      "file": "carnival_ticket_stub.png",
+      "sha256": "8d66febc6bde89cabc663f705a2a55573e866b73c8a643d67dd2b991275cd206",
+      "assetId": 87472198574593,
+      "imageId": 87472198574593,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/00363193-fa7e-48eb-8e86-dc7779070dd5",
+      "uploadedAt": "2026-12-05T01:19:25Z"
+    },
+    "4b15ee524064dcb7256da8250fceb1f4c56647610a9aa39e80ec9838b1556a0c": {
+      "file": "carnival_token.png",
+      "sha256": "4b15ee524064dcb7256da8250fceb1f4c56647610a9aa39e80ec9838b1556a0c",
+      "assetId": 90362654741058,
+      "imageId": 90362654741058,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/cbbdf1fc-a73e-43f4-8ff8-2fd11af11538",
+      "uploadedAt": "2026-12-05T01:19:31Z"
+    },
+    "1a58859d60943ca251c8cb9ff9fd27ed0a23c68a878146a0a026b5c1bfe04d9b": {
+      "file": "cassette_tape.png",
+      "sha256": "1a58859d60943ca251c8cb9ff9fd27ed0a23c68a878146a0a026b5c1bfe04d9b",
+      "assetId": 87168497471245,
+      "imageId": 87168497471245,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/9c24b7d0-9717-459e-ab1f-302dbaf1e918",
+      "uploadedAt": "2026-12-05T01:19:36Z"
+    },
+    "48117ab1682bcddec6c34713d4aad11eaf50f65af025175d32d93fa75dbc126b": {
+      "file": "cloth.png",
+      "sha256": "48117ab1682bcddec6c34713d4aad11eaf50f65af025175d32d93fa75dbc126b",
+      "assetId": 106764397978964,
+      "imageId": 106764397978964,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/15211b29-2285-44e4-8c88-b09ec1695a1e",
+      "uploadedAt": "2026-12-05T01:19:42Z"
+    },
+    "284fcae3e1d9405ef743fbd9aa07ba73725250ee37b0c40dbec18c948f3aab9e": {
+      "file": "cracked_mask.png",
+      "sha256": "284fcae3e1d9405ef743fbd9aa07ba73725250ee37b0c40dbec18c948f3aab9e",
+      "assetId": 108682358878363,
+      "imageId": 108682358878363,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/c51583bc-03f1-4604-b6ee-a376106f091b",
+      "uploadedAt": "2026-12-05T01:19:48Z"
+    },
+    "22230d845b865b585bd74e86e881cdfc2e27c2495e9b778497b87c515f8b6221": {
+      "file": "crowbar.png",
+      "sha256": "22230d845b865b585bd74e86e881cdfc2e27c2495e9b778497b87c515f8b6221",
+      "assetId": 117274656646258,
+      "imageId": 117274656646258,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/5f71f459-78b4-4ab0-9806-2e73f66f96d1",
+      "uploadedAt": "2026-12-05T01:19:53Z"
+    },
+    "ac229076ecacb420bdb0ac2c63c91f8f4089a6e1d2d5659c1bbdf0eabb388fdd": {
+      "file": "cursed_charm.png",
+      "sha256": "ac229076ecacb420bdb0ac2c63c91f8f4089a6e1d2d5659c1bbdf0eabb388fdd",
+      "assetId": 132377353863573,
+      "imageId": 132377353863573,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/d621873d-14e1-4a00-b9e7-64a2b2fcac48",
+      "uploadedAt": "2026-12-05T01:19:59Z"
+    },
+    "2bd75cbf69c9bfef6c2b4768392ac9a24f11347f4db55336cbd04e5c74612337": {
+      "file": "cursed_film_reel.png",
+      "sha256": "2bd75cbf69c9bfef6c2b4768392ac9a24f11347f4db55336cbd04e5c74612337",
+      "assetId": 101139945750464,
+      "imageId": 101139945750464,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/fe848143-059a-4040-a0bc-eec4b4ff37e4",
+      "uploadedAt": "2026-12-05T01:20:05Z"
+    },
+    "6caf42d9e0e65fca167720d761b79baf72d4be711d11987a9963b05a5db109ed": {
+      "file": "data_drive.png",
+      "sha256": "6caf42d9e0e65fca167720d761b79baf72d4be711d11987a9963b05a5db109ed",
+      "assetId": 111679698167208,
+      "imageId": 111679698167208,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/cb217040-d26d-411b-a5fd-e8956f7d44bf",
+      "uploadedAt": "2026-12-05T01:20:10Z"
+    },
+    "8fe3a6722c2da910ddd3d96882343821d356c0f7ff1cbd5ac2f97afdaddf1ffb": {
+      "file": "duct_tape.png",
+      "sha256": "8fe3a6722c2da910ddd3d96882343821d356c0f7ff1cbd5ac2f97afdaddf1ffb",
+      "assetId": 102410849306311,
+      "imageId": 102410849306311,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/1e5f90b7-9906-4f02-baf7-b1524e37e3bc",
+      "uploadedAt": "2026-12-05T01:20:16Z"
+    },
+    "70a1942d62b7168b05d71a46f83e6adbc98b90ae0fc654c9d81ad502ac9796a9": {
+      "file": "electronics.png",
+      "sha256": "70a1942d62b7168b05d71a46f83e6adbc98b90ae0fc654c9d81ad502ac9796a9",
+      "assetId": 71923710248017,
+      "imageId": 71923710248017,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/1f807a53-3ca1-43f5-9fb4-7283151e02ec",
+      "uploadedAt": "2026-12-05T01:20:21Z"
+    },
+    "72069b67fc893fcd946c5de55943ab3b628d3bc0afc93c84790d6e388edc84a8": {
+      "file": "engraved_spurs.png",
+      "sha256": "72069b67fc893fcd946c5de55943ab3b628d3bc0afc93c84790d6e388edc84a8",
+      "assetId": 76209971555507,
+      "imageId": 76209971555507,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/4671fdc5-0564-4155-ba7f-79d84e45507b",
+      "uploadedAt": "2026-12-05T01:20:27Z"
+    },
+    "7576542b18e90feda67474b6777f21bffa95fbb85f1e77275d1c55a7f18a0733": {
+      "file": "faded_playbill.png",
+      "sha256": "7576542b18e90feda67474b6777f21bffa95fbb85f1e77275d1c55a7f18a0733",
+      "assetId": 91727040893919,
+      "imageId": 91727040893919,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/6ebc1dd5-e180-4434-af92-2d593deecbf3",
+      "uploadedAt": "2026-12-05T01:20:33Z"
+    },
+    "1f7643ef4c12fe52c31ef74c70fd1994f7a28eb5ad0bab48472dbfcc6982d473": {
+      "file": "fire_axe.png",
+      "sha256": "1f7643ef4c12fe52c31ef74c70fd1994f7a28eb5ad0bab48472dbfcc6982d473",
+      "assetId": 129482985658081,
+      "imageId": 129482985658081,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/863ec521-a285-4ce3-88d4-e6f1e884ceb7",
+      "uploadedAt": "2026-12-05T01:20:38Z"
+    },
+    "20c63c44c006c91d90337cb6f612d1190ea898a5e1aa1db770595ec8760e1be0": {
+      "file": "gemstone.png",
+      "sha256": "20c63c44c006c91d90337cb6f612d1190ea898a5e1aa1db770595ec8760e1be0",
+      "assetId": 105803572977465,
+      "imageId": 105803572977465,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/5b7979bd-43e7-4d39-8c44-147b3692eba2",
+      "uploadedAt": "2026-12-05T01:20:44Z"
+    },
+    "08bf56e55d9709e418a8f4ee20ee66ecb654103bb24e55551634bc53e22f328c": {
+      "file": "gold_bar.png",
+      "sha256": "08bf56e55d9709e418a8f4ee20ee66ecb654103bb24e55551634bc53e22f328c",
+      "assetId": 75426989410551,
+      "imageId": 75426989410551,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/14ce4cc2-f92b-4874-b553-e0d33b025620",
+      "uploadedAt": "2026-12-05T01:20:49Z"
+    },
+    "3ff7521676fd4fe6a8f1894738f776ce37137fd3a7d447cf5b63dac610d388c6": {
+      "file": "gold_watch.png",
+      "sha256": "3ff7521676fd4fe6a8f1894738f776ce37137fd3a7d447cf5b63dac610d388c6",
+      "assetId": 134382405544116,
+      "imageId": 134382405544116,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/db5495b8-c584-491a-96e1-08bbd5830ce5",
+      "uploadedAt": "2026-12-05T01:20:55Z"
+    },
+    "d620517ea54dbb6f38c58479632ac54af8f3369fc33f58074dfa823fc03753ff": {
+      "file": "machete.png",
+      "sha256": "d620517ea54dbb6f38c58479632ac54af8f3369fc33f58074dfa823fc03753ff",
+      "assetId": 80549583632901,
+      "imageId": 80549583632901,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/7e465e43-6015-4fc0-8a1b-816040fbb02c",
+      "uploadedAt": "2026-12-05T01:21:01Z"
+    },
+    "a6f1406e1570024584828634671d0b6fcea73e07f48ab3bb74426582a367d8b7": {
+      "file": "medkit.png",
+      "sha256": "a6f1406e1570024584828634671d0b6fcea73e07f48ab3bb74426582a367d8b7",
+      "assetId": 125054174097833,
+      "imageId": 125054174097833,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/a055d146-0d35-4063-98ce-4b168682319d",
+      "uploadedAt": "2026-12-05T01:21:06Z"
+    },
+    "db1c0b3badde9192b841cba69bcc582243552ba6884fd3bc54bc463eff9ba692": {
+      "file": "midnight_grandfather_clock.png",
+      "sha256": "db1c0b3badde9192b841cba69bcc582243552ba6884fd3bc54bc463eff9ba692",
+      "assetId": 85438556248973,
+      "imageId": 85438556248973,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/2a440ff9-9816-4116-ba45-0a7abee8e816",
+      "uploadedAt": "2026-12-05T01:21:12Z"
+    },
+    "2239fad5102358e92cb113bbcd6016ebccd0b46bd37a05930987551edb1f9a6d": {
+      "file": "mine_lantern.png",
+      "sha256": "2239fad5102358e92cb113bbcd6016ebccd0b46bd37a05930987551edb1f9a6d",
+      "assetId": 93047089138732,
+      "imageId": 93047089138732,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/5f5fb581-0bd0-4956-b3a8-60c21a406c83",
+      "uploadedAt": "2026-12-05T01:21:18Z"
+    },
+    "e1dc7f033c732433273ed121ec60227cf22980f92b933e35a9786ec49c8dcdf6": {
+      "file": "mourning_mirror.png",
+      "sha256": "e1dc7f033c732433273ed121ec60227cf22980f92b933e35a9786ec49c8dcdf6",
+      "assetId": 72928886027955,
+      "imageId": 72928886027955,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/61c1240b-fca3-415a-ba90-660264c2dd22",
+      "uploadedAt": "2026-12-05T01:21:23Z"
+    },
+    "89164a08e2f82ce879bdb65c3be029936b136db090c728712be33e328af5259d": {
+      "file": "music_box.png",
+      "sha256": "89164a08e2f82ce879bdb65c3be029936b136db090c728712be33e328af5259d",
+      "assetId": 131515135912193,
+      "imageId": 131515135912193,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/da16309d-4d50-4f27-9921-85a1eed8fb88",
+      "uploadedAt": "2026-12-05T01:21:29Z"
+    },
+    "dade02a11b12188bedd85712493c179ba43810581d1708742b6de966da0c0e6f": {
+      "file": "nail_bat.png",
+      "sha256": "dade02a11b12188bedd85712493c179ba43810581d1708742b6de966da0c0e6f",
+      "assetId": 122840630021045,
+      "imageId": 122840630021045,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/78d78c6e-b6c0-4917-a60e-bf5be02a6ad3",
+      "uploadedAt": "2026-12-05T01:21:35Z"
+    },
+    "389c281d55da8100ce9e614cff325682e9bfbc223895b7f76ca7c51e39aab4e4": {
+      "file": "old_coin.png",
+      "sha256": "389c281d55da8100ce9e614cff325682e9bfbc223895b7f76ca7c51e39aab4e4",
+      "assetId": 73895846380411,
+      "imageId": 73895846380411,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/22635685-09f3-4f7f-a81c-6b208a1e334b",
+      "uploadedAt": "2026-12-05T01:21:40Z"
+    },
+    "cb500fa6d612f311d5f605d9dfa20fff3a6660bc18c93e5759bf37e379773da4": {
+      "file": "polaroid_photo.png",
+      "sha256": "cb500fa6d612f311d5f605d9dfa20fff3a6660bc18c93e5759bf37e379773da4",
+      "assetId": 137204458938692,
+      "imageId": 137204458938692,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/c80eb7ad-1d55-4b3e-a70a-ca238283aceb",
+      "uploadedAt": "2026-12-05T01:21:46Z"
+    },
+    "ba8066c9885781a59b797c2e098159d193cbd415eeb70bf17d824ca4d8f66958": {
+      "file": "porcelain_doll.png",
+      "sha256": "ba8066c9885781a59b797c2e098159d193cbd415eeb70bf17d824ca4d8f66958",
+      "assetId": 132182565689227,
+      "imageId": 132182565689227,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/8141a61c-04ed-461a-b732-f4717c3a43a5",
+      "uploadedAt": "2026-12-05T01:21:51Z"
+    },
+    "e8e246984dd852dfd4a6318ab27bc63c38a55e03f2ebc96205d4711ebf6f6a4b": {
+      "file": "porcelain_fragment.png",
+      "sha256": "e8e246984dd852dfd4a6318ab27bc63c38a55e03f2ebc96205d4711ebf6f6a4b",
+      "assetId": 80808453732440,
+      "imageId": 80808453732440,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/9f82c3bf-b873-4f8b-9f5f-10abfccc6cd7",
+      "uploadedAt": "2026-12-05T01:21:57Z"
+    },
+    "61e7622977e0fa4c38c49b8edb7780edbf86ba70889599ac3776783d47306bb1": {
+      "file": "prospector_pan.png",
+      "sha256": "61e7622977e0fa4c38c49b8edb7780edbf86ba70889599ac3776783d47306bb1",
+      "assetId": 110969298835843,
+      "imageId": 110969298835843,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/0800c44e-a9ae-4b48-b2a6-a1a9745f7596",
+      "uploadedAt": "2026-12-05T01:22:03Z"
+    },
+    "d54998766a56c4f69ba26e4d5ca78f028b71e93c0311b9d9ca0d951d4f6d6150": {
+      "file": "railroad_pocket_watch.png",
+      "sha256": "d54998766a56c4f69ba26e4d5ca78f028b71e93c0311b9d9ca0d951d4f6d6150",
+      "assetId": 133439946272909,
+      "imageId": 133439946272909,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/fb68282e-f921-4873-aa05-af2c13ae8d4e",
+      "uploadedAt": "2026-12-05T01:22:08Z"
+    },
+    "c2e463fbb72c57ae70f05f44c0ef3fd7e955d638f50e6788d1e84cf4001d8d19": {
+      "file": "ritual_dagger.png",
+      "sha256": "c2e463fbb72c57ae70f05f44c0ef3fd7e955d638f50e6788d1e84cf4001d8d19",
+      "assetId": 90744134591898,
+      "imageId": 90744134591898,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/723f2198-55c9-4f3c-9ee6-1946e3756544",
+      "uploadedAt": "2026-12-05T01:22:14Z"
+    },
+    "95b94a782b452c0ebe60f1aa4856860e9e14ccba0ef315e1838eb36e7b63be1f": {
+      "file": "scrap_metal.png",
+      "sha256": "95b94a782b452c0ebe60f1aa4856860e9e14ccba0ef315e1838eb36e7b63be1f",
+      "assetId": 116550904458017,
+      "imageId": 116550904458017,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/c9d917b0-836b-4aa5-beac-4bba7c8651c7",
+      "uploadedAt": "2026-12-05T01:22:25Z"
+    },
+    "1fb9ee868471568d5515b1544b2b84f5a09c3f9c693b6aaebdd87df10e97d039": {
+      "file": "sealed_assay_ledger.png",
+      "sha256": "1fb9ee868471568d5515b1544b2b84f5a09c3f9c693b6aaebdd87df10e97d039",
+      "assetId": 97554069511135,
+      "imageId": 97554069511135,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/efc5fd84-b76d-4274-a02b-c8f4473155be",
+      "uploadedAt": "2026-12-05T01:22:31Z"
+    },
+    "9ee0faa8e0ecbbd27e75696a2b433b903276031ca3e734100e918d33ccb5853f": {
+      "file": "strange_idol.png",
+      "sha256": "9ee0faa8e0ecbbd27e75696a2b433b903276031ca3e734100e918d33ccb5853f",
+      "assetId": 109795307533243,
+      "imageId": 109795307533243,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/9d5c63ef-08d2-4510-87bb-534f5ea092ac",
+      "uploadedAt": "2026-12-05T01:22:36Z"
+    },
+    "c7378d1a2865c173e1b0f4d04bb4a2e26315f84d6bced00cd019961f0e3db688": {
+      "file": "trail_badge.png",
+      "sha256": "c7378d1a2865c173e1b0f4d04bb4a2e26315f84d6bced00cd019961f0e3db688",
+      "assetId": 80238480804490,
+      "imageId": 80238480804490,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/849abb2a-b067-405c-80fe-8af9aee6d4bc",
+      "uploadedAt": "2026-12-05T01:22:42Z"
+    },
+    "d12fd805b5ee03e2d325f0fe7cb7ce7e92eb2d1d807244fcefd6645d2bc825f9": {
+      "file": "unmarked_vhs_tape.png",
+      "sha256": "d12fd805b5ee03e2d325f0fe7cb7ce7e92eb2d1d807244fcefd6645d2bc825f9",
+      "assetId": 120901804198830,
+      "imageId": 120901804198830,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/2cb9522f-ed1f-40d6-a089-c303dfbb7f62",
+      "uploadedAt": "2026-12-05T01:22:47Z"
+    },
+    "3168bd6621cd5228c67b4eac3f3644c656a96c9bb0e3594051a9c0d0584d0141": {
+      "file": "weathered_horseshoe.png",
+      "sha256": "3168bd6621cd5228c67b4eac3f3644c656a96c9bb0e3594051a9c0d0584d0141",
+      "assetId": 129104780289695,
+      "imageId": 129104780289695,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/9c6d4668-830f-4dee-bf4d-8d1d930d33b4",
+      "uploadedAt": "2026-12-05T01:22:53Z"
+    },
+    "3f96b53478d1cfe1a009eeb86fcddae91d27a26d197215d503a6dc42eedb6ecc": {
+      "file": "arc_cutter.png",
+      "sha256": "3f96b53478d1cfe1a009eeb86fcddae91d27a26d197215d503a6dc42eedb6ecc",
+      "assetId": 71143969587589,
+      "imageId": 71143969587589,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/88ef24f1-0af1-48f7-8607-d5a4956e53e9",
+      "uploadedAt": "2026-12-05T05:18:27Z"
+    },
+    "1b2327b5ab37d6cf32c5dd85fef161ce9aacc991105ce27562fcda77a1c4d953": {
+      "file": "moonwell_draught.png",
+      "sha256": "1b2327b5ab37d6cf32c5dd85fef161ce9aacc991105ce27562fcda77a1c4d953",
+      "assetId": 126510303909138,
+      "imageId": 126510303909138,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/0f02c72a-780d-43c7-b1b0-75293360dfc2",
+      "uploadedAt": "2026-12-05T05:18:39Z"
+    },
+    "30a170b2910495a27f371f7157accb064096783f18c381f7c2c590f15c70e2ba": {
+      "file": "nano_patch.png",
+      "sha256": "30a170b2910495a27f371f7157accb064096783f18c381f7c2c590f15c70e2ba",
+      "assetId": 119486363852006,
+      "imageId": 119486363852006,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/3cc5791a-dba7-487d-b2a1-a01e40534e62",
+      "uploadedAt": "2026-12-05T05:18:45Z"
+    },
+    "b91e6b4c5dc17b09b367b418e7377a3de618bf9f08755b12822d18321686a41d": {
+      "file": "neon_baton.png",
+      "sha256": "b91e6b4c5dc17b09b367b418e7377a3de618bf9f08755b12822d18321686a41d",
+      "assetId": 131271745876501,
+      "imageId": 131271745876501,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/74c466cc-fa3c-473c-a68f-bd5cdc93429f",
+      "uploadedAt": "2026-12-05T05:18:51Z"
+    },
+    "6ffd200750ec9c1632f63fd6c73c23d7033606cff8d9a2e6e683a2fb00e37c04": {
+      "file": "oath_blade.png",
+      "sha256": "6ffd200750ec9c1632f63fd6c73c23d7033606cff8d9a2e6e683a2fb00e37c04",
+      "assetId": 122184779291191,
+      "imageId": 122184779291191,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/db496587-8c81-4d06-9e86-a94b64482fcd",
+      "uploadedAt": "2026-12-05T05:18:57Z"
+    },
+    "ec506c3ef58c75e345f534c5513d9c14ed5f3f7efd30222a2d60e6e31779e73b": {
+      "file": "pocket_cell.png",
+      "sha256": "ec506c3ef58c75e345f534c5513d9c14ed5f3f7efd30222a2d60e6e31779e73b",
+      "assetId": 75307830332507,
+      "imageId": 75307830332507,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/596de8f8-54ab-4427-ab08-f59502ae75a0",
+      "uploadedAt": "2026-12-05T05:19:03Z"
+    },
+    "472c108a23aee41edcfee20b063595cd5c92496e54ad2d104d097d62d8433e31": {
+      "file": "prospectors_pick.png",
+      "sha256": "472c108a23aee41edcfee20b063595cd5c92496e54ad2d104d097d62d8433e31",
+      "assetId": 136712309309303,
+      "imageId": 136712309309303,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/2b559dc2-c6bc-4fdd-bcaf-3743a5c66ec8",
+      "uploadedAt": "2026-12-05T05:19:10Z"
+    },
+    "ce38ab23c44bd2c8560439a5b0f53f1fa5a144c1d08a204d45a94d80c070901b": {
+      "file": "road_hook.png",
+      "sha256": "ce38ab23c44bd2c8560439a5b0f53f1fa5a144c1d08a204d45a94d80c070901b",
+      "assetId": 78539819170543,
+      "imageId": 78539819170543,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/1680ddc0-a8cd-4001-a56e-4d7e88717bb4",
+      "uploadedAt": "2026-12-05T05:19:17Z"
+    },
+    "5d23e3c0f3585b824ed6fca5f44836a809425e711a5e94a186828fcc47b33983": {
+      "file": "road_rations.png",
+      "sha256": "5d23e3c0f3585b824ed6fca5f44836a809425e711a5e94a186828fcc47b33983",
+      "assetId": 85098146241575,
+      "imageId": 85098146241575,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/5d1cf1ae-3d6b-44c2-8056-58198c358fd9",
+      "uploadedAt": "2026-12-05T05:19:22Z"
+    },
+    "9897ded12062f7ff07b38b813f29f96e9e166c427a85c5abf2c70e235f42041a": {
+      "file": "sexton_spade.png",
+      "sha256": "9897ded12062f7ff07b38b813f29f96e9e166c427a85c5abf2c70e235f42041a",
+      "assetId": 105121753753633,
+      "imageId": 105121753753633,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/963d119a-3fda-485e-897b-af156c64a5ea",
+      "uploadedAt": "2026-12-05T05:19:29Z"
+    },
+    "ca49ba0202aec0bd554346763ff41ac425f261bfdd8366dcf2e524890bc58d22": {
+      "file": "squeak_mallet.png",
+      "sha256": "ca49ba0202aec0bd554346763ff41ac425f261bfdd8366dcf2e524890bc58d22",
+      "assetId": 131336966951045,
+      "imageId": 131336966951045,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/7c92e972-c112-43be-ad1f-84fe95fe0c93",
+      "uploadedAt": "2026-12-05T05:19:35Z"
+    },
+    "9310d11db432ee5a35e085c3fc7cd3049208a398518170845a97871bd7c60cd6": {
+      "file": "trail_canteen.png",
+      "sha256": "9310d11db432ee5a35e085c3fc7cd3049208a398518170845a97871bd7c60cd6",
+      "assetId": 103708817400247,
+      "imageId": 103708817400247,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/c7ccf5ae-6db8-42c4-9fc5-711dff3c6932",
+      "uploadedAt": "2026-12-05T05:19:41Z"
+    },
+    "fa7c8378ea96606f575444b88a0da2f6fde18ddbae868a8ccf310965e4aa5171": {
+      "file": "vigil_tonic.png",
+      "sha256": "fa7c8378ea96606f575444b88a0da2f6fde18ddbae868a8ccf310965e4aa5171",
+      "assetId": 100918527446847,
+      "imageId": 100918527446847,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/c6446888-1054-4ec5-9d4c-482bc6a9a6d3",
+      "uploadedAt": "2026-12-05T05:19:47Z"
+    },
+    "895cbadad28deeba9e46dd3ee83f0a76b112cca4759348d21b83916a01236f0e": {
+      "file": "zip_soda.png",
+      "sha256": "895cbadad28deeba9e46dd3ee83f0a76b112cca4759348d21b83916a01236f0e",
+      "assetId": 103186659881287,
+      "imageId": 103186659881287,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/3bee9080-6a95-4a63-8c07-5b8dc9475221",
+      "uploadedAt": "2026-12-05T05:19:54Z"
+    },
+    "5b9d49abd544f06beda8d84d8a0a5e06ce01f54e0608b49b7d0d627cf9775528": {
+      "file": "bramble_knot.png",
+      "sha256": "5b9d49abd544f06beda8d84d8a0a5e06ce01f54e0608b49b7d0d627cf9775528",
+      "assetId": 104273304371660,
+      "imageId": 104273304371660,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/419f9faf-fef8-4b62-90b5-ec80f4602865",
+      "uploadedAt": "2026-12-06T22:58:49Z"
+    },
+    "7d1440b80c2b0072d054291fd57ba31908627aa951d2e3b3887794e16483649d": {
+      "file": "coyote_charm.png",
+      "sha256": "7d1440b80c2b0072d054291fd57ba31908627aa951d2e3b3887794e16483649d",
+      "assetId": 122641036161040,
+      "imageId": 122641036161040,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/91b28b44-6350-4684-991a-14d763038be6",
+      "uploadedAt": "2026-12-06T22:58:56Z"
+    },
+    "b27e56e887de9f8b3f65f90fad10ab82ab3fb5806d666552d7b74c0401a679da": {
+      "file": "gnawed_button.png",
+      "sha256": "b27e56e887de9f8b3f65f90fad10ab82ab3fb5806d666552d7b74c0401a679da",
+      "assetId": 128898818915215,
+      "imageId": 128898818915215,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/153d9044-cf24-4faa-97b1-38ad9123f35a",
+      "uploadedAt": "2026-12-06T22:59:05Z"
+    },
+    "4272cc5c5eeae0388332389458ec9a3b2043ea51125ba783bfc4ce94588af410": {
+      "file": "wisp_glass.png",
+      "sha256": "4272cc5c5eeae0388332389458ec9a3b2043ea51125ba783bfc4ce94588af410",
+      "assetId": 128529245632966,
+      "imageId": 128529245632966,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/d941dd61-b6b7-4352-82f7-cbb497beaf42",
+      "uploadedAt": "2026-12-06T22:59:20Z"
+    },
+    "16960aa4c519d4ae763cdf3f398db5f4ce2760d6805fad55c56071c748af5d8e": {
+      "file": "saloon_token.png",
+      "sha256": "16960aa4c519d4ae763cdf3f398db5f4ce2760d6805fad55c56071c748af5d8e",
+      "assetId": 110196169866425,
+      "imageId": 110196169866425,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/f2f1d617-5cd4-4032-b88a-4f61f8cea9dc",
+      "uploadedAt": "2026-12-06T23:43:28Z"
+    },
+    "d22d91bf23f33b89001afa3c961e680d9cb42610ae0fb9c4e6713482a909c312": {
+      "file": "astral_grimoire.png",
+      "sha256": "d22d91bf23f33b89001afa3c961e680d9cb42610ae0fb9c4e6713482a909c312",
+      "assetId": 123502371398171,
+      "imageId": 123502371398171,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/5771eb0f-d32f-493c-81ea-ce20430687de",
+      "uploadedAt": "2026-12-20T18:13:52Z"
+    },
+    "dad7aadb88443b87769206e8f43715924e7a63de35e188959aa5ff2b87b4ee46": {
+      "file": "fuel_can.png",
+      "sha256": "dad7aadb88443b87769206e8f43715924e7a63de35e188959aa5ff2b87b4ee46",
+      "assetId": 119461700410290,
+      "imageId": 119461700410290,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/3c1dd8bd-e4f1-4813-8819-ed9d634807da",
+      "uploadedAt": "2026-12-20T18:14:07Z"
+    },
+    "b15181272605647827b89f31a410282b9439b633fb344192668b39b901dab4e1": {
+      "file": "gilded_relinquary_chalice.png",
+      "sha256": "b15181272605647827b89f31a410282b9439b633fb344192668b39b901dab4e1",
+      "assetId": 74414432387368,
+      "imageId": 74414432387368,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/81c21b85-220d-4438-9c01-f7794916c7a4",
+      "uploadedAt": "2026-12-20T18:14:14Z"
+    },
+    "79166f38bb136a4b1b5baa61f9792319f3e9209bf54417aa833f4950d52cf723": {
+      "file": "moonleaf_resin.png",
+      "sha256": "79166f38bb136a4b1b5baa61f9792319f3e9209bf54417aa833f4950d52cf723",
+      "assetId": 124676351964182,
+      "imageId": 124676351964182,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/5e44e6c3-dc8e-40e4-9913-ee6ccf26d080",
+      "uploadedAt": "2026-12-20T18:14:23Z"
+    },
+    "8bc7ad156aa095f0934e6d5fb0562efa0717439a53e132598d59f3203a25f6d8": {
+      "file": "oathsworn_crest_shield.png",
+      "sha256": "8bc7ad156aa095f0934e6d5fb0562efa0717439a53e132598d59f3203a25f6d8",
+      "assetId": 91118117209886,
+      "imageId": 91118117209886,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/08aa18f9-e486-4a84-9b92-00d421da15cf",
+      "uploadedAt": "2026-12-20T18:14:31Z"
+    },
+    "aa9067a42c7f30cf86dca6f4a8be458c71abe2f893789786151db4c4c8f55de6": {
+      "file": "ritual_tallow_candle.png",
+      "sha256": "aa9067a42c7f30cf86dca6f4a8be458c71abe2f893789786151db4c4c8f55de6",
+      "assetId": 126696018562469,
+      "imageId": 126696018562469,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/e0068764-33fe-4ab4-a775-18c29cd543ca",
+      "uploadedAt": "2026-12-20T18:14:40Z"
+    },
+    "0f5e62cde2e3372a9ea19cf97c0774b5e5a89a2d2cfd054cbdd85d49b516d75e": {
+      "file": "scrap_toolkit.png",
+      "sha256": "0f5e62cde2e3372a9ea19cf97c0774b5e5a89a2d2cfd054cbdd85d49b516d75e",
+      "assetId": 75117769484367,
+      "imageId": 75117769484367,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/a35d3f72-64ea-47a9-9d29-1393b9a4e7c1",
+      "uploadedAt": "2026-12-20T18:14:47Z"
+    },
+    "8ab9c2aef930c3c3d631681c4f11254d1a11b2787ade2024b40a17faa9b565f1": {
+      "file": "shortwave_radio.png",
+      "sha256": "8ab9c2aef930c3c3d631681c4f11254d1a11b2787ade2024b40a17faa9b565f1",
+      "assetId": 135916305312029,
+      "imageId": 135916305312029,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/5d19128e-acb4-4c8a-a396-a87b4ff2167a",
+      "uploadedAt": "2026-12-20T18:14:55Z"
+    },
+    "00d90e4e8e2b738838aa2218bda64b0f67b7b510d36be0d3ac4b5cb90cf987aa": {
+      "file": "silver_herald_token.png",
+      "sha256": "00d90e4e8e2b738838aa2218bda64b0f67b7b510d36be0d3ac4b5cb90cf987aa",
+      "assetId": 79307155364262,
+      "imageId": 79307155364262,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/62adaf30-5f3d-4345-90dc-2a103ba53548",
+      "uploadedAt": "2026-12-20T18:15:01Z"
+    },
+    "e8761377ee302f3441ca9182305a6d09860048817078129207f9e131902fc356": {
+      "file": "sovereign_crown_relic.png",
+      "sha256": "e8761377ee302f3441ca9182305a6d09860048817078129207f9e131902fc356",
+      "assetId": 97690796387130,
+      "imageId": 97690796387130,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/d5edd46d-a2b4-4711-b66e-713b540bd4d4",
+      "uploadedAt": "2026-12-20T18:15:07Z"
+    },
+    "f40cec055d3e0809a87b601f56397e7b458a85575232d2dd13a44eb4b23d69e5": {
+      "file": "spare_tyre.png",
+      "sha256": "f40cec055d3e0809a87b601f56397e7b458a85575232d2dd13a44eb4b23d69e5",
+      "assetId": 100562983538667,
+      "imageId": 100562983538667,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/d156235e-89a9-4be9-80ad-3ebca28bd81d",
+      "uploadedAt": "2026-12-20T18:15:13Z"
+    },
+    "83b8d165840daed9c2cd058278853341e39f58becf287c07c4e746e6577a4c36": {
+      "file": "sunforged_astrolabe.png",
+      "sha256": "83b8d165840daed9c2cd058278853341e39f58becf287c07c4e746e6577a4c36",
+      "assetId": 139447551006257,
+      "imageId": 139447551006257,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/09dae130-73e3-4416-9e09-ac952eb5e88f",
+      "uploadedAt": "2026-12-20T18:15:21Z"
+    },
+    "b34af50c090bfbb6fc9fd67c2aa8008ba4206bd51c773591e122f1d169299264": {
+      "file": "tin_can.png",
+      "sha256": "b34af50c090bfbb6fc9fd67c2aa8008ba4206bd51c773591e122f1d169299264",
+      "assetId": 132850731720630,
+      "imageId": 132850731720630,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/efcbf31f-5214-4333-8126-7bba8add4bed",
+      "uploadedAt": "2026-12-20T18:15:27Z"
+    },
+    "d2a742581e4210e4880186432b2028bbaa7876a4a9987c542a6ec30f9982c92c": {
+      "file": "ward_scroll.png",
+      "sha256": "d2a742581e4210e4880186432b2028bbaa7876a4a9987c542a6ec30f9982c92c",
+      "assetId": 73169712982472,
+      "imageId": 73169712982472,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/39ba2294-4086-474c-a000-ab1d175338a6",
+      "uploadedAt": "2026-12-20T18:15:34Z"
+    },
+    "216f1ce198195cfcba003ec53a3a3ae952fc8ae751db93ab08dec3f1fdb78696": {
+      "file": "wayfarer_runestone.png",
+      "sha256": "216f1ce198195cfcba003ec53a3a3ae952fc8ae751db93ab08dec3f1fdb78696",
+      "assetId": 135943571754278,
+      "imageId": 135943571754278,
+      "assetType": "Image",
+      "moderationState": "Approved",
+      "operation": "operations/44e5ce1d-f39e-40b9-b4b6-0244af80fe9e",
+      "uploadedAt": "2026-12-20T18:15:40Z"
+    }
+  }
+}

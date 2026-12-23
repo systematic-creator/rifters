@@ -1,0 +1,62 @@
+Key,Source,Context,Example,en
+drop.drop_in,Drop in,,,Drop in
+drop.leader_fallback,the leader,,,the leader
+drop.leave,Leave squad,,,Leave squad
+drop.lock_icon,🔒,,,🔒
+drop.no_rifts,One drop point on this map,,,One drop point on this map
+drop.opening_soon,Locked · Opening soon,,,Locked · Opening soon
+drop.opens,Locked · Opens {date},,Locked · Opens 2027-01-15,Locked · Opens {date}
+drop.tag_default,Default,,,Default
+drop.tag_last,Last drop,,,Last drop
+drop.timer,Dropping in {seconds}s,,Dropping in 14s,Dropping in {seconds}s
+drop.title,Choose your drop: {map},,Choose your drop: Dust Creek,Choose your drop: {map}
+drop.waiting,Waiting for {name} to choose,,Waiting for Alex to choose,Waiting for {name} to choose
+hub.evolution.cancel,Cancel,,,Cancel
+hub.evolution.chapter_fronts,Three Fronts: {progress}/{total},,,Three Fronts: {progress}/{total}
+hub.evolution.chapter_hold,Hold the Line: {progress}/{total},,,Hold the Line: {progress}/{total}
+hub.evolution.chapter_tribute,Tribute: {coins} Credits ({coinsHave}) and {items} rare items ({itemsHave}),,,Tribute: {coins} Credits ({coinsHave}) and {items} rare items ({itemsHave})
+hub.evolution.close,X,,,X
+hub.evolution.complete,Complete. The hub has evolved.,,,Complete. The hub has evolved.
+hub.evolution.confirm,Confirm tribute,,,Confirm tribute
+hub.evolution.loading,Loading Convergence...,,,Loading Convergence...
+hub.evolution.none,none,,,none
+hub.evolution.objective,Convergence · open objective,,,Convergence · open objective
+hub.evolution.objective_done,Convergence complete,,,Convergence complete
+hub.evolution.ritual,Ritual: {players} qualifying players present,,,Ritual: {players} qualifying players present
+hub.evolution.start,Start Convergence,,,Start Convergence
+hub.evolution.start_reason,Raise every open faction to the required stage first. Missing: {missing},,,Raise every open faction to the required stage first. Missing: {missing}
+hub.evolution.title,The Convergence,,,The Convergence
+hub.evolution.tribute,Prepare tribute,,,Prepare tribute
+hub.evolution.tribute_confirm,Give {coins} Credits and {items} rare items?,,,Give {coins} Credits and {items} rare items?
+hub.stage.level,Stage {stage} of 5,,,Stage {stage} of 5
+hub.stage.raised_by,Raised by {name},,,Raised by {name}
+hub.stage.soon,OPENING SOON,,,OPENING SOON
+hub.stage.title,{name},,,{name}
+rift.closing,Closing,,,Closing
+rift.distance,{studs} studs,,42 studs,{studs} studs
+rift.field,Exit,,,Exit
+rift.open,Open,,,Open
+rift.sealed,Sealed,,,Sealed
+rift.sealed_time,Sealed {time},,Sealed 0:42,Sealed {time}
+settings.brightness,Brightness,,,Brightness
+settings.brightness_value,{name} {value},,Brightness +0.3,{name} {value}
+settings.button_scale,Buttons,,,Buttons
+settings.close,X,,,X
+settings.colorblind_markers,Colour-blind markers,,,Colour-blind markers
+settings.decrease,-,,,-
+settings.haptics,Vibration,,,Vibration
+settings.hud_scale,HUD,,,HUD
+settings.increase,+,,,+
+settings.left_handed,Left-handed,,,Left-handed
+settings.off,Off,,,Off
+settings.on,On,,,On
+settings.open,⚙,,,⚙
+settings.restart_tutorial,Restart tutorial,,,Restart tutorial
+settings.scale_value,{name} {percent}%,,Buttons 100%,{name} {percent}%
+settings.show_hints,Button hints,,,Button hints
+settings.subtitles,Subtitles,,,Subtitles
+settings.title,Settings,,,Settings
+time_of_day.dawn,Dawn,,,Dawn
+time_of_day.day,Day,,,Day
+time_of_day.dusk,Dusk,,,Dusk
+time_of_day.night,Night,,,Night

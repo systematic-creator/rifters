@@ -1,0 +1,88 @@
+> Part of the [Game Bible](../GAME_BIBLE.md) (revision on the index page). Edit the chunk, then bump the revision and add a decision-log line as section 0 says.
+
+## 15. Known gaps and open questions
+
+Things this page cannot yet state as settled. If you know the answer, tell the lead and bump the revision.
+
+- **Rating status:** Moderate was reached in the questionnaire preview. Submission, the owner's ID verification and 2-step verification, and the 100-engaged-player wait for 13+ are owner-gated steps; status lives with the lead, not here.
+- **Several docs lag the code:** `docs/design.md` still lists some killers as "not implemented" and describes older controls; `docs/audio-plan.md` section 1 pre-dates the 60-odd sounds; `docs/economy.md` calls tier pacing "fast". Use this page and the code first and fix the doc in your PR when you touch it.
+- **Dust Creek's theme** is `adventure` in `MapList` but its faction is `western`; the word "western" in this page is the genre.
+- **Wacky World's roster is specified but not playable.** The [four planned entries](../../games/extract/docs/rosters/cartoon.md) have no models, registry data, or placements yet.
+- **Rust Lands' roster is specified but not playable.** The [five planned entries](../../games/extract/docs/rosters/postapoc.md) have no models, registry data, or placements yet.
+- **Sundered Realm is high fantasy** (rev 6, owner t74u). Its [planned roster brief](../../games/extract/docs/rosters/fantasy.md) is written; no models, abilities or placements yet. The torn hub island from OT-149 still reads as a quieter keep rim and should be upgraded to match.
+- **Live checks missing:** much of the recent work (Xbox menus, flashlight on LB, hub fixes, container sounds, killer and mob presence) has not been played on a real Xbox and phone; the owner's playtest is the only real test. Do not claim "works on Xbox" without saying who tested it.
+- **Pending owner answers (2026-12-07):** *resolved, D106:* the raid shape for multi-region maps: squads can cross into neighbours. *Resolved, D113:* regions unlock by community goals, with targets approved by the owner (*replaced, D167:* personal unlocks by finishing a region's main questline). *Resolved, D119:* the final names: Lantern's Rest (merged horror), Rust Lands, Wacky World and Sundered Realm. Defaults are in `maps_genres.md`.
+- **Quests and genre maps are designs, not code.** Nothing in 3.13 or the pure-genre direction exists in the game yet; the first code is the quest framework (OT-137) and the region contract (OT-141).
+- **Loot layers, bases and progression are designs, not code** (rev 7). The first code is the component items and salvage rules (OT-176, OT-177). The owner approved the hub server size of 14 on 2026-12-07; the lead makes the Creator Hub change when plots ship.
+- **Built or not:** see `docs/status.md`; this page no longer says "design only" or "not built" (S4).
+- **Owner decisions still open (Dec 16 docs pass, updated after the owner's answers):** an Xbox test of A / X / Y while LB is held, and of L3 as the flashlight while moving (`docs/controls.md` 2.1); *resolved, D104:* the fate of the base-template skills; *resolved, D103:* class-change price.
+- **Open from the owner's Dec 16 next-direction answers (D63 to D66):**
+  - *Resolved, D88:* Safe Pocket item eligibility: any item except legendaries and quest items; it can be swapped mid-raid; kept on death and MIA. *Confirmed, D127:* it also survives leaving mid-raid.
+  - *Resolved, D89:* Camp Kit contents: a crowbar, 2 bandages, a battery and a Zip Soda; kit items are worth 0 and cannot be sold or salvaged.
+  - *Resolved, D90:* loadout protection ends on reaching level 5; loot found in the raid is still lost while the loadout is protected.
+  - *Resolved, D94:* tutorial raid scripting: about 5 minutes, skippable from the start; cannot be failed; the player keeps the loot found and the Camp Kit. *Resolved, D146:* existing players who skip it count as having done the tutorial.
+  - *Resolved, D102:* existing players and the class pick: the dais on their next hub visit, the tutorial optional, one free class change.
+  - *Resolved, D86:* fantasy launch class roster: the Knight and the Runecaller; the Herbwarden comes in the first update. *(Resolved, D84: post-apoc and cartoon classes open only when their maps exist.)*
+  - *Resolved, D142:* taper after tier 2 (D64): the taper stays off on the highest live tier for good.
+- **Resolved by the owner (Dec 16):** flashlight moves from LB to L3 (D58); genre multiplier scope on Credits and XP (D59); only tiers 6 and up raise the level cap (D60); crafting at the hub and at a personal base with a tied crafter (D61, audit C15); skill slot unlocks at levels 1, 5, 15 and 25, keyboard Q / R / Z / X, one touch Skills button, contextual touch Use and a button opacity slider (D62); softening death for new players (D63); taper off on the highest live tier until tier 2 (D64); class pick after a tutorial raid, with horror, western and fantasy at launch (D65); full scope instead of the slice-first plan (D66).
+- **Boss redesign (D67 to D76, owner Dec 16), open items:**
+  - **Regions without a region boss:** Hollow Asylum and Lakeside Camp (horror), Rimrock Canyon, Deep Mine and Rail Junction (western), Drowned Underpass and Radio Mast Hill (post-apoc), Toy Factory Floor and Cloud Docks (cartoon), Whisperwood and Emberfall (fantasy, unless the Wyvern takes one). Forest Cabin's region boss is the Thornmother, built for launch (D116).
+  - *Resolved, D91:* elite knockdowns: 700 health or less falls on the 1st knockdown; 800 or more on the 2nd.
+  - *Resolved, D97 and D98:* elite pairings: the Killer Doll, Clown, Phantom Bride and Jack-in-the-Box each lead 2 to 3 matching mobs; the Butcher and Shade are solo. When a leader falls, its followers scatter for 10 s, then behave as normal mobs.
+  - *Resolved, D142:* respawn by tier (D70): the lead default is confirmed.
+  - *Resolved, D101:* the western legendary is the Golden Railroad Spike, guarded by the Trapper. *Resolved, D105:* loot shares by tier (checked by the economy sim at restart).
+  - **Quest boss contracts (D74):** *resolved, D100:* the quest boss spawns anywhere in the region and replaces the region boss for that raid. *Resolved, D109:* the reward: the normal contract reward plus 1 Rift Shard.
+  - **Code follow-ups:** listed in `games/extract/docs/status.md`. The code still runs the flat D31 loop and still says "killer" in player-facing strings.
+  - *Fixed in rev 18:* the stale note that the Butcher is not placed; it is placed on Slasher Town (OT-150, Starlite Diner back lot).
+- **Genre, onboarding and LitRPG answers (D77 to D85, owner Dec 16), open items:**
+  - *Resolved:* Safe Pocket and Camp Kit (D78): who gets them (everyone, always); eligibility and contents (D88, D89).
+  - **Sundered Realm for launch (D79):** the place creation and `PlaceIds` entry are lead and owner steps; the fantasy roster is not in code yet.
+  - **OT-174 (D80):** review and merge `out/OT-174-fantasy-loot` once work resumes.
+  - *Resolved, D95 and D96:* LitRPG feel (D81): rarity names stay plain Common, Uncommon, Rare, Epic and Legendary in every genre; level-up and popup sizes on a phone are settled. Genre flavour stays in item names only.
+  - *Resolved, D99:* Runebound Sorcerer (D82): bolt 24 damage; an 8 s mark reveals the player and the next bolt deals +15 %.
+  - *Resolved, D87:* tutorial map: Rift Crossroads, with one small corner per launch genre. The tutorial raid scripting (listed above) stays open.
+  - *Resolved in rev 19:* who gets the Safe Pocket and Camp Kit (D78); the tutorial raid's map (D83); post-apoc and cartoon classes at launch (D84); the squad-size health multiplier (D85, +25 %).
+- **Refinement round 1, batch 1 (D86 to D93, owner Dec 16):**
+  - *Resolved:* fantasy launch roster (D86), tutorial map (D87), Safe Pocket eligibility (D88), Camp Kit contents (D89), loadout protection edge case (D90), elite knockdowns (D91).
+  - **New launch elites (D92):** the Husk Foreman (western) and the Oathbound Guardian (fantasy) are added; their numbers are tunable drafts. Which mob each existing elite advances from, which elites lead groups, follower counts and what happens to followers when the leader falls stay open (D77).
+  - *Superseded, D95:* rarity names (D93). Rarity names stay plain Common, Uncommon, Rare, Epic and Legendary in every genre; the level-up moment and popup sizes are settled by D96.
+- **Refinement round 1, batch 2 (D94 to D101, owner Dec 16):**
+  - *Resolved:* tutorial raid scripting, part 1 (D94); plain rarity names (D95, supersedes D93); level-up and popups (D96); elite pairings (D97); followers scatter (D98); Sorcerer numbers (D99); quest boss spawn and replacement (D100); western legendary (D101).
+  - *Resolved in rev 22:* the quest boss contract reward (D109); Camp Kit item storage (D107); the D91 band of 701 to 799 base health (D108); existing players and the class pick (D102); class-change price (D103); base-template skills (D104); loot shares by tier (D105).
+  - **Pending confirmation:** the Safe Pocket surviving leaving mid-raid (D88).
+- **Refinement round 1, batch 3 (D102 to D109, owner Dec 16):**
+  - *Resolved:* existing players (D102), class-change price (D103), base-template skills (D104), loot shares by tier (D105), raid shape: crossing neighbours (D106), Camp Kit storage (D107), elite knockdown gap (D108), quest boss reward (D109).
+  - *Resolved, D113:* how regions unlock: community goals, with targets approved by the owner.
+  - *Resolved, D114 and D115:* the follow-up questions from crossing (D106).
+  - **Unconfirmed drafts:** the tutorial cannot be failed and keeps loot (D94); the source mobs of the existing elites (D97); the Golden Railroad Spike value of 1250 (D101).
+  - **Pending confirmation:** the Safe Pocket surviving leaving mid-raid (D88).
+- **Added to batch 3 (D110 to D112, owner Dec 16):**
+  - **Semi-random rewards (D110):** the structure is settled. *Resolved, D118 and D123:* the draft format is the template for all quest types; "Scrap" means the existing `scrap_metal` (Scrap Metal).
+  - **Credits (D111):** docs updated. Player-facing strings in code and `localization-en.csv` change after the restart.
+  - **Rifters (D112):** docs updated. *Resolved, D121 and D122:* keep the name Rifters (final decision before the title changes at restart); the logo keeps the cracked mirror, with the word RIFTERS. The experience title change waits for the restart.
+- **Refinement round 1, batch 4 (D113 to D118, owner Dec 16):**
+  - *Resolved:* community-goal unlocks (D113), bosses when crossing (D114), extraction and streaming across regions (D115), Thornmother for launch (D116), tutorial drafts confirmed (D117), reward template for all quest types (D118).
+  - *Resolved, D119:* map names.
+  - *Confirmed, D127:* the Safe Pocket surviving leaving mid-raid.
+  - *Resolved in rev 24:* the Golden Railroad Spike value (D126); Scrap (D123); the community-goal metric (D125); the Thornmother's look and numbers (D124).
+  - *Resolved, D121:* name clash for Rifters: keep Rifters; final decision before the title changes at restart. Earlier note: DRIFTERS (https://www.roblox.com/games/84811254942547/DRIFTERS-Early-Access), a Roblox co-op extraction shooter (PvPvE), is one letter off and the same genre; a Google Play creature-collector called Rifters exists. No exact "Rifters" was found on Roblox. The logo text is also open.
+- **Refinement round 1, batch 5 (D119 to D127, owner Dec 16):**
+  - *Resolved:* map names (D119), keep Rifters (D121), logo (D122), Scrap (D123), Thornmother and the related-not-copied rule (D124), community-goal metric (D125), Spike value (D126), Safe Pocket on leaving (D127).
+  - **Rust Lands merge (D120), was open for the owner:** the combined faction's name and vendor (candidates: Dust Creek Outfit, Rust Caravan, a new name); which classes of the merged genre launch (Drover, Prospector, Scrapper, Wayfarer); hub wedges and gates (one merged wedge, or two that share the world); duplicate region bosses (the Warden and the Trapper, both region bosses today); CP ledgers of existing players in `western` and `postapoc`; the genre matrix rows for the merged genre. *Settled in rev 25 (D128 to D132):* a new faction name, Rust Riders (provisional, later replaced by the final name Ashfall Union, D136); all four classes launch; each region keeps its own region boss; one merged hub wedge, gate and vendor; progress added together. Still open: the final faction name, the merged vendor NPC and the genre matrix rows.
+  - **Elite concepts (D124):** the source-mob pairings of D97 are not confirmed and are to be redone as new creatures related to their mobs. *Resolved, D133 and D134.*
+  - **Open:** community-goal targets (owner-approved); the letter-to-genre styling of the RIFTERS logo (*resolved, D135*).
+- **Refinement round 1, batch 6 (D128 to D135, owner Dec 16):**
+  - *Resolved:* Rust Riders as the provisional new faction name (D128; final name Ashfall Union, D136), all four Rust Lands classes at launch (D129), each region keeps its own region boss (D130), one merged hub wedge (D131), progress added together (D132), elite concepts (D133, D134), logo styling (D135).
+  - *Resolved, D140, D144 and D145:* community-goal targets; the merged district name (Rustline); the genre matrix rows for the merged genre.
+  - **Cleanup:** "The Crown of the Sundered Realm"; historical decision-log titles and old decision wording restored, with a note that the name changed.
+- **Refinement round 1, batch 7 (D136 to D143, owner Dec 16):**
+  - *Resolved:* the final faction name Ashfall Union (D136), the merged vendor (D137), Rust Lands region tiers (D138), remaining Rust Lands region bosses (D139), community-goal targets (D140), the faction shop lists side by side (D141), the D70 respawn default and the D64 taper (D142), the mobs.md section 13 and design.md section 18 defaults (D143).
+  - *Resolved, D144 and D145:* the merged district name (Rustline); the genre matrix rows for the merged genre.
+- **Refinement round 1, batch 8 (D144 to D147, owner Dec 16):**
+  - *Resolved:* the merged district name Rustline (D144), averaged Rust Lands genre matrix (D145), existing players who skip the tutorial count as having done it (D146).
+  - **Round 1 closed (D147).** Deferred items are listed in the close-out in `docs/GAME_BIBLE.md`.
+- **Region tiers 8 to 11** (levels 60 to 100) have no maps or regions yet (G9).
+- **The other two hidden factions** are not designed.
+- **Open design questions** (`design.md` section 18): *resolved, D143:* level gates come from region tiers; friend parties after launch; raids stay 10 to 12 minutes. Places (item 2) is an owner-gated step.
+
+---

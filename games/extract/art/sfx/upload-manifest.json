@@ -1,0 +1,186 @@
+{
+  "creatorUserId": "12118687553",
+  "assetType": "Audio",
+  "files": {
+    "551d9670a3090baff16d6c2444e2ca4501ff2b4f10376fd0b4375bc03ba0e6e4": {
+      "file": "mob_hit.ogg",
+      "sha256": "551d9670a3090baff16d6c2444e2ca4501ff2b4f10376fd0b4375bc03ba0e6e4",
+      "assetId": 93480732396947,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/a60ac747-1b7e-406c-8606-cd54797dcb90",
+      "uploadedAt": "2026-12-06T23:20:08Z"
+    },
+    "28a121264217daf5aacaf70a5b375b41fadd4727d049279f4a99ce566254cfd9": {
+      "file": "mob_death.ogg",
+      "sha256": "28a121264217daf5aacaf70a5b375b41fadd4727d049279f4a99ce566254cfd9",
+      "assetId": 78888312228522,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/cd04283f-14e2-4769-84bd-8591a440e8b9",
+      "uploadedAt": "2026-12-06T23:20:14Z"
+    },
+    "3c181e9c70ef5a8d901187d5b79dc2b73336f63604e7e13c0f418b4ff7674d8c": {
+      "file": "mob_step_light.ogg",
+      "sha256": "3c181e9c70ef5a8d901187d5b79dc2b73336f63604e7e13c0f418b4ff7674d8c",
+      "assetId": 124870088171232,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/7958b763-6d47-404d-a83f-8089733d0ea6",
+      "uploadedAt": "2026-12-06T23:20:20Z"
+    },
+    "1088ca1543581793d876bacfd1f9b48e535ffefd3c51998b30f1dee2470b82f7": {
+      "file": "mob_step_heavy.ogg",
+      "sha256": "1088ca1543581793d876bacfd1f9b48e535ffefd3c51998b30f1dee2470b82f7",
+      "assetId": 105833084337106,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/2f20f6a1-4894-4e87-8aa8-752e49849589",
+      "uploadedAt": "2026-12-06T23:20:26Z"
+    },
+    "47bca8d68ce5206fe7faa228d4d232f37885d141f3ada79548586c9510d5f405": {
+      "file": "mob_gremlin_chitter.ogg",
+      "sha256": "47bca8d68ce5206fe7faa228d4d232f37885d141f3ada79548586c9510d5f405",
+      "assetId": 80571650292657,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/ae80d542-08db-4201-ad5d-28efbac17dce",
+      "uploadedAt": "2026-12-06T23:20:32Z"
+    },
+    "a9490e5b56ea68a1401d64a72c160eb1f71c5da8c83d9b68ec8e82bc99c571fd": {
+      "file": "mob_gremlin_squeal.ogg",
+      "sha256": "a9490e5b56ea68a1401d64a72c160eb1f71c5da8c83d9b68ec8e82bc99c571fd",
+      "assetId": 89573964007787,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/da9888af-460a-40f4-90c2-2ba51faf97e1",
+      "uploadedAt": "2026-12-06T23:20:38Z"
+    },
+    "6101f9d788beb8cb6ee96afb0ae9d3950b2633214c44db9ed14e0ac6ea9ee9cc": {
+      "file": "mob_hollowed_mutter.ogg",
+      "sha256": "6101f9d788beb8cb6ee96afb0ae9d3950b2633214c44db9ed14e0ac6ea9ee9cc",
+      "assetId": 140249979086172,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/6d74d05f-6170-475f-a352-42ad1b655582",
+      "uploadedAt": "2026-12-06T23:20:43Z"
+    },
+    "c4ebe9e20c1618277e5fa27dc7287204cf777b54708883356502be8a0ea73cd5": {
+      "file": "mob_hollowed_groan.ogg",
+      "sha256": "c4ebe9e20c1618277e5fa27dc7287204cf777b54708883356502be8a0ea73cd5",
+      "assetId": 86469910222673,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/8a136e7c-5b4d-4fea-9e56-6c00fef0cbd7",
+      "uploadedAt": "2026-12-06T23:20:49Z"
+    },
+    "aed4663770a58e717de3b91db581001721de07f687fd2f08c7c77083560197b7": {
+      "file": "mob_thorn_creak.ogg",
+      "sha256": "aed4663770a58e717de3b91db581001721de07f687fd2f08c7c77083560197b7",
+      "assetId": 80553204728846,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/f08d2e3c-9e51-4cef-a013-8953646a2e00",
+      "uploadedAt": "2026-12-06T23:20:55Z"
+    },
+    "5cd75fed1ee5fcd7b54db6f9ec09810989cede0cd1e3edbba9e18d9da2758739": {
+      "file": "mob_thorn_dart.ogg",
+      "sha256": "5cd75fed1ee5fcd7b54db6f9ec09810989cede0cd1e3edbba9e18d9da2758739",
+      "assetId": 114233900056679,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/15c32a44-089c-4364-8d55-5aff668479e7",
+      "uploadedAt": "2026-12-06T23:21:01Z"
+    },
+    "b4d903bec1a902e4a6324008fbd28c18f8dc7ef5983fe426245358e730e4c979": {
+      "file": "mob_wisp_hum.ogg",
+      "sha256": "b4d903bec1a902e4a6324008fbd28c18f8dc7ef5983fe426245358e730e4c979",
+      "assetId": 83449371888178,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/5ac5c812-0a2d-4f93-a2fd-c1a2859198ee",
+      "uploadedAt": "2026-12-06T23:21:07Z"
+    },
+    "5865934c5cedb06157fdb6caeba061c7da3f2a8911ac2b7c40625ffe6970ca75": {
+      "file": "mob_wisp_pop.ogg",
+      "sha256": "5865934c5cedb06157fdb6caeba061c7da3f2a8911ac2b7c40625ffe6970ca75",
+      "assetId": 115753621300890,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/216bfe18-ccec-4776-a08e-97b95538276f",
+      "uploadedAt": "2026-12-06T23:21:12Z"
+    },
+    "1b26e2ddc470810d632cd46774ce98fdcaf089ad54d4091ba37137087353c18c": {
+      "file": "mob_husk_clank.ogg",
+      "sha256": "1b26e2ddc470810d632cd46774ce98fdcaf089ad54d4091ba37137087353c18c",
+      "assetId": 138751399720747,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/e214670f-11a5-43d7-bcc2-5d28540e03a4",
+      "uploadedAt": "2026-12-06T23:21:18Z"
+    },
+    "8c20386da9fd69ec93c49f374b1612f7db74ebd1b35efd0a23eb2d4ec1cad250": {
+      "file": "mob_husk_grunt.ogg",
+      "sha256": "8c20386da9fd69ec93c49f374b1612f7db74ebd1b35efd0a23eb2d4ec1cad250",
+      "assetId": 139697145763563,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/50bb692d-45e0-42c4-b4a4-bd021b256f54",
+      "uploadedAt": "2026-12-06T23:21:24Z"
+    },
+    "708bd14c40cf40f02b993bf23ea68218542f1793352fbb28eb141bc10546d21a": {
+      "file": "mob_coyote_yip.ogg",
+      "sha256": "708bd14c40cf40f02b993bf23ea68218542f1793352fbb28eb141bc10546d21a",
+      "assetId": 116248694433120,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/8405c510-be45-403e-a854-94692f01cd56",
+      "uploadedAt": "2026-12-06T23:21:30Z"
+    },
+    "af0f9d3c20d9514fea79cfea63add046b9502313c926f2441e76aa3aab362c6b": {
+      "file": "mob_coyote_growl.ogg",
+      "sha256": "af0f9d3c20d9514fea79cfea63add046b9502313c926f2441e76aa3aab362c6b",
+      "assetId": 138791583579397,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/899e7242-60fc-4d7d-81aa-f116683798a6",
+      "uploadedAt": "2026-12-06T23:21:36Z"
+    },
+    "fdb9032759a47765569de0e55e839803c41d9015adbce54f1918f4bc6ff227ef": {
+      "file": "container_open_wood.ogg",
+      "sha256": "fdb9032759a47765569de0e55e839803c41d9015adbce54f1918f4bc6ff227ef",
+      "assetId": 89366292179300,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/e4abe3f6-0014-4863-ad42-cd7902e5dd55",
+      "uploadedAt": "2026-12-07T01:37:21Z"
+    },
+    "a5a3737f237063b9e7e04dc0aeee5bf01f094a66ef34227a34ff41acf79c524d": {
+      "file": "container_open_metal.ogg",
+      "sha256": "a5a3737f237063b9e7e04dc0aeee5bf01f094a66ef34227a34ff41acf79c524d",
+      "assetId": 101875674023220,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/e9d10fc3-467f-410e-b43d-0bfd60c2bef9",
+      "uploadedAt": "2026-12-07T01:37:28Z"
+    },
+    "73b2f1f66704009aab4ba2d820747d7be6c62edff761746749be10f10ead9a2d": {
+      "file": "container_safe_unlock.ogg",
+      "sha256": "73b2f1f66704009aab4ba2d820747d7be6c62edff761746749be10f10ead9a2d",
+      "assetId": 105608302580808,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/78d2cc5e-d645-4a3c-a4ba-0dd4d0ed1cdd",
+      "uploadedAt": "2026-12-07T01:37:33Z"
+    },
+    "ff6d4eb1c25f3006ab44769b3f473d33d9f23415da9e5b6e06413671c46e6e9a": {
+      "file": "container_rummage.ogg",
+      "sha256": "ff6d4eb1c25f3006ab44769b3f473d33d9f23415da9e5b6e06413671c46e6e9a",
+      "assetId": 102927494372191,
+      "assetType": "Audio",
+      "moderationState": "Approved",
+      "operation": "operations/7b7bb199-7aa3-450f-a96b-304c479ce40b",
+      "uploadedAt": "2026-12-07T01:37:39Z"
+    }
+  }
+}

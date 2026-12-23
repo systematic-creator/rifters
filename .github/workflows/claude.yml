@@ -1,0 +1,52 @@
+# @claude in tag mode (the lead starts builder sessions for the owner).
+# Responds when someone mentions @claude in an issue, an issue or PR comment, a PR review, or a
+# PR review comment. Authenticates with the owner's Claude subscription token (repo secret
+# CLAUDE_CODE_OAUTH_TOKEN), not an API key.
+#
+# Usage caps (owner, Dec 18): timeout 30 minutes and --max-turns 25.
+# claude_args --allowedTools adds to the action's built-in tag-mode tools (reads, comment and CI
+# tools, git add/commit/push/rm wrappers); it does not replace them.
+name: claude
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened, assigned]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  claude:
+    if: |
+      github.event.sender.login == 'systematic-creator' &&
+      (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Branch lead/claude-issue-<n>-<time>: the pr-gate accepts lead/* branches (approved Dec 18).
+          branch_prefix: "lead/claude-"
+          show_full_output: true
+          claude_args: >-
+            --max-turns 25
+            --allowedTools "Edit,Write,MultiEdit,Read,Glob,Grep,LS,Bash(bash studio/tools/pre_pr.sh:*),Bash(lune:*),Bash(stylua:*),Bash(selene:*),Bash(rojo:*),Bash(python3:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git checkout:*),Bash(git switch:*),Bash(git merge:*),Bash(git fetch:*),Bash(git branch:*)"

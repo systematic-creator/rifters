@@ -1,0 +1,49 @@
+{
+  "name": "Extract - Hub",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": { "$path": "../../shared/src/shared" }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": { "$path": "../../shared/src/server" },
+      "Place": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "FrameworkClient": { "$path": "../../shared/src/client" },
+        "Place": { "$path": "src/client" }
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "Future",
+        "LightingStyle": "Realistic",
+        "PrioritizeLightingQuality": false,
+        "GlobalShadows": true
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingTargetRadius": 400,
+        "StreamingMinRadius": 96
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Size": [12, 1, 12],
+          "Position": [0, 0.5, 30],
+          "Neutral": true
+        }
+      }
+    }
+  }
+}

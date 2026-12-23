@@ -1,0 +1,41 @@
+# Paths an outside PR may NOT touch and still be auto-merged (D155).
+# One glob per line; ** matches any depth. Read by studio/tools/pr_gate.py from main's copy.
+# A PR touching any of these needs the lead's review and a normal merge.
+
+# Design docs, the Bible, decisions
+docs/**
+games/extract/docs/**
+AGENTS.md
+README.md
+
+# Numbers and economy
+games/extract/shared/src/shared/Config.luau
+games/extract/shared/src/shared/Faction*.luau
+games/extract/shared/src/shared/Factions/**
+games/extract/shared/src/shared/LootTables*.luau
+games/extract/shared/src/shared/ItemDb*.luau
+games/extract/shared/src/shared/Shop*.luau
+games/extract/shared/src/shared/WeaponAffix*.luau
+games/extract/shared/src/shared/Weapons*.luau
+games/extract/shared/src/shared/KillerSchema*.luau
+games/extract/shared/src/shared/Killers/**
+games/extract/shared/src/shared/Mobs/**
+games/extract/shared/src/shared/EnemyLevel*.luau
+games/extract/shared/src/shared/LevelBands*.luau
+games/extract/shared/src/shared/Salvage*.luau
+games/extract/shared/src/server/Economy*.luau
+games/extract/shared/src/server/Faction*.luau
+games/extract/shared/src/server/MobCredit*.luau
+games/extract/shared/src/server/MobLoot*.luau
+games/extract/tools/**
+
+# Process, CI, test harness
+.github/**
+studio/process/**
+studio/tools/**
+studio/ci/**
+games/extract/tests/run.luau
+games/extract/tests/harness.luau
+rokit.toml
+selene.toml
+stylua.toml

@@ -1,0 +1,43 @@
+# Build outputs
+build/
+out/
+dist/
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+!**/src/**/*.rbxm
+!**/src/**/*.rbxmx
+
+# Rojo / Wally generated
+sourcemap.json
+games/*/Packages/
+games/*/ServerPackages/
+games/*/DevPackages/
+*.rbxl.lock
+*.rbxlx.lock
+.~lock.*
+
+# selene's generated Roblox standard library
+roblox.yml
+
+# Secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.jks
+.ROBLOSECURITY
+roblox-api-key*
+secrets/
+
+# Python / editor / OS
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
+
+# Tool caches (luau-lsp definitions etc.)
+.cache/

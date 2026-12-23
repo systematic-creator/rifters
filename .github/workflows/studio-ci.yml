@@ -1,0 +1,200 @@
+# Studio CI for rbx-dev-studio. One matrix entry per Roblox PLACE (hub, each map).
+#
+#   pull_request     -> handled by pr-gate.yml (the required "pr-gate" check)
+#   push to main     -> the same checks, then publish changed places to their DEV place
+#   tag v*           -> publish every place to its PROD place (environment "prod")
+#   workflow_dispatch-> publish a game (all its places), one place key, or all
+#
+# Publishing uses the Open Cloud Assets API (studio/tools/publish.sh) and is skipped with
+# a notice when the secret or a place's place-id variable is missing.
+#
+# Secret:     ROBLOX_API_KEY   (user-owned key, universe:publish scope, all universes used)
+# Variables:  <PREFIX>_DEV_PLACE_ID, <PREFIX>_PROD_PLACE_ID where <PREFIX> is
+#               RBX_<GAME>_HUB              e.g. RBX_EXTRACT_HUB_DEV_PLACE_ID
+#               RBX_<GAME>_MAP_<MAP>        e.g. RBX_EXTRACT_MAP_FOREST_CABIN_DEV_PLACE_ID
+#               RBX_<GAME>                  (single-place games only)
+#             Run `python3 studio/tools/changed_games.py --all` to list every prefix.
+name: studio-ci
+
+on:
+  # Pull requests are checked by pr-gate.yml (required check "pr-gate"), so this
+  # workflow only builds and publishes.
+  push:
+    # No path filter on push: GitHub does not apply it to tags, and the plan job
+    # already selects zero places for docs-only changes (nothing is built or published).
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      game:
+        description: "Game id (all its places), place key (e.g. extract__hub), or 'all'"
+        required: true
+        default: "all"
+      target:
+        description: "Where to publish"
+        type: choice
+        options: [dev, prod]
+        default: dev
+
+concurrency:
+  group: studio-ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan (which places)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      places: ${{ steps.pick.outputs.places }}
+      any: ${{ steps.pick.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        run: |
+          set -euo pipefail
+          case "${{ github.event_name }}" in
+            pull_request)
+              python3 studio/tools/changed_games.py \
+                --base "${{ github.event.pull_request.base.sha }}" --head "${{ github.event.pull_request.head.sha }}" ;;
+            push)
+              if [ "${{ github.ref_type }}" = "tag" ]; then
+                python3 studio/tools/changed_games.py --all
+              else
+                python3 studio/tools/changed_games.py --base "${{ github.event.before }}" --head "${{ github.sha }}"
+              fi ;;
+            workflow_dispatch)
+              if [ "${{ inputs.game }}" = "all" ]; then
+                python3 studio/tools/changed_games.py --all
+              else
+                python3 studio/tools/changed_games.py --game "${{ inputs.game }}"
+              fi ;;
+          esac
+
+  lint:
+    name: Format and lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: stylua --check
+        run: stylua --check games packages studio
+      - name: selene (std = "roblox" is generated automatically on first run)
+        run: selene games packages
+      - name: luau-lsp typecheck (every place project)
+        run: studio/tools/typecheck.sh
+      - name: Verify Extract asset provenance (PR)
+        if: github.event_name == 'pull_request'
+        run: lune run studio/tools/check_asset_record.luau
+      - name: Lune tests and test guard (PR)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 studio/tools/check_test_guard.py --base "$PR_BASE_SHA" --event "$GITHUB_EVENT_PATH"
+      - name: Lune tests (games/*/tests/run.luau)
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for t in games/*/tests/run.luau; do
+            echo "== $t"
+            lune run "$t"
+          done
+
+  build:
+    name: Build ${{ matrix.place.key }}
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        place: ${{ fromJSON(needs.plan.outputs.places) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: Install Wally packages (if the game has a wally.toml)
+        run: |
+          if [ -f "games/${{ matrix.place.game }}/wally.toml" ]; then
+            cd "games/${{ matrix.place.game }}" && wally install
+          fi
+      - name: rojo build
+        run: |
+          mkdir -p build
+          rojo build "${{ matrix.place.project }}" -o "build/${{ matrix.place.key }}.rbxl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: place-${{ matrix.place.key }}
+          path: build/${{ matrix.place.key }}.rbxl
+          retention-days: 7
+
+  publish-dev:
+    name: Publish ${{ matrix.place.key }} to Dev
+    needs: [plan, lint, build]
+    if: >-
+      needs.plan.outputs.any == 'true' &&
+      github.repository == 'systematic-creator/rifters' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'workflow_dispatch' && inputs.target == 'dev' && github.actor == 'systematic-creator'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: dev
+    concurrency:
+      group: publish-dev-${{ matrix.place.key }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        place: ${{ fromJSON(needs.plan.outputs.places) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: place-${{ matrix.place.key }}
+          path: build
+      - name: Publish to Dev (skips if secret or variable is missing)
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          PLACE_ID: ${{ vars[format('{0}_DEV_PLACE_ID', matrix.place.var_prefix)] }}
+        run: studio/tools/publish.sh "build/${{ matrix.place.key }}.rbxl" "${{ matrix.place.key }} (dev)"
+
+  publish-prod:
+    name: Publish ${{ matrix.place.key }} to Prod
+    needs: [plan, lint, build]
+    if: >-
+      needs.plan.outputs.any == 'true' &&
+      github.repository == 'systematic-creator/rifters' &&
+      ((github.event_name == 'push' && github.ref_type == 'tag') ||
+       (github.event_name == 'workflow_dispatch' && inputs.target == 'prod' && github.actor == 'systematic-creator'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Add required reviewers to the "prod" environment in repo Settings to gate this job.
+    environment: prod
+    concurrency:
+      group: publish-prod-${{ matrix.place.key }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        place: ${{ fromJSON(needs.plan.outputs.places) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: place-${{ matrix.place.key }}
+          path: build
+      - name: Publish to Prod (skips if secret or variable is missing)
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          PLACE_ID: ${{ vars[format('{0}_PROD_PLACE_ID', matrix.place.var_prefix)] }}
+        run: studio/tools/publish.sh "build/${{ matrix.place.key }}.rbxl" "${{ matrix.place.key }} (prod)"

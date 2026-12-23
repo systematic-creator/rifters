@@ -1,0 +1,155 @@
+# PR gate (D154). Required status check on main: "pr-gate".
+#
+#   rules   pr_gate.py, run from main's copy: up to date with main, branch name, Scope
+#           (allowed paths from the listing on the private ops board), PR body template, spec names
+#           (ot-NNN / lead / fix, unique), a test for fixes, no secrets or personal emails.
+#           Decides whether code changed and whether the PR is auto-merge eligible.
+#   checks  every existing check (only when non-.md files changed): stylua, selene,
+#           typecheck, asset record, Lune tests + test guard, require graph, budgets,
+#           economy sim, python tool tests, rojo build of every place.
+#   label   adds or removes "automerge-ok" (D155). The lead turns on auto-merge with the
+#           owner's token so the push to main still publishes to Dev.
+#   pr-gate the one required check: green only when rules and checks are green.
+name: pr-gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+    branches: [main]
+
+concurrency:
+  group: pr-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: Gate rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code_changed: ${{ steps.gate.outputs.code_changed }}
+      automerge: ${{ steps.gate.outputs.automerge }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch main
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+      # The board (listings and their Scope) lives on a branch in the private ops repo.
+      # Only same-repo PRs fetch it: secrets are never exposed to fork PRs, and a fork PR
+      # must never read the private board. A fork PR runs the gate without the board, so an
+      # out/OT-NNN branch from a fork fails 'listing not found' (fail closed) and needs a
+      # manual review by the lead.
+      - name: Fetch the private board (same-repo PRs only)
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          OPS_REPO_TOKEN: ${{ secrets.OPS_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${OPS_REPO_TOKEN:-}" ]; then echo "::error::OPS_REPO_TOKEN is not set"; exit 1; fi
+          OPS_BOARD="task"; OPS_BOARD="${OPS_BOARD}-log"  # private ops board branch
+          auth="$(printf 'x-access-token:%s' "$OPS_REPO_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch --no-tags \
+            https://github.com/systematic-creator/rbx-dev-studio.git "+refs/heads/${OPS_BOARD}:refs/remotes/origin/ops-board"
+      - name: Use main's gate script and protected list (a PR cannot loosen its own gate)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gate"
+          git show origin/main:studio/tools/pr_gate.py > "$RUNNER_TEMP/gate/pr_gate.py" 2>/dev/null \
+            || cp studio/tools/pr_gate.py "$RUNNER_TEMP/gate/pr_gate.py"
+          git show origin/main:studio/process/automerge-protected.txt > "$RUNNER_TEMP/gate/protected.txt" 2>/dev/null \
+            || cp studio/process/automerge-protected.txt "$RUNNER_TEMP/gate/protected.txt"
+      - id: gate
+        env:
+          PR_GATE_PROTECTED: ${{ runner.temp }}/gate/protected.txt
+        run: python3 "$RUNNER_TEMP/gate/pr_gate.py" --event "$GITHUB_EVENT_PATH" --base origin/main --head HEAD --board origin/ops-board
+
+  checks:
+    name: All checks
+    needs: rules
+    if: needs.rules.outputs.code_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: stylua --check
+        run: stylua --check games packages studio
+      - name: selene
+        run: selene games packages
+      - name: luau-lsp typecheck
+        run: studio/tools/typecheck.sh
+      - name: Asset provenance
+        run: lune run studio/tools/check_asset_record.luau
+      - name: Lune tests and test guard
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 studio/tools/check_test_guard.py --base "$PR_BASE_SHA" --event "$GITHUB_EVENT_PATH"
+      - name: Require graph, budgets, clipping, economy sim
+        run: |
+          set -euo pipefail
+          for t in require_graph hub_budget map_budget hub_clipping economy_sim; do
+            echo "== $t"
+            lune run "games/extract/tools/$t.luau"
+          done
+      - name: Python tool tests
+        run: python3 -m unittest discover -s studio/tools -p 'test_*.py'
+      - name: rojo build every place
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/places"
+          for p in $(find games -name default.project.json -not -path '*/node_modules/*' | sort); do
+            echo "== $p"
+            rojo build "$p" -o "$RUNNER_TEMP/places/$(basename "$(dirname "$p")").rbxl"
+          done
+
+  label:
+    name: Auto-merge label
+    needs: [rules, checks]
+    if: >-
+      always() &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'systematic-creator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          OK: ${{ needs.rules.result == 'success' && (needs.checks.result == 'success' || needs.checks.result == 'skipped') && needs.rules.outputs.automerge == 'true' }}
+        run: |
+          set -uo pipefail
+          gh label create automerge-ok -R "$REPO" --color 0E8A16 --description "Passed the gate; no design, numbers, Bible or economy files (D155)" 2>/dev/null || true
+          if [ "$OK" = "true" ]; then
+            gh pr edit "$PR" -R "$REPO" --add-label automerge-ok
+          else
+            gh pr edit "$PR" -R "$REPO" --remove-label automerge-ok 2>/dev/null || true
+          fi
+
+  pr-gate:
+    name: pr-gate
+    needs: [rules, checks]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          RULES: ${{ needs.rules.result }}
+          CHECKS: ${{ needs.checks.result }}
+        run: |
+          echo "rules=$RULES checks=$CHECKS"
+          [ "$RULES" = "success" ] || { echo "Gate rules failed: see the Gate rules job summary."; exit 1; }
+          case "$CHECKS" in success|skipped) echo "pr-gate passed";; *) echo "Checks failed: see the All checks job."; exit 1;; esac

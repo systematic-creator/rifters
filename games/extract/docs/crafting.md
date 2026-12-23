@@ -1,0 +1,55 @@
+# Crafting: modular materials, quality and affixes
+
+> **Status:** design only (approved by the owner Dec 13 to 15, 2026). **Code today:** none (planned `Materials.luau`, `QualityScale.luau`, `CraftRules.luau`; `Recipes.luau` named in base_plots.md does not exist yet). **Decisions:** D48, D49, D50. **Checked against:** Bible rev 15, main e21d7b7.
+
+## 1. Scope
+
+- **Phase 1 is melee weapons only**, crafted at a **temporary hub workbench** 4 studs from the Researcher's tent ([`hub.md`](hub.md)). Base-plot stations take over when plots ship ([`base_plots.md`](base_plots.md) section 7).
+- You need a **blueprint** (from research, [`research.md`](research.md)) and materials for each of its slots.
+- **No rarity cap on crafted gear** (D48). The old line "crafted weapons are base rarity with no affixes above uncommon (D33)" is removed; D33 never said it.
+- Crafted gear is **bound with no trader value** until after the economy sim. Broken crafted gear salvages for 50 % ([`gear.md`](gear.md) section 4).
+
+## 2. Blueprint slots and materials
+
+- A blueprint has **2 or 3 slots** (never fewer than 2), each with preferred and accepted material tags (for example a fire axe: head prefers metal, accepts stone; haft prefers wood, accepts bone).
+- Every one of the 19 components (14 components plus 5 genre essences) gets a **material trait**: tags, grade (0 common, 1 uncommon, 2 rare), a stat lean and a **tied effect** (a prefix or suffix id). Sci-fi and cyberpunk have no essence yet (they share one unified post-launch world, Neon Spire, D163, D165).
+
+| Material | Slot use | Tied effect (draft) |
+|---|---|---|
+| scrap_metal | head | Heavy |
+| lumber | haft | Sturdy |
+| leather | grip | Keen |
+| rubber | grip | Silent |
+| chemicals | edge treatment | Searing |
+| glass | trim | Luminous |
+| essence_lantern_ash | core | Hexed (horror) |
+| essence_brass | core | Notched or Assay (western) |
+| essence_rune_dust | core | Gilded (fantasy) |
+| precious_metal | trim | Gilded or value |
+
+## 3. The outcome roll
+
+1. **Compatibility per slot:** +1 preferred tag, 0 accepted, -1 clash. An essence whose genre is hostile to the blueprint's genre scores -1 (the genre matrix in [`classes.md`](classes.md) section 5).
+2. **Quality score** = 3 (average) + material grade (rounded mean, 0 to 2) + compatibility (capped -2 to +2) + class affinity shift (-1 to +1) + roll (-1 at 20 %, 0 at 60 %, +1 at 20 %), clamped to 0 to 6: terrible, bad, poor, average, decent, good, great.
+3. **Prefix:** the tied effect of the main slot's material, if its compatibility is not negative.
+4. **Suffix:** the tied effect of a second slot's material, only at decent quality or better and only if it differs from the prefix. Suffix names are still to be written.
+5. **Rarity:** the blueprint tier sets it. A great result with grade 1 or better in every slot goes up one step. The ladder stays the five D33 rarities.
+6. **Stats:** D33 rarity multiplier, 3 % per quality step from average (draft), prefix and suffix, then the damage ceilings ([`gear.md`](gear.md) section 5). The weapon level cap follows rarity and quality ([`gear.md`](gear.md) section 3).
+
+The seed makes the result repeatable, so the bench previews the range before you craft.
+
+## 4. Craft time, queue and where you craft
+
+- Craft time is 30 s to 5 minutes. Craft **queue slots** (1, then 2 after a workbench upgrade) are separate from the 1 to 3 **research slots**.
+- **Where you craft (owner, Dec 16, D61; audit C15 resolved):** crafting is allowed **at the hub** (phase 1: the temporary workbench by the Researcher's tent) and **at a player's personal base once a tied crafter (crafting station) has been built there** ([`base_plots.md`](base_plots.md) section 7). Research still runs offline by `doneAt`; crafting time keeps the base_plots rule unless the owner changes it.
+
+## 5. Checks before it ships
+
+- Lune tests for the quality score, prefix and suffix rules, the rarity step-up and the level cap by rarity and quality.
+- `economy_sim` and `encounter_sim`: crafted gear in archetype kits, material use as a component sink. Crafted gear is bound, so it adds no Credit faucet.
+
+## 6. Unified crafting and the skill rarity ladder (D174, Bible rev 42)
+
+- **Researcher = blueprints and affix discovery:** players turn in salvaged gear, schematics or rare drops to unlock new Weapon, Armor and Relic recipes (blueprints) and higher-tier affix pools. The Researcher is not a second crafting bench.
+- **Hub Blacksmith = the single gear station:** all Weapon, Armor and Relic salvaging, crafting and upgrading happens at the Hub Blacksmith, paid in Credits and components; the Base Forge takes the same role at bases later. This replaces the phase 1 temporary workbench by the tent (section 1) as the place players craft gear.
+- **Skill rarity ladder:** Smithing and Alchemy levels map directly to the 5 gear rarities: **Common at 1, Uncommon at 15, Rare at 35, Epic at 60, Legendary at 85**, plus higher upgrade caps, replacing the earlier "gear tiers 2 to 6" wording. Alchemy follows the same ladder for heals, wards and D171 Resource tonics.

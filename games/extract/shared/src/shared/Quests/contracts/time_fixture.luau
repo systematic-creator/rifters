@@ -1,0 +1,50 @@
+--!nonstrict
+-- OT-265: test-only time-specific contracts (D166). testOnly pools are never offered in the
+-- game, so no live contract carries a time stage in this job and the economy is untouched.
+return {
+	id = "time_fixture",
+	testOnly = true,
+	contracts = {
+		{
+			id = "time_night_cull",
+			kind = "eliminate",
+			variant = "mob_family",
+			title = "Midnight cull",
+			target = { family = "gremlin", count = 4 },
+			scope = { maps = { "slasher_town" } },
+			faction = "horror",
+			rank = 1,
+			tier = "daily",
+			timeStage = "night",
+			reward = { coins = 40, cp = 15 },
+			story = "The gremlins only gather after midnight. Go in at night and thin them out.",
+		},
+		{
+			id = "time_dawn_patrol",
+			kind = "eliminate",
+			variant = "mob_family",
+			title = "Dawn patrol",
+			target = { family = "gremlin", count = 4 },
+			scope = { maps = { "slasher_town" } },
+			faction = "horror",
+			rank = 1,
+			tier = "daily",
+			timeStage = "dawn",
+			reward = { coins = 40, cp = 15 },
+			story = "Catch the gremlins at first light, while they are slow and cold.",
+		},
+		{
+			id = "time_plain_cull",
+			kind = "eliminate",
+			variant = "mob_family",
+			title = "Plain cull",
+			target = { family = "gremlin", count = 4 },
+			scope = { maps = { "slasher_town" } },
+			faction = "horror",
+			rank = 1,
+			tier = "daily",
+			reward = { coins = 40, cp = 15 },
+			story = "A cull with no clock on it. Go in whenever you like.",
+		},
+	},
+}

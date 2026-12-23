@@ -1,0 +1,36 @@
+{
+  "name": "Extract - Dust Creek",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": { "$path": "../../../shared/src/shared" }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Framework": { "$path": "../../../shared/src/server" },
+      "Map": { "$path": "src/map" },
+      "Place": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "FrameworkClient": { "$path": "../../../shared/src/client" },
+        "Place": { "$path": "src/client" }
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "Future",
+        "LightingStyle": "Realistic",
+        "PrioritizeLightingQuality": true,
+        "GlobalShadows": true
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace"
+    }
+  }
+}

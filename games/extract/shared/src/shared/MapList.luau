@@ -1,0 +1,84 @@
+--!strict
+-- Registered maps (one gateway each in the hub). The lead agent adds an entry when a
+-- map is merged. Fields must match the map's manifest (tests check this).
+-- OT-141 (docs/maps_genres.md section 2): `genre` is one of the five map genres (ManifestSchema.Genres;
+-- `theme` stays for old content); `regions` lists the map's region ids, the first being the
+-- default region (the map id), and must match the manifest's `regions` (a map without them has
+-- one region, its id); optional `legacyIds` lists retired map ids that resolve to this map.
+-- OT-191 (docs/enemy_levels.md section 2): `tier` is the map's entry tier, the lowest tier among
+-- its open regions (ManifestSchema.entryTier; 1 when the manifest sets none).
+-- OT-200 (docs/rift_points.md section 3.1): optional `rifts` mirrors each region's rift points
+-- for the hub's Drop Select, keyed by region id: { [regionId] = { { id, name }, ... } } in the
+-- manifest's order. When both sides have them they must match the manifest (tests check this).
+-- The existing maps get theirs in OT-208 to OT-210. `default = true` marks the region's
+-- default rift, as in the manifest, so Drop Select opens on the same rift the map server
+-- would choose.
+export type RiftInfo = { id: string, name: string, default: boolean? }
+export type Entry = {
+	id: string,
+	name: string,
+	theme: string,
+	genre: string,
+	playerCap: number,
+	regions: { string },
+	legacyIds: { string }?,
+	tier: number?, -- OT-191: entry tier
+	rifts: { [string]: { RiftInfo } }?,
+	[string]: any,
+}
+
+local list: { Entry } = {
+	{
+		id = "slasher_town",
+		name = "Slasher Town",
+		theme = "horror",
+		genre = "horror",
+		playerCap = 4,
+		tier = 1,
+		regions = { "slasher_town" },
+		-- OT-208: the rift mirror for Drop Select (ids and names, in the manifest's order)
+		rifts = {
+			slasher_town = {
+				{ id = "elm_bus_stop", name = "Elm Street Bus Stop", default = true },
+				{ id = "cornfield_road", name = "Cornfield Road" },
+				{ id = "carnival_lane", name = "Carnival Lane" },
+			},
+		},
+	},
+	{
+		id = "forest_cabin",
+		name = "Forest Cabin",
+		theme = "horror",
+		genre = "horror",
+		playerCap = 4,
+		tier = 1,
+		regions = { "forest_cabin" },
+		-- OT-209: the rift mirror for Drop Select (ids and names, in the manifest's order)
+		rifts = {
+			forest_cabin = {
+				{ id = "southwest_trail", name = "Southwest Trail", default = true },
+				{ id = "northwest_clearing", name = "North-West Clearing" },
+			},
+		},
+	},
+	{
+		id = "dust_creek",
+		name = "Rust Lands",
+		theme = "adventure",
+		genre = "western",
+		playerCap = 4,
+		tier = 1,
+		regions = { "dust_creek" },
+		-- OT-210: the rift mirror for Drop Select (ids and names, in the manifest's order)
+		rifts = {
+			dust_creek = {
+				{ id = "west_ridge", name = "West Ridge" },
+				{ id = "sheriff_yard", name = "Sheriff Yard" },
+				{ id = "south_track", name = "South Track", default = true },
+				{ id = "rail_siding", name = "Rail Siding" },
+			},
+		},
+	},
+}
+
+return list
