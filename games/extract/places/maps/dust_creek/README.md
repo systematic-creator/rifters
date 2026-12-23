@@ -102,7 +102,31 @@ Check that the ticket-counter, vault-safe and assay-toolbox drops stay reachable
 
 **Marker budget:** 4 raid spawns, 20 loot spawns, 3 extracts, 2 killer spawns, 8 patrol points, 11 doors, 2 hazards and 4 rift points.
 
-**Rift points (OT-210):** West Ridge (−198, 112), Sheriff Yard (−198, −116), South Track (−36, −145, the default) and Rail Siding (146, −132), each a 16 × 10 × 16 `EX_RiftPoint` zone on an old trail entry. The manifest's one-entry `regions` block lists them and `MapList` mirrors them. The three extracts stay as field exits.
+**Rift points (OT-210):** West Ridge (−198, 112), Sheriff Yard (−198, −116), South Track (−36, −145, the default) and Rail Siding (146, −132), each a 16 × 10 × 16 `EX_RiftPoint` zone on an old trail entry. The manifest's `regions` block lists them and `MapList` mirrors them. The three extracts stay as field exits.
+
+## Rust Junction (region 2, OT-144)
+
+| Field | Value |
+| --- | --- |
+| Region id | `rust_junction` (display name Rust Junction) |
+| Genre | `postapoc` (internal id, unchanged) |
+| Tier / band | 1 / levels 1 to 8 |
+| Unlock | `{ kind = "open" }` |
+| Origin / size | (520, 0, 0) / 440 × 360 studs, east of Dust Creek; the map footprint is now 1480 × 450 |
+| Neighbours | `dust_creek` both ways |
+| Lighting | `dusk` (the manifest preset, until a dedicated ashen-haze preset exists) |
+
+A collapsed highway interchange with two standing deck spans and a fallen span, a gas station and mart with a fuel-pump canopy, a fenced scrapyard, a stalled four-vehicle convoy, a bunker hatch, a dry ditch with berms, and two scavenger camps with tarp roofs and fuel-barrel fires. All barrels hold fuel only; there is no drink anywhere. Sun-bleached concrete, rusted metal and pale timber keep it readable at dusk.
+
+**Rifts (3):** `rust_junction_interchange` Interchange Ramp (the default, relative −170, −130), `rust_junction_scrapyard` Scrapyard Gate (170, 130) and `rust_junction_convoy` Convoy Halt (0, 152), each an 18 × 10 × 18 `EX_RiftPoint` zone on flat ground. `MapList` mirrors them under `rust_junction`.
+
+**Markers:** 38 loot spots on `postapoc_room` and `postapoc_cache`, one field exit (West Trail, west edge), one region entry, 10 mob spawns, 4 patrol points and one boss spawn. The boss spawn uses the existing `trapper` archetype as a stand-in for the Warden; the mob spawns use `prospector_husk` and `dust_coyote` as stand-ins for the post-apocalyptic roster. Interiors (mart, bunker) have door gaps of 5 to 6 studs.
+
+**Build note:** the region builder is `src/map/regions/rust_junction.luau`, exported as `build(parent, origin, ctx)` and built from relative coordinates only. Because the offline tools load `Build.luau` on its own with no `require`, `Build.luau` builds the same relative layout at the manifest origin; the two stay in step on marker positions.
+
+**Framework requests:** the Warden region-boss archetype (welded road-sign armour) and the Hound Handler; the Scrapper, Rustback and Scrap Hound mob rigs; the `ashen_haze` lighting preset; and any post-apocalyptic sounds beyond the existing named beds in `Sounds.luau` (such as `postapoc_metal_wind` and `postapoc_gantry_creak`) if the lead wants them wired as region ambience.
+
+**Owner checks (Xbox and phone, not run offline):** drop at each Rust Junction rift, walk the mart and bunker doorways, search loot in the scrapyard and convoy, leave by the West Trail field exit, meet the boss spawn, and cross west into Dust Creek and back.
 
 ### Spawn plan (OT-274)
 

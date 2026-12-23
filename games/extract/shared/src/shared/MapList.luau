@@ -68,7 +68,7 @@ local list: { Entry } = {
 		genre = "western",
 		playerCap = 4,
 		tier = 1,
-		regions = { "dust_creek" },
+		regions = { "dust_creek", "rust_junction" },
 		-- OT-210: the rift mirror for Drop Select (ids and names, in the manifest's order)
 		rifts = {
 			dust_creek = {
@@ -76,6 +76,11 @@ local list: { Entry } = {
 				{ id = "sheriff_yard", name = "Sheriff Yard" },
 				{ id = "south_track", name = "South Track", default = true },
 				{ id = "rail_siding", name = "Rail Siding" },
+			},
+			rust_junction = {
+				{ id = "rust_junction_interchange", name = "Interchange Ramp", default = true },
+				{ id = "rust_junction_scrapyard", name = "Scrapyard Gate" },
+				{ id = "rust_junction_convoy", name = "Convoy Halt" },
 			},
 		},
 	},

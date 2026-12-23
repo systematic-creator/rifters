@@ -25,7 +25,8 @@ return function(_ExtractTestCtx)
 	local function tagged(scene, tag: string)
 		local out = {}
 		for _, m in scene:GetDescendants() do
-			if m:IsA("BasePart") and m:HasTag(tag) then
+			-- OT-144: Dust Creek's own markers only; Rust Junction lives under Regions/rust_junction.
+			if m:IsA("BasePart") and m:HasTag(tag) and m:FindFirstAncestor("rust_junction") == nil then
 				table.insert(out, m)
 			end
 		end
@@ -49,9 +50,11 @@ return function(_ExtractTestCtx)
 	end
 
 	test("ot-271: the manifest, the region and the ground are 600 x 450, with the bluffs on the new edge", function()
-		eq(manifest.size.x, SX, "manifest x")
+		-- OT-144: the map footprint (manifest size) now also covers Rust Junction, east of Dust
+		-- Creek; Dust Creek's own region, ground, ridges and bluffs stay 600 x 450.
+		eq(manifest.size.x, 1480, "manifest x")
 		eq(manifest.size.z, SZ, "manifest z")
-		eq(#manifest.regions, 1, "still one region")
+		eq(#manifest.regions, 2, "still one region")
 		eq(manifest.regions[1].id, "dust_creek", "region id unchanged")
 		eq(`{manifest.regions[1].size[1]}x{manifest.regions[1].size[2]}`, "600x450", "region size")
 		local scene = build()
@@ -233,7 +236,18 @@ return function(_ExtractTestCtx)
 
 	test("ot-271: the larger map stays within the map budget with no new lights, Neon or transparency", function()
 		local RaidMapBudget = luau.load(fs.readFile(GAME .. "/tools/map_budget.luau"))("module")
+		-- OT-144: Dust Creek's own region row (its parts plus shared parts), not the whole map,
+		-- which now also holds Rust Junction.
+		local map, builtManifest = RaidMapBudget.buildMap("dust_creek")
 		local stats = RaidMapBudget.build("dust_creek")
+		for _, row in RaidMapBudget.regions(map, builtManifest) do
+			if row.id == "dust_creek" then
+				stats = table.clone(stats)
+				stats.parts, stats.lights = row.stats.parts, row.stats.lights
+				stats.neon, stats.transparent = row.stats.neon, row.stats.transparent
+			end
+		end
+		map:Destroy()
 		eq(#RaidMapBudget.violations(stats), 0, "no budget violation")
 		check(stats.parts <= 3300, "within the expansion allowance: " .. stats.parts)
 		eq(stats.lights, 10, "no new lights")

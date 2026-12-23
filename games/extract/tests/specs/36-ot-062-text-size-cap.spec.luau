@@ -224,9 +224,14 @@ return function(_ExtractTestCtx)
 			{ center = V(197, 0, -40), half = V(6, 0, 6) },
 			{ center = V(196, 0, 124), half = V(5, 0, 7) },
 		}
+		-- OT-144: Rust Junction (Regions/rust_junction) sits beside Dust Creek. These Dust Creek
+		-- checks look only at Dust Creek's own markers and parts, outside that region folder.
+		local function inRustJunction(inst: Instance): boolean
+			return inst:FindFirstAncestor("rust_junction") ~= nil
+		end
 		local counts = { prospector_husk = 0, dust_coyote = 0 }
 		for _, marker in root:GetDescendants() do
-			if marker:IsA("BasePart") and marker:HasTag("EX_MobSpawn") then
+			if marker:IsA("BasePart") and marker:HasTag("EX_MobSpawn") and not inRustJunction(marker) then
 				local id = marker:GetAttribute("Mob")
 				check(counts[id] ~= nil, "unknown Dust Creek mob marker")
 				counts[id] += 1
