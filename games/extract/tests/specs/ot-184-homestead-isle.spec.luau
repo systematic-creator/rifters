@@ -163,7 +163,8 @@ return function(_ExtractTestCtx)
 		local fromY, toY = HubHomestead.bridgeEnds()
 		local b = H.bridge
 		local run = math.sqrt((b.to.x - b.from.x) ^ 2 + (b.to.z - b.from.z) ^ 2)
-		check(run >= 80 and run <= 120, `about 100 studs ({math.floor(run)})`)
+		-- hub D3 moved the isle 55 studs closer (z 370 -> 315): the bridge is about 41 studs now
+		check(run >= 35 and run <= 50, `about 41 studs ({math.floor(run)})`)
 		local slope = math.deg(math.atan(math.abs(fromY - toY) / run))
 		check(slope < 9, `slope under 9 degrees ({slope})`)
 		check(Shape.topY(HubLayout.Main, b.from.x, b.from.z) ~= nil, "starts on the main island")
