@@ -380,4 +380,144 @@ function MapView.minimapRect(area: Rect, scale: number, topClear: number, gap: n
 	return { x = x, y = y, w = size, h = size }
 end
 
+-- Rift Challenge points of interest (OT-312, D173): display only. A challenge shows
+-- only while it is waiting to be opened or running; won, lost, faded and unknown
+-- states show nothing. Colour is never the only cue: every rarity also has the
+-- shape from RiftChallenges.Look, a distinct glyph and a word label, and a running
+-- challenge is marked active in words as well.
+MapView.ChallengeShapes = table.freeze({
+	common = "crack",
+	uncommon = "crack",
+	rare = "diamond",
+	epic = "star",
+	legendary = "crown",
+})
+-- One glyph per rarity (common and uncommon share the crack shape, so the glyphs
+-- split the plain crack from the forked crack): colour is never the only cue.
+MapView.ChallengeGlyphs = table.freeze({
+	common = "/",
+	uncommon = "Y",
+	rare = "◇",
+	epic = "★",
+	legendary = "♛",
+})
+MapView.ChallengeLabels = table.freeze({
+	common = "Common Rift",
+	uncommon = "Uncommon Rift",
+	rare = "Rare Rift",
+	epic = "Epic Rift",
+	legendary = "Legendary Rift",
+})
+-- Rarity colours as plain { r, g, b } (the ItemDb palettes, kept pure for tests):
+-- the normal palette and the colour-blind palette (OT-158).
+MapView.ChallengeColors = table.freeze({
+	common = table.freeze({ 200, 200, 200 }),
+	uncommon = table.freeze({ 90, 200, 90 }),
+	rare = table.freeze({ 80, 140, 255 }),
+	epic = table.freeze({ 180, 90, 255 }),
+	legendary = table.freeze({ 255, 170, 40 }),
+})
+MapView.ChallengeColorsColorblind = table.freeze({
+	common = table.freeze({ 200, 200, 200 }),
+	uncommon = table.freeze({ 86, 180, 233 }),
+	rare = table.freeze({ 240, 228, 66 }),
+	epic = table.freeze({ 204, 121, 167 }),
+	legendary = table.freeze({ 230, 159, 0 }),
+})
+
+-- Whether a Rift Challenge in this replicated state shows on the maps at all.
+function MapView.challengeShows(state: any): boolean
+	return state == "waiting" or state == "running"
+end
+
+-- Whether a Rift Challenge in this state is running (active) right now.
+function MapView.challengeActive(state: any): boolean
+	return state == "running"
+end
+
+-- The rarity id for any raw RiftRarity value: a known id keeps itself, anything
+-- missing or malformed falls back to "common" (never an error).
+function MapView.challengeRarity(raw: any): string
+	if type(raw) == "string" and MapView.ChallengeShapes[raw] then
+		return raw
+	end
+	return "common"
+end
+
+-- The shape cue for a rarity (from RiftChallenges.Look): crack, diamond, star
+-- or crown. Malformed rarities get the common crack.
+function MapView.challengeShape(raw: any): string
+	return MapView.ChallengeShapes[MapView.challengeRarity(raw)]
+end
+
+-- The marker glyph for a rarity: one distinct glyph per rarity, so even the two
+-- crack rarities (common and uncommon) read apart on a rim pointer.
+function MapView.challengeGlyph(raw: any): string
+	return MapView.ChallengeGlyphs[MapView.challengeRarity(raw)]
+end
+
+-- The short word label for a rarity (the RiftChallenges.Look label).
+function MapView.challengeLabel(raw: any): string
+	return MapView.ChallengeLabels[MapView.challengeRarity(raw)]
+end
+
+-- The rarity colour as a plain { r, g, b } copy, from the colour-blind palette
+-- when `colorblind` is true. Malformed rarities get the common colour.
+function MapView.challengeColor(raw: any, colorblind: any): { number }
+	local palette = if colorblind == true then MapView.ChallengeColorsColorblind else MapView.ChallengeColors
+	local c = palette[MapView.challengeRarity(raw)]
+	return { c[1], c[2], c[3] }
+end
+
+export type ChallengeMarker = {
+	rarity: string,
+	shape: string,
+	glyph: string,
+	label: string,
+	active: boolean,
+}
+
+-- The map marker for one Rift Challenge, or nil when it should not show. Only
+-- waiting and running challenges show; a malformed rarity falls back to the
+-- common look and a malformed label to the rarity's label, never an error.
+function MapView.challengeMarker(state: any, rarityRaw: any, labelRaw: any): ChallengeMarker?
+	if not MapView.challengeShows(state) then
+		return nil
+	end
+	local rarity = MapView.challengeRarity(rarityRaw)
+	return {
+		rarity = rarity,
+		shape = MapView.ChallengeShapes[rarity],
+		glyph = MapView.ChallengeGlyphs[rarity],
+		label = if type(labelRaw) == "string" and labelRaw ~= "" then labelRaw else MapView.ChallengeLabels[rarity],
+		active = MapView.challengeActive(state),
+	}
+end
+
+-- Pointer priority for the MaxPointers cap: evac, rift and quest pointers (any
+-- kind that is not "challenge") keep priority over Rift Challenge pointers.
+function MapView.pointerPriority(kind: any): number
+	return if kind == "challenge" then 2 else 1
+end
+
+-- The pointers to draw, capped: higher priority first (evac, rift and quest
+-- before challenges), the original order kept inside each priority, at most
+-- `cap` entries (MaxPointers when no cap is given). Challenges count toward
+-- the cap like every other pointer, so they are the first to drop.
+function MapView.capPointers(items: { any }, cap: number?): { any }
+	local limit = if type(cap) == "number" and cap == cap then math.max(0, math.floor(cap)) else MapView.MaxPointers
+	local out: { any } = {}
+	for pass = 1, 2 do
+		for _, item in items do
+			if #out >= limit then
+				return out
+			end
+			if type(item) == "table" and MapView.pointerPriority(item.kind) == pass then
+				table.insert(out, item)
+			end
+		end
+	end
+	return out
+end
+
 return table.freeze(MapView)
