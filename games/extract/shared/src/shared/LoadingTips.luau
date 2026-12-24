@@ -17,7 +17,7 @@ local tips: { Tip } = {
 	{ text = "You can restart the tutorial from Settings.", place = "hub" },
 	{ text = "Budget time to reach an exit and finish its countdown.", place = "raid" },
 	{ text = "Look for another way around a hazard instead of crossing it.", place = "raid" },
-	{ text = "Use walls and corners to get out of the killer's view.", place = "raid" },
+	{ text = "Use walls and corners to get out of the boss's view.", place = "raid" },
 	{ text = "Save some stamina for the way back.", place = "raid" },
 	{ text = "Hold the pickup prompt until it fills before moving away.", place = "raid" },
 	{ text = "Sprint when you need distance. A quieter approach can save you a chase.", place = "raid" },
