@@ -21,6 +21,7 @@ local ProfileStore = require(script.Parent.ProfileStore)
 local Remotes = require(script.Parent.Remotes)
 
 local SETTINGS_FIELDS: { [string]: RemoteArgs.FieldType } = {
+	popups = "string",
 	buttonScale = "number",
 	hudScale = "number",
 	leftHanded = "boolean",

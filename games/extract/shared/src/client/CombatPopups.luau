@@ -16,6 +16,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared:WaitForChild("Net"))
 local PopupRules = require(Shared:WaitForChild("PopupRules"))
 
+local Device = require(script.Parent.Device)
+
 local CombatPopups = {}
 
 type Mode = PopupRules.Mode
@@ -35,7 +37,7 @@ local CRIT = Color3.fromRGB(255, 200, 90) -- UiTheme Warn (amber, never red)
 local XP = Color3.fromRGB(120, 255, 140) -- UiTheme Go (extract / gain)
 
 local started = false
-local currentMode: Mode = "Full" -- Settings has no popups field yet: default Full
+local currentMode: Mode = "Full"
 local entries: { Entry } = {}
 local xpGui: ScreenGui? = nil
 local xpActive = 0
@@ -227,6 +229,12 @@ function CombatPopups.start()
 		return
 	end
 	started = true
+	local function applyMode()
+		CombatPopups.setMode(Device.settings.popups)
+	end
+	applyMode()
+	Device.onChange(applyMode)
+
 	local player = Players.LocalPlayer
 	for _ = 1, PopupRules.MaxDamageFull do
 		table.insert(entries, buildEntry())
