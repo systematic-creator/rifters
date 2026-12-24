@@ -13,9 +13,16 @@
 --   * Mute hides that Rifter's party pings and callouts on this client only
 --     (ReadyUpPanel.isMuted); Voice and TextChat are muted through Roblox's own menu, which
 --     scripts cannot do, and the panel says so.
--- Controller: Nav traps the selection in the panel, A selects, B closes. Every text is at
--- least 12 and every button at least the 44 px touch target. The pure parts (statusText,
--- slots, modeLabel, isMuted / setMuted) are tested offline.
+-- Layout: wider screens keep the two columns; a narrow safe width (below about 700 px)
+-- or a short landscape phone stacks Realm and map cards, then mode and Party Fill, then
+-- the roster and status in one scrolling list, with Ready (and Launch Now when offered)
+-- and Leave in a pinned footer that stays visible while the list scrolls. Roster actions
+-- (Kick, Promote, Mute) show only on the selected (tapped) roster row.
+-- Controller: Nav traps the selection in the panel, A selects, B closes; once a map is
+-- picked the default selection is Ready. Every text is at least 12 and every button at
+-- least the 44 px touch target. The pure parts (statusText, slots, modeLabel, layoutMode,
+-- footerButtons, rosterActions, lockedText, defaultFocus, isMuted / setMuted) are tested
+-- offline.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -30,6 +37,8 @@ ReadyUpPanel.MinText = 12
 ReadyUpPanel.Width = 760
 ReadyUpPanel.Height = 520
 ReadyUpPanel.Slots = 4
+ReadyUpPanel.StackedBelow = 700 -- safe width (px) below which the panel stacks
+ReadyUpPanel.ShortLandscapeBelow = 520 -- a landscape screen shorter than this stacks too
 ReadyUpPanel.MuteHint = "Muted: their party pings are hidden for you. To mute voice or chat, use Roblox's menu."
 
 -- ---------------------------------------------------------------- pure parts
@@ -110,10 +119,87 @@ function ReadyUpPanel.rect(w: number, h: number, margin: number): SafeArea.Rect
 	return SafeArea.centered(SafeArea.area(w, h, margin), ReadyUpPanel.Width, ReadyUpPanel.Height)
 end
 
+-- "stacked" on a narrow screen (below about 700 px of safe width) or on a short
+-- landscape phone (landscape, shorter than ShortLandscapeBelow, e.g. 1024 x 473);
+-- "columns" everywhere else, so Xbox keeps the two-column layout.
+function ReadyUpPanel.layoutMode(w: number, h: number): string
+	if w < ReadyUpPanel.StackedBelow then
+		return "stacked"
+	end
+	if w > h and h < ReadyUpPanel.ShortLandscapeBelow then
+		return "stacked"
+	end
+	return "columns"
+end
+
+-- The locked line for one Realm card: the server's requirement, plus when it opens
+-- where that is known from the requirement text. Only the post-launch high-tech
+-- Realm (Neon Spire) is known to open after launch; no other unlock rule or date
+-- is invented, and every other Realm keeps the requirement text unchanged.
+function ReadyUpPanel.lockedText(realm: any): string
+	local requirement = "not open yet"
+	if type(realm) == "table" and type(realm.requirement) == "string" and #realm.requirement > 0 then
+		requirement = realm.requirement
+	end
+	local line = `Locked: {requirement}`
+	if
+		requirement == "Opens when its first map arrives"
+		and type(realm) == "table"
+		and (realm.id == "scifi" or realm.name == "Neon Spire")
+	then
+		line ..= " Opens after launch."
+	end
+	return line
+end
+
+-- The pinned footer of the stacked layout: Ready always, Launch Now only when it
+-- is offered (leader, queued, countdown finished), and Leave only with a party to
+-- leave, matching the two-column panel.
+function ReadyUpPanel.footerButtons(view: any): { string }
+	local out: { string } = {}
+	if type(view) ~= "table" then
+		return out
+	end
+	table.insert(out, "Ready")
+	if view.isLeader and view.state == "queue" and view.launchNowIn == 0 then
+		table.insert(out, "Launch Now")
+	end
+	if type(view.roster) == "table" and #view.roster > 1 then
+		table.insert(out, "Leave")
+	end
+	return out
+end
+
+-- Roster actions for one slot: Kick, Promote and Mute show only on the selected
+-- (or tapped) row. Leaders keep Kick and Promote; members see no leader-only
+-- actions. Your own row and empty seats never show actions.
+function ReadyUpPanel.rosterActions(slot: any, isLeader: boolean, selected: boolean): { string }
+	local out: { string } = {}
+	if not selected or type(slot) ~= "table" or slot.userId == nil or slot.me then
+		return out
+	end
+	if isLeader then
+		table.insert(out, "Kick")
+		table.insert(out, "Promote")
+	end
+	table.insert(out, "Mute")
+	return out
+end
+
+-- What the controller selects first: once a map is picked, Ready, so the D-pad
+-- reaches it without stepping through roster actions.
+function ReadyUpPanel.defaultFocus(view: any): string?
+	if type(view) == "table" and view.mapId ~= nil then
+		return "Ready"
+	end
+	return nil
+end
+
 -- ---------------------------------------------------------------- the panel
 
 function ReadyUpPanel.mount(gui: Instance)
 	local Players = game:GetService("Players")
+	local GuiService = game:GetService("GuiService")
 	local SocialService = game:GetService("SocialService")
 	local Ui = require(script.Parent.Parent:WaitForChild("FrameworkClient"):WaitForChild("Ui")) :: any
 	local Nav = require(script.Parent.Parent:WaitForChild("FrameworkClient"):WaitForChild("Nav")) :: any
@@ -129,6 +215,11 @@ function ReadyUpPanel.mount(gui: Instance)
 	local view: any = nil
 	local inviting = false
 	local muteNote = false
+	local layout = "columns" -- "columns" or "stacked" (ReadyUpPanel.layoutMode)
+	local selectedUid: number? = nil -- the roster row whose actions show
+	local readyButton: TextButton? = nil
+	local hadMap = false -- a map has been picked (for the Ready default selection)
+	local render: () -> () = function() end
 
 	local function send(req: { [string]: any })
 		request:FireServer(req)
@@ -174,6 +265,21 @@ function ReadyUpPanel.mount(gui: Instance)
 	local right = Ui.list(panel, UDim2.new(0.58, -6, 1, -top))
 	right.Name = "Party"
 	right.Position = UDim2.new(0.42, 6, 0, top)
+	-- Stacked layout: one scrolling list above a pinned footer. The footer is a
+	-- sibling of the list, so it stays visible while the list scrolls.
+	local stacked = Ui.list(panel, UDim2.new(1, 0, 1, -(top + touch + 6)))
+	stacked.Name = "Stacked"
+	stacked.Position = UDim2.fromOffset(0, top)
+	stacked.Visible = false
+	local footer = Ui.make("Frame", {
+		Name = "Footer",
+		Size = UDim2.new(1, 0, 0, touch),
+		Position = UDim2.new(0, 0, 1, -touch),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Parent = panel,
+	})
+	footer.Visible = false
 
 	local function mapName(id: string?): string?
 		if id == nil or view == nil then
@@ -189,220 +295,326 @@ function ReadyUpPanel.mount(gui: Instance)
 		return id
 	end
 
-	local function renderLeft()
-		Nav.rebuild(left, function()
-			Ui.clear(left)
-			local order = 0
-			for _, realm in ((view and view.cards) or {}) :: { any } do
-				order += 1
-				local head = label(left, realm.name, UDim2.new(1, -8, 0, 26), { Name = "Realm_" .. realm.id })
-				head.LayoutOrder = order
-				if not realm.open then
-					head.TextColor3 = Ui.Colors.Dim
-					order += 1
-					local why = label(left, `Locked: {realm.requirement or "not open yet"}`, UDim2.new(1, -8, 0, 22), {
-						TextColor3 = Ui.Colors.Dim,
-					})
-					why.LayoutOrder = order
-				else
-					for _, m in realm.maps do
-						order += 1
-						local b = button(left, `{m.name}  T{m.tier}`, UDim2.new(1, -8, 0, touch), function()
-							send({ action = "map", mapId = m.id })
-						end)
-						b.Name = "Map_" .. m.id
-						b.LayoutOrder = order
-						b.TextXAlignment = Enum.TextXAlignment.Left
-						if view and view.mapId == m.id then
-							accent(b)
-						end
+	local function buildRealms(parent: Instance, add: (GuiObject) -> ())
+		for _, realm in ((view and view.cards) or {}) :: { any } do
+			local head = label(parent, realm.name, UDim2.new(1, -8, 0, 26), { Name = "Realm_" .. realm.id })
+			add(head)
+			if not realm.open then
+				head.TextColor3 = Ui.Colors.Dim
+				local why = label(parent, ReadyUpPanel.lockedText(realm), UDim2.new(1, -8, 0, 22), {
+					TextColor3 = Ui.Colors.Dim,
+				})
+				add(why)
+			else
+				for _, m in realm.maps do
+					local b = button(parent, `{m.name}  T{m.tier}`, UDim2.new(1, -8, 0, touch), function()
+						send({ action = "map", mapId = m.id })
+					end)
+					b.Name = "Map_" .. m.id
+					add(b)
+					b.TextXAlignment = Enum.TextXAlignment.Left
+					if view and view.mapId == m.id then
+						accent(b)
 					end
 				end
 			end
-		end)
+		end
 	end
 
-	local function renderRight()
-		Nav.rebuild(right, function()
-			Ui.clear(right)
-			local order = 0
-			local function add(inst: GuiObject)
-				order += 1
-				inst.LayoutOrder = order
+	local function buildParty(parent: Instance, add: (GuiObject) -> (), inFooter: boolean)
+		if view == nil then
+			add(label(parent, "Opening the Rift...", UDim2.new(1, -8, 0, 26)))
+			return
+		end
+		-- invites waiting for you
+		for _, inv in view.invites do
+			add(label(parent, `{nameOf(inv.leader)} invites you to their party.`, UDim2.new(1, -8, 0, 24)))
+			local row = Ui.make("Frame", { Size = UDim2.new(1, -8, 0, touch), BackgroundTransparency = 1 })
+			row.Parent = parent
+			add(row)
+			local yes = button(row, "Accept", UDim2.new(0.5, -4, 1, 0), function()
+				send({ action = "accept", partyId = inv.partyId })
+			end)
+			accent(yes)
+			local no = button(row, "Decline", UDim2.new(0.5, -4, 1, 0), function()
+				send({ action = "decline", partyId = inv.partyId })
+			end)
+			no.Position = UDim2.new(0.5, 4, 0, 0)
+		end
+		-- queue mode and fill
+		local modes = Ui.make("Frame", { Size = UDim2.new(1, -8, 0, touch), BackgroundTransparency = 1 })
+		modes.Name = "Modes"
+		modes.Parent = parent
+		add(modes)
+		for i, mode in { "solo", "duos", "party" } do
+			local b = button(modes, ReadyUpPanel.modeLabel(mode), UDim2.new(1 / 3, -4, 1, 0), function()
+				send({ action = "mode", mode = mode })
+			end)
+			b.Name = "Mode_" .. mode
+			b.Position = UDim2.fromScale((i - 1) / 3, 0)
+			if view.mode == mode then
+				accent(b)
 			end
-			if view == nil then
-				add(label(right, "Opening the Rift...", UDim2.new(1, -8, 0, 26)))
-				return
+		end
+		local fill = button(
+			parent,
+			`Party Fill: {if view.fill then "On" else "Off"}`,
+			UDim2.new(1, -8, 0, touch),
+			function()
+				send({ action = "fill", on = not view.fill })
 			end
-			-- invites waiting for you
-			for _, inv in view.invites do
-				add(label(right, `{nameOf(inv.leader)} invites you to their party.`, UDim2.new(1, -8, 0, 24)))
-				local row = Ui.make("Frame", { Size = UDim2.new(1, -8, 0, touch), BackgroundTransparency = 1 })
-				row.Parent = right
-				add(row)
-				local yes = button(row, "Accept", UDim2.new(0.5, -4, 1, 0), function()
-					send({ action = "accept", partyId = inv.partyId })
+		)
+		fill.Name = "Fill"
+		add(fill)
+		-- the roster
+		for i, slot in ReadyUpPanel.slots(view, me.UserId, nameOf) do
+			local row = Ui.make("Frame", { Size = UDim2.new(1, -8, 0, touch), BackgroundTransparency = 1 })
+			row.Name = "Slot" .. i
+			row.Parent = parent
+			add(row)
+			local text = slot.name
+			if slot.leader then
+				text ..= "  (leader)"
+			end
+			if slot.userId then
+				text ..= if slot.ready then "  Ready" else "  Not ready"
+				if ReadyUpPanel.isMuted(slot.userId) then
+					text ..= "  Muted"
+				end
+			end
+			local uid = slot.userId
+			local actions = ReadyUpPanel.rosterActions(slot, view.isLeader == true, uid ~= nil and uid == selectedUid)
+			if uid then
+				local who = button(row, text, UDim2.fromScale(if #actions > 0 then 0.5 else 1, 1), function()
+					selectedUid = if selectedUid == uid then nil else uid
+					render()
 				end)
-				accent(yes)
-				local no = button(row, "Decline", UDim2.new(0.5, -4, 1, 0), function()
-					send({ action = "decline", partyId = inv.partyId })
-				end)
-				no.Position = UDim2.new(0.5, 4, 0, 0)
+				who.Name = "SlotName" .. i
+				who.TextXAlignment = Enum.TextXAlignment.Left
+				who.BackgroundTransparency = 1
+			else
+				local who = label(row, text, UDim2.fromScale(1, 1), { TextXAlignment = Enum.TextXAlignment.Left })
+				who.TextColor3 = Ui.Colors.Dim
 			end
-			-- queue mode and fill
-			local modes = Ui.make("Frame", { Size = UDim2.new(1, -8, 0, touch), BackgroundTransparency = 1 })
-			modes.Name = "Modes"
-			modes.Parent = right
-			add(modes)
-			for i, mode in { "solo", "duos", "party" } do
-				local b = button(modes, ReadyUpPanel.modeLabel(mode), UDim2.new(1 / 3, -4, 1, 0), function()
-					send({ action = "mode", mode = mode })
-				end)
-				b.Name = "Mode_" .. mode
-				b.Position = UDim2.fromScale((i - 1) / 3, 0)
-				if view.mode == mode then
-					accent(b)
-				end
-			end
-			local fill = button(
-				right,
-				`Party Fill: {if view.fill then "On" else "Off"}`,
-				UDim2.new(1, -8, 0, touch),
-				function()
-					send({ action = "fill", on = not view.fill })
-				end
-			)
-			fill.Name = "Fill"
-			add(fill)
-			-- the roster
-			for i, slot in ReadyUpPanel.slots(view, me.UserId, nameOf) do
-				local row = Ui.make("Frame", { Size = UDim2.new(1, -8, 0, touch), BackgroundTransparency = 1 })
-				row.Name = "Slot" .. i
-				row.Parent = right
-				add(row)
-				local text = slot.name
-				if slot.leader then
-					text ..= "  (leader)"
-				end
-				if slot.userId then
-					text ..= if slot.ready then "  Ready" else "  Not ready"
-					if ReadyUpPanel.isMuted(slot.userId) then
-						text ..= "  Muted"
-					end
-				end
-				local who = label(row, text, UDim2.fromScale(0.5, 1), { TextXAlignment = Enum.TextXAlignment.Left })
-				if not slot.userId then
-					who.TextColor3 = Ui.Colors.Dim
-				end
-				local uid = slot.userId
-				if uid and not slot.me then
-					local x = 0.5
-					if view.isLeader then
+			if uid then
+				local x = 0.5
+				for _, action in actions do
+					if action == "Kick" then
 						local kick = button(row, "Kick", UDim2.new(1 / 6, -4, 1, 0), function()
 							send({ action = "kick", target = uid })
 						end)
+						kick.Name = "Kick"
 						kick.Position = UDim2.new(x, 4, 0, 0)
 						x += 1 / 6
+					elseif action == "Promote" then
 						local lead = button(row, "Lead", UDim2.new(1 / 6, -4, 1, 0), function()
 							send({ action = "promote", target = uid })
 						end)
+						lead.Name = "Promote"
 						lead.Position = UDim2.new(x, 4, 0, 0)
 						x += 1 / 6
+					elseif action == "Mute" then
+						local mute = button(
+							row,
+							if ReadyUpPanel.isMuted(uid) then "Unmute" else "Mute",
+							UDim2.new(1 / 6, -4, 1, 0),
+							function()
+								ReadyUpPanel.setMuted(uid, not ReadyUpPanel.isMuted(uid))
+								muteNote = true
+								render()
+							end
+						)
+						mute.Name = "Mute"
+						mute.Position = UDim2.new(x, 4, 0, 0)
+						x += 1 / 6
 					end
-					local mute = button(
-						row,
-						if ReadyUpPanel.isMuted(uid) then "Unmute" else "Mute",
-						UDim2.new(1 / 6, -4, 1, 0),
-						function()
-							ReadyUpPanel.setMuted(uid, not ReadyUpPanel.isMuted(uid))
-							muteNote = true
-							renderRight()
-						end
-					)
-					mute.Position = UDim2.new(x, 4, 0, 0)
 				end
 			end
-			if muteNote then
-				add(label(right, ReadyUpPanel.MuteHint, UDim2.new(1, -8, 0, 36), { TextColor3 = Ui.Colors.Dim }))
-			end
-			-- invite
-			local seats = #view.roster < view.cap
-			if view.isLeader and seats then
-				local invite = button(
-					right,
-					if inviting then "Hide invites" else "Invite",
-					UDim2.new(1, -8, 0, touch),
-					function()
-						inviting = not inviting
-						renderRight()
-					end
-				)
-				invite.Name = "Invite"
-				add(invite)
-				if inviting then
-					for _, p in Players:GetPlayers() do
-						local inParty = false
-						for _, m in view.roster do
-							inParty = inParty or m.userId == p.UserId
-						end
-						if not inParty then
-							add(button(right, `Invite {p.DisplayName}`, UDim2.new(1, -8, 0, touch), function()
-								send({ action = "invite", target = p.UserId })
-							end))
-						end
-					end
-					add(button(right, "Invite Roblox friends", UDim2.new(1, -8, 0, touch), function()
-						local okCan, can = pcall(SocialService.CanSendGameInviteAsync, SocialService, me)
-						if okCan and can then
-							pcall(SocialService.PromptGameInvite, SocialService, me)
-						end
-					end))
+		end
+		if muteNote then
+			add(label(parent, ReadyUpPanel.MuteHint, UDim2.new(1, -8, 0, 36), { TextColor3 = Ui.Colors.Dim }))
+		end
+		-- invite
+		local seats = #view.roster < view.cap
+		if view.isLeader and seats then
+			local invite = button(
+				parent,
+				if inviting then "Hide invites" else "Invite",
+				UDim2.new(1, -8, 0, touch),
+				function()
+					inviting = not inviting
+					render()
 				end
-			end
-			-- status, ready, launch now, leave
-			add(label(right, ReadyUpPanel.statusText(view, mapName(view.mapId)), UDim2.new(1, -8, 0, 40), {
-				Name = "Status",
-			}))
-			local myReady = false
-			for _, m in view.roster do
-				if m.userId == me.UserId then
-					myReady = m.ready
+			)
+			invite.Name = "Invite"
+			add(invite)
+			if inviting then
+				for _, p in Players:GetPlayers() do
+					local inParty = false
+					for _, m in view.roster do
+						inParty = inParty or m.userId == p.UserId
+					end
+					if not inParty then
+						add(button(parent, `Invite {p.DisplayName}`, UDim2.new(1, -8, 0, touch), function()
+							send({ action = "invite", target = p.UserId })
+						end))
+					end
 				end
+				add(button(parent, "Invite Roblox friends", UDim2.new(1, -8, 0, touch), function()
+					local okCan, can = pcall(SocialService.CanSendGameInviteAsync, SocialService, me)
+					if okCan and can then
+						pcall(SocialService.PromptGameInvite, SocialService, me)
+					end
+				end))
 			end
-			local ready = button(right, if myReady then "Not ready" else "Ready", UDim2.new(1, -8, 0, touch), function()
-				send({ action = "ready", on = not myReady })
+		end
+		-- status stays in the scrolling list in both layouts
+		add(label(parent, ReadyUpPanel.statusText(view, mapName(view.mapId)), UDim2.new(1, -8, 0, 40), {
+			Name = "Status",
+		}))
+		if inFooter then
+			return -- Ready, Launch Now and Leave live in the pinned footer
+		end
+		local myReady = false
+		for _, m in view.roster do
+			if m.userId == me.UserId then
+				myReady = m.ready
+			end
+		end
+		local ready = button(parent, if myReady then "Not ready" else "Ready", UDim2.new(1, -8, 0, touch), function()
+			send({ action = "ready", on = not myReady })
+		end)
+		ready.Name = "Ready"
+		readyButton = ready
+		if not myReady then
+			accent(ready)
+		end
+		add(ready)
+		if view.isLeader and view.state == "queue" and view.launchNowIn == 0 then
+			local now = button(parent, "Launch Now", UDim2.new(1, -8, 0, touch), function()
+				send({ action = "launch" })
 			end)
-			ready.Name = "Ready"
-			if not myReady then
-				accent(ready)
+			now.Name = "LaunchNow"
+			accent(now)
+			add(now)
+		end
+		if #view.roster > 1 then
+			add(button(parent, "Leave party", UDim2.new(1, -8, 0, touch), function()
+				send({ action = "leave" })
+			end))
+		end
+	end
+
+	local function buildFooter()
+		Ui.clear(footer)
+		readyButton = nil
+		if view == nil then
+			return
+		end
+		local names = ReadyUpPanel.footerButtons(view)
+		local myReady = false
+		for _, m in view.roster do
+			if m.userId == me.UserId then
+				myReady = m.ready
 			end
-			add(ready)
-			if view.isLeader and view.state == "queue" and view.launchNowIn == 0 then
-				local now = button(right, "Launch Now", UDim2.new(1, -8, 0, touch), function()
+		end
+		local n = math.max(1, #names)
+		for i, name in names do
+			local width = UDim2.new(1 / n, -4, 1, 0)
+			local at = UDim2.fromScale((i - 1) / n, 0)
+			if name == "Ready" then
+				local ready = button(footer, if myReady then "Not ready" else "Ready", width, function()
+					send({ action = "ready", on = not myReady })
+				end)
+				ready.Name = "Ready"
+				ready.Position = at
+				readyButton = ready
+				if not myReady then
+					accent(ready)
+				end
+			elseif name == "Launch Now" then
+				local now = button(footer, "Launch Now", width, function()
 					send({ action = "launch" })
 				end)
 				now.Name = "LaunchNow"
+				now.Position = at
 				accent(now)
-				add(now)
-			end
-			if #view.roster > 1 then
-				add(button(right, "Leave party", UDim2.new(1, -8, 0, touch), function()
+			elseif name == "Leave" then
+				local leave = button(footer, "Leave party", width, function()
 					send({ action = "leave" })
-				end))
+				end)
+				leave.Name = "Leave"
+				leave.Position = at
 			end
-		end)
+		end
 	end
 
-	local function render()
-		renderLeft()
-		renderRight()
+	local function makeAdd()
+		local order = 0
+		return function(inst: GuiObject)
+			order += 1
+			inst.LayoutOrder = order
+		end
+	end
+
+	render = function()
+		readyButton = nil
+		if selectedUid ~= nil then
+			local stillThere = false
+			for _, m in (view and view.roster) or {} do
+				stillThere = stillThere or m.userId == selectedUid
+			end
+			if not stillThere then
+				selectedUid = nil
+			end
+		end
+		local focusReady = view ~= nil and view.mapId ~= nil and not hadMap
+		hadMap = view ~= nil and view.mapId ~= nil
+		if layout == "stacked" then
+			Nav.rebuild(stacked, function()
+				Ui.clear(stacked)
+				local add = makeAdd()
+				buildRealms(stacked, add) -- Realm and map cards first
+				buildParty(stacked, add, true) -- then mode and fill, roster and status
+			end)
+			Nav.rebuild(footer, buildFooter)
+		else
+			Nav.rebuild(left, function()
+				Ui.clear(left)
+				buildRealms(left, makeAdd())
+			end)
+			Nav.rebuild(right, function()
+				Ui.clear(right)
+				buildParty(right, makeAdd(), false)
+			end)
+		end
+		if focusReady and readyButton and panel.Visible and Device.isGamepad() then
+			local target = readyButton
+			task.defer(function()
+				if panel.Visible then
+					GuiService.SelectedObject = target
+				end
+			end)
+		end
 	end
 
 	local function place()
 		local w, h = Device.screen()
+		local area = SafeArea.area(w, h, Device.margin())
+		local nextLayout = ReadyUpPanel.layoutMode(area.w, area.h)
+		local changed = nextLayout ~= layout
+		layout = nextLayout
+		local stackedLayout = layout == "stacked"
+		left.Visible = not stackedLayout
+		right.Visible = not stackedLayout
+		stacked.Visible = stackedLayout
+		footer.Visible = stackedLayout
 		local r = Device.toSafeFrame(ReadyUpPanel.rect(w, h, Device.margin()))
 		panel.Position = UDim2.fromOffset(r.x, r.y)
 		panel.Size = UDim2.fromOffset(r.w, r.h)
+		if changed and panel.Visible then
+			render()
+		end
 	end
 	place()
 	Device.onChange(place)
@@ -417,7 +629,10 @@ function ReadyUpPanel.mount(gui: Instance)
 		Nav.open(ReadyUpPanel.Panel, {
 			root = panel,
 			first = function()
-				return Nav.first(right) or Nav.first(left) or closeButton
+				if ReadyUpPanel.defaultFocus(view) == "Ready" and readyButton then
+					return readyButton
+				end
+				return Nav.first(stacked) or Nav.first(right) or Nav.first(left) or Nav.first(footer) or closeButton
 			end,
 			onClose = function()
 				Ui.showPanel(panel, false)
