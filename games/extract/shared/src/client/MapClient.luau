@@ -8,11 +8,13 @@
 --   * Minimap: a small semi-transparent square on the left, under the quest tracker and
 --     above the touch thumbstick, north-up and centred on the Rifter. It draws a sampled
 --     top-down layout of nearby floors and walls, pointers to rifts and evac points (glyphs
---     and short names, not colour alone), opted-in quest markers, and dots for enemies the
+--     and short names, not colour alone), opted-in quest markers, Rift Challenge markers
+--     (rarity colour plus shape glyph and label, OT-312), and dots for enemies the
 --     Rifter's Wits reach (nearby, or a little further when they are chasing or attacking).
 --   * Full map: tap the minimap, press M, or hold RB and click the right stick. Region names,
 --     borders (a "Locked" label on a locked region), evac points and rifts, opted-in quest
---     markers and the Rifter. B, M, the Close button or the same input closes it.
+--     markers, Rift Challenge markers and the Rifter. B, M, the Close button or the same
+--     input closes it.
 local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -20,7 +22,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ItemDb = require(Shared:WaitForChild("ItemDb"))
 local MapView = require(Shared:WaitForChild("MapView"))
+local RiftChallenges = require(Shared:WaitForChild("RiftChallenges"))
 local Markers = require(Shared:WaitForChild("Markers"))
 local SafeArea = require(Shared:WaitForChild("SafeArea"))
 local InputMode = require(Shared:WaitForChild("InputMode"))
@@ -41,7 +45,15 @@ MapClient.TrackerClear = 5 * 22 + 16 -- the quest tracker's tallest card (5 line
 local requireByName: (any) -> any = require :: any
 
 type Shape = { x: number, z: number, sx: number, sz: number, rot: number, wall: boolean }
-type Poi = { kind: string, name: string, part: BasePart }
+type Poi = {
+	kind: string,
+	name: string,
+	part: BasePart,
+	rarity: string?,
+	shape: string?,
+	glyph: string?,
+	active: boolean?,
+}
 
 local started = false
 
@@ -122,7 +134,19 @@ function MapClient.start(raidHud: ScreenGui?)
 		end
 	end
 
-	-- Points of interest: evac (EX_Extract) and rift points (EX_RiftPoint), tagged zones.
+	-- The rarity colour for a challenge marker (the colour-blind palette when
+	-- that setting is on), like RiftChallengeClient draws the rift itself.
+	local function challengeColour(rarity: string): Color3
+		local colorblind = type(Device.settings) == "table" and (Device.settings :: any).colorblindMarkers == true
+		local palette: any = if colorblind then ItemDb.RaritiesColorblind else ItemDb.Rarities
+		local entry = palette[rarity] or ItemDb.Rarities.common
+		local c = entry.color
+		return Color3.fromRGB(c[1], c[2], c[3])
+	end
+
+	-- Points of interest: evac (EX_Extract) and rift points (EX_RiftPoint), tagged zones,
+	-- plus Rift Challenges (EX_RiftChallenge) that are waiting or running. Challenges
+	-- come last so evac and rift pointers keep priority under the pointer cap.
 	local function pois(): { Poi }
 		local out: { Poi } = {}
 		for _, p in CollectionService:GetTagged(Markers.Tags.Extract) do
@@ -135,6 +159,29 @@ function MapClient.start(raidHud: ScreenGui?)
 			if p:IsA("BasePart") then
 				local n = p:GetAttribute(Markers.RiftAttributes.RiftName)
 				table.insert(out, { kind = "rift", name = if type(n) == "string" then n else "Rift", part = p })
+			end
+		end
+		for _, p in CollectionService:GetTagged("EX_RiftChallenge") do
+			if p:IsA("BasePart") then
+				local marker = MapView.challengeMarker(
+					p:GetAttribute("RiftState"),
+					p:GetAttribute("RiftRarity"),
+					p:GetAttribute("RiftLabel")
+				)
+				if marker then
+					-- the shape comes from RiftChallenges.Look, so the marker and
+					-- the floating rift itself always agree (never colour alone)
+					local look = RiftChallenges.Look[marker.rarity]
+					table.insert(out, {
+						kind = "challenge",
+						name = marker.label,
+						part = p,
+						rarity = marker.rarity,
+						shape = if look then look.shape else marker.shape,
+						glyph = marker.glyph,
+						active = marker.active,
+					})
+				end
 			end
 		end
 		return out
@@ -453,7 +500,27 @@ function MapClient.start(raidHud: ScreenGui?)
 		end
 		for _, poi in pois() do
 			local px, py = MapView.toFull(f, poi.part.Position.X, poi.part.Position.Z)
-			mark(fullLayer, if poi.kind == "evac" then "⇪" else "◆", poi.name, px, py, Ui.Colors.Accent)
+			if poi.kind == "challenge" then
+				local colour = challengeColour(poi.rarity or "common")
+				if poi.active then
+					-- a ring marks a running challenge as active, not colour alone
+					local ring = Ui.make("Frame", {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromOffset(px, py),
+						Size = UDim2.fromOffset(22, 22),
+						BackgroundTransparency = 1,
+						BorderSizePixel = 0,
+						ZIndex = 13,
+						Parent = fullLayer,
+					})
+					Ui.corner(ring, 11)
+					Ui.make("UIStroke", { Color = colour, Thickness = 2, Parent = ring })
+				end
+				local text = if poi.active then `{poi.name} · Active` else poi.name
+				mark(fullLayer, poi.glyph or MapView.challengeGlyph(poi.rarity), text, px, py, colour)
+			else
+				mark(fullLayer, if poi.kind == "evac" then "⇪" else "◆", poi.name, px, py, Ui.Colors.Accent)
+			end
 		end
 		for _, q in questMarkers() do
 			local px, py = MapView.toFull(f, q.x, q.z)
@@ -566,10 +633,19 @@ function MapClient.start(raidHud: ScreenGui?)
 					end
 				end
 				pings.finish()
-				-- pointers: rifts, evac and opted-in quest markers (clamped to the rim when far)
+				-- pointers: rifts, evac, opted-in quest markers and Rift Challenges
+				-- (clamped to the rim when far). Challenges count toward MaxPointers
+				-- and drop first: evac, rift and quest pointers keep priority.
 				pointers.begin()
 				local m = 0
-				local function pointer(glyph: string, text: string, x: number, z: number, color: Color3)
+				local function pointer(
+					glyph: string,
+					text: string,
+					x: number,
+					z: number,
+					color: Color3,
+					showFar: boolean?
+				)
 					if m >= MapView.MaxPointers then
 						return
 					end
@@ -577,15 +653,41 @@ function MapClient.start(raidHud: ScreenGui?)
 					local p = MapView.project(rp.X, rp.Z, x, z, radius, size)
 					local l = pointers.take() :: TextLabel
 					l.Position = UDim2.fromOffset(math.clamp(p.px, 12, size - 12), math.clamp(p.py, 8, size - 8))
-					l.Text = if p.inside then `{glyph} {text}` else glyph
+					l.Text = if p.inside or showFar then `{glyph} {text}` else glyph
 					l.TextColor3 = color
 				end
+				local wanted: { any } = {}
 				for _, q in questMarkers() do
-					pointer("!", q.title, q.x, q.z, Ui.Colors.Warn)
+					table.insert(
+						wanted,
+						{ kind = "quest", glyph = "!", text = q.title, x = q.x, z = q.z, color = Ui.Colors.Warn }
+					)
 				end
 				for _, poi in pois() do
 					local at = poi.part.Position
-					pointer(if poi.kind == "evac" then "⇪" else "◆", poi.name, at.X, at.Z, Ui.Colors.Accent)
+					if poi.kind == "challenge" then
+						table.insert(wanted, {
+							kind = "challenge",
+							glyph = poi.glyph or MapView.challengeGlyph(poi.rarity),
+							text = if poi.active then `{poi.name} · Active` else poi.name,
+							x = at.X,
+							z = at.Z,
+							color = challengeColour(poi.rarity or "common"),
+							showFar = poi.active == true,
+						})
+					else
+						table.insert(wanted, {
+							kind = poi.kind,
+							glyph = if poi.kind == "evac" then "⇪" else "◆",
+							text = poi.name,
+							x = at.X,
+							z = at.Z,
+							color = Ui.Colors.Accent,
+						})
+					end
+				end
+				for _, w in MapView.capPointers(wanted, MapView.MaxPointers) do
+					pointer(w.glyph, w.text, w.x, w.z, w.color, w.showFar)
 				end
 				pointers.finish()
 				local here = MapView.regionAt(regionList(), rp.X, rp.Z)
