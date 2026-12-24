@@ -2,6 +2,16 @@
 
 Notable changes to Rifters (repo `systematic-creator/rbx-dev-studio`), grouped into versions. Newest first. Dates are America/New_York (ET).
 
+## v0.10 — Hub and UI Polish Batch (Dec 23, 2026 · PRs #10–#15)
+
+- Second batch shipped on the public `systematic-creator/rifters` repo: hub prompt and Ready-Up polish, the Character Menu shell, a saved Popups setting, boss wording in tips, and Rift Challenge markers on the maps.
+- Hub pillar prompt labels (`OT-309`, PR #10): on the client only, the class dais prompt, the Delve prompt and the Convergence prompt now get their own labels ("Rift dais: Choose class", "Central Rift: Delve", "Rift pillar: Convergence") and their own bubble offsets, so a Rifter on phone or Xbox can tell them apart and the bubbles do not stack when two are in range. The server prompts, prompt names and the dais hiding from PR #6 are unchanged.
+- Character Menu shell (`OT-305`, PR #11): the panel opened by the **Character** button is now the Character Menu, with a tab bar of **Character**, **Loadout**, **Inventory** and **Skills**. Each tab is a 44 px target, the selected tab is marked by an accent underline, and LB / RB step between tabs on a controller. The Character tab keeps the existing Character Sheet pages and paging; the other three tabs show "Coming soon" for now.
+- Ready-Up phone layout (`OT-306`, PR #12): on a narrow or short landscape phone, the Ready-Up panel stacks Realm and map cards, then mode and Party Fill, then the roster and status, with Ready (and Launch Now when offered) and Leave pinned in a footer that stays visible while the list scrolls. Wider screens and Xbox keep the two-column layout. Roster actions show only on the selected row, locked Neon Spire cards add "Opens after launch.", and on a controller the default selection is Ready once a map is picked.
+- Popups setting (`OT-310`, PR #13): a new saved Settings row, **Popups**, cycles Full, Reduced and Off, with Full as the default (older profiles without the field get Full). Combat popups follow the setting.
+- Boss wording (`OT-311`, PR #14): three player-facing lines in the tutorial and loading tips now say "boss" instead of "killer".
+- Rift Challenges on the maps (`OT-312`, PR #15): waiting and running Rift Challenges now appear on the minimap and the full map, with the rarity colour, glyph and short label; a running challenge also reads "· Active" and gets a ring on the full map. Won, lost and faded challenges are hidden, and evac, rift and quest pointers keep priority when pointers are capped. Display only.
+
 ## v0.09 — Public Rifters Batch: Quest Chains, Hub Move, Rust Junction (Dec 23, 2026 · PRs #1–#8)
 
 - First batch shipped on the public `systematic-creator/rifters` repo: quest chains for four worlds, the Homestead Isle hub move, two hub/raid HUD fixes and a new Rust Lands region.
