@@ -89,7 +89,7 @@ ClassKits.Kits = table.freeze({
 		skill(
 			"lantern_lure",
 			"Lantern Lure",
-			"Toss a flicker of light ahead. Creatures and killers go to look.",
+			"Toss a flicker of light ahead. Creatures and bosses go to look.",
 			20,
 			decoy(18, 40)
 		),
@@ -159,7 +159,7 @@ ClassKits.Kits = table.freeze({
 			14,
 			strike(10, 5, 1.2)
 		),
-		skill("road_dust", "Road Dust", "Kick a stone ahead. Creatures and killers turn to look.", 16, decoy(16, 35)),
+		skill("road_dust", "Road Dust", "Kick a stone ahead. Creatures and bosses turn to look.", 16, decoy(16, 35)),
 		skill("long_road", "Long Road", "Find your pace: refill your stamina.", 20, stamina()),
 	}),
 	knight = kit("knight", "Knight", "fantasy", {
@@ -175,13 +175,7 @@ ClassKits.Kits = table.freeze({
 	}),
 	runecaller = kit("runecaller", "Runecaller", "fantasy", {
 		skill("rune_pulse", "Rune Pulse", "A pulse of runelight that stuns nearby creatures.", 16, strike(8, 8, 1.0)),
-		skill(
-			"echo_rune",
-			"Echo Rune",
-			"Plant an echo ahead. Creatures and killers hear you there.",
-			18,
-			decoy(20, 45)
-		),
+		skill("echo_rune", "Echo Rune", "Plant an echo ahead. Creatures and bosses hear you there.", 18, decoy(20, 45)),
 		skill("mending_rune", "Mending Rune", "A soft rune of mending: heal 12 over 4 seconds.", 25, heal(12, 4)),
 	}),
 })
