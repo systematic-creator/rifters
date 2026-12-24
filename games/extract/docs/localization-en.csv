@@ -51,6 +51,10 @@ settings.left_handed,Left-handed,,,Left-handed
 settings.off,Off,,,Off
 settings.on,On,,,On
 settings.open,⚙,,,⚙
+settings.popups,Popups,,,Popups
+settings.popups_full,Full,,,Full
+settings.popups_off,Off,,,Off
+settings.popups_reduced,Reduced,,,Reduced
 settings.restart_tutorial,Restart tutorial,,,Restart tutorial
 settings.scale_value,{name} {percent}%,,Buttons 100%,{name} {percent}%
 settings.show_hints,Button hints,,,Button hints

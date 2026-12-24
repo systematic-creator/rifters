@@ -9,6 +9,7 @@
 -- palette that does not rely on green against red (ItemDb.RaritiesColorblind). Same rule:
 -- older profiles get the defaults, no version bump.
 export type Settings = {
+	popups: string,
 	buttonScale: number,
 	hudScale: number,
 	leftHanded: boolean,
@@ -22,6 +23,7 @@ export type Settings = {
 local Settings = {}
 
 Settings.Defaults = {
+	popups = "Full",
 	buttonScale = 1,
 	hudScale = 1,
 	leftHanded = false,
@@ -83,6 +85,9 @@ function Settings.sanitize(raw: any): Settings
 	end
 	if type(raw.colorblindMarkers) == "boolean" then
 		s.colorblindMarkers = raw.colorblindMarkers
+	end
+	if raw.popups == "Reduced" or raw.popups == "Off" then
+		s.popups = raw.popups
 	end
 	return s
 end

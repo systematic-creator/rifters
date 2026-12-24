@@ -153,8 +153,32 @@ function SettingsPanel.mount(gui: GuiObject, inHub: boolean): Api
 	toggle(6, Strings.get("settings.show_hints"), "showHints")
 	toggle(7, Strings.get("settings.subtitles"), "subtitles") -- OT-158
 	toggle(8, Strings.get("settings.colorblind_markers"), "colorblindMarkers") -- OT-158
+
+	local popupRow = row(9)
+	Ui.label(
+		popupRow,
+		Strings.get("settings.popups"),
+		UDim2.fromScale(0.52, 1),
+		{ TextXAlignment = Enum.TextXAlignment.Left }
+	)
+	local nextMode = { Full = "Reduced", Reduced = "Off", Off = "Full" }
+	local modeLabels = {
+		Full = Strings.get("settings.popups_full"),
+		Reduced = Strings.get("settings.popups_reduced"),
+		Off = Strings.get("settings.popups_off"),
+	}
+	local popupButton = Ui.button(popupRow, "", UDim2.new(0.46, -8, 1, 0), function()
+		draft.popups = nextMode[draft.popups]
+		Device.preview(draft)
+		refresh()
+	end)
+	popupButton.Position = UDim2.fromScale(0.54, 0)
+	table.insert(refreshers, function()
+		popupButton.Text = modeLabels[draft.popups]
+	end)
+
 	if inHub then
-		local r = row(9)
+		local r = row(10)
 		Ui.button(r, Strings.get("settings.restart_tutorial"), UDim2.fromScale(1, 1), function()
 			Net.get("TutorialAction"):FireServer("restart")
 			close()
