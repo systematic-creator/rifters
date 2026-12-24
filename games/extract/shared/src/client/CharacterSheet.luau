@@ -14,6 +14,7 @@ local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local Controls = require(Shared:WaitForChild("Controls"))
 local Menu = require(Shared:WaitForChild("CharacterMenuModel"))
+local SkillLevels = require(Shared:WaitForChild("SkillLevels"))
 local CharacterSheet = {}
 function CharacterSheet.mount(gui: Instance, player: Player)
 	-- Dock the outer frame in HUD units. Scale its contents independently
@@ -90,6 +91,7 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 	})
 	local index = 1
 	local state: any = nil
+	local blacksmithView: any = nil
 	local tab = Menu.Tabs[1]
 	local buttons: { [string]: TextButton } = {}
 	local marks: { [string]: Frame } = {}
@@ -102,7 +104,16 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 	local counter = Ui.label(footer, "", UDim2.new(0.28, 0, 0, touch))
 	counter.Position = UDim2.fromScale(0.36, 0)
 	local function render(step: number)
-		local pages, progress = Menu.build(tab, state, player:GetAttribute("Class"))
+		local skillLevels: { [string]: any } = {}
+		for _, id in SkillLevels.Ids do
+			skillLevels[id] = player:GetAttribute("SkillLevel_" .. id)
+		end
+		local pages, progress = Menu.build(
+			tab,
+			state,
+			player:GetAttribute("Class"),
+			{ skillLevels = skillLevels, blacksmith = blacksmithView }
+		)
 		local total = #pages
 		index = (index - 1 + step) % total + 1
 		local page = pages[index]
@@ -183,6 +194,23 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		end
 	end
 	player:GetAttributeChangedSignal("Class"):Connect(refresh)
+	for _, id in SkillLevels.Ids do
+		player:GetAttributeChangedSignal("SkillLevel_" .. id):Connect(refresh)
+	end
+	-- Listen for the Blacksmith view without ever sending a request: the
+	-- panel's State remote also reaches us when the Blacksmith sends it.
+	task.spawn(function()
+		local folder = ReplicatedStorage:WaitForChild("Blacksmith", 30)
+		local stateEvent = if folder then folder:WaitForChild("State", 30) else nil
+		if stateEvent and stateEvent:IsA("RemoteEvent") then
+			stateEvent.OnClientEvent:Connect(function(view: any)
+				if type(view) == "table" then
+					blacksmithView = view
+					refresh()
+				end
+			end)
+		end
+	end)
 	return {
 		update = function(snapshot: any)
 			state = snapshot

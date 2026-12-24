@@ -42,9 +42,12 @@ return function(ctx: any)
 		end
 		for _, id in { "loadout", "inventory", "skills" } do
 			local stub, bar = menu.build(id, { xp = 25 })
-			eq(#stub, 1, "no paging")
-			eq(stub[1].name, menu.Labels[id], "heading")
-			eq(stub[1].rows[1], "Coming soon", "body")
+			ctx.check(#stub >= 1, "pages")
+			for _, page in stub do
+				for _, row in page.rows do
+					ctx.check(row ~= "Coming soon", "body")
+				end
+			end
 			eq(bar, nil, "no XP bar")
 		end
 	end)
