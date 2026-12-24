@@ -52,7 +52,7 @@ Tutorial.Copy = {
 	},
 	extract_or_lose = {
 		title = "Make it out with loot",
-		body = "Loot only counts if you extract. If the killer takes you down, you lose what you carried.",
+		body = "Loot only counts if you extract. If the boss takes you down, you lose what you carried.",
 		button = true,
 	},
 	deploy = {
@@ -64,7 +64,7 @@ Tutorial.Copy = {
 -- Shown once on the first raid (any map).
 Tutorial.RaidTips = {
 	{ title = "Search for loot", body = "Hold the prompt to pick up loot. Rare items take longer to grab." },
-	{ title = "Break line of sight", body = "Red text means the killer is chasing you. Run out of sight and hide." },
+	{ title = "Break line of sight", body = "Red text means the boss is chasing you. Run out of sight and hide." },
 	{ title = "Stay in the zone", body = "Stay in the extract zone until the countdown ends to keep your loot." },
 	{ title = "Light and noise", body = "Your flashlight drains its battery. Running makes noise." },
 }
