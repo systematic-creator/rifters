@@ -22,7 +22,7 @@ hub.evolution.loading,Loading Convergence...,,,Loading Convergence...
 hub.evolution.none,none,,,none
 hub.evolution.objective,Convergence · open objective,,,Convergence · open objective
 hub.evolution.objective_done,Convergence complete,,,Convergence complete
-hub.evolution.ritual,Ritual: {players} qualifying players present,,,Ritual: {players} qualifying players present
+hub.evolution.ritual,Ritual: {players} qualifying Rifters present,,,Ritual: {players} qualifying Rifters present
 hub.evolution.start,Start Convergence,,,Start Convergence
 hub.evolution.start_reason,Raise every open faction to the required stage first. Missing: {missing},,,Raise every open faction to the required stage first. Missing: {missing}
 hub.evolution.title,The Convergence,,,The Convergence
