@@ -50,8 +50,8 @@ return {
 		idle = "mob_gremlin_chitter",
 		alert = "mob_gremlin_squeal",
 		attack = "mob_gremlin_squeal",
-		hurt = "mob_hit",
-		death = "mob_death",
+		hurt = "mob_pest_hurt",
+		death = "mob_pest_death",
 		step = "mob_step_light",
 	},
 }
