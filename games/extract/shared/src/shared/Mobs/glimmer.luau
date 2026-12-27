@@ -49,6 +49,5 @@ return {
 		attack = "mob_wisp_pop",
 		hurt = "mob_hit",
 		death = "mob_death",
-		step = "mob_step_light",
 	},
 }

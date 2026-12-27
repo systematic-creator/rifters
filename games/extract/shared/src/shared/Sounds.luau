@@ -59,7 +59,7 @@ local Sounds: { [string]: Sound } = {
 		id = 9120062862,
 		name = "Tip Toe Of Object Onto Grass 7 (SFX)",
 		category = "foley",
-		use = "soft footstep (stalking killers)",
+		use = "Soft footstep reserved for quiet movement, currently unused",
 		volume = 0.6,
 		looped = false,
 	},
@@ -85,6 +85,14 @@ local Sounds: { [string]: Sound } = {
 		category = "music",
 		use = "chase start stinger (client)",
 		volume = 0.7,
+		looped = false,
+	},
+	shade_swipe = {
+		id = nil, -- TODO: approved upload
+		name = "shade_swipe",
+		category = "killer",
+		use = "Shade attack with a pale rushing swipe",
+		volume = 0.72,
 		looped = false,
 	},
 	clown_laugh = {
@@ -384,6 +392,102 @@ local Sounds: { [string]: Sound } = {
 		looped = false,
 	},
 	-- OT-054: local procedural mob sounds; uploaded 2026-12-06, ids in docs/audio-assets.md.
+	mob_coyote_idle = {
+		id = nil, -- TODO: approved upload
+		name = "mob_coyote_idle",
+		category = "mob",
+		use = "Quiet sniffing between patrol steps",
+		volume = 0.28,
+		looped = false,
+	},
+	mob_husk_idle = {
+		id = nil, -- TODO: approved upload
+		name = "mob_husk_idle",
+		category = "mob",
+		use = "Dry leather harness creak at rest",
+		volume = 0.28,
+		looped = false,
+	},
+	mob_canid_hurt = {
+		id = nil, -- TODO: approved upload
+		name = "mob_canid_hurt",
+		category = "mob",
+		use = "Canid recoil with a short huff",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_canid_death = {
+		id = nil, -- TODO: approved upload
+		name = "mob_canid_death",
+		category = "mob",
+		use = "Canid settles into the dust",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_humanoid_hurt = {
+		id = nil, -- TODO: approved upload
+		name = "mob_humanoid_hurt",
+		category = "mob",
+		use = "Muffled coat impact on a humanoid",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_humanoid_death = {
+		id = nil, -- TODO: approved upload
+		name = "mob_humanoid_death",
+		category = "mob",
+		use = "Humanoid gear drops with two dull knocks",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_pest_hurt = {
+		id = nil, -- TODO: approved upload
+		name = "mob_pest_hurt",
+		category = "mob",
+		use = "Small pest recoil chatter",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_pest_death = {
+		id = nil, -- TODO: approved upload
+		name = "mob_pest_death",
+		category = "mob",
+		use = "Small pest tumbles away",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_plant_hurt = {
+		id = nil, -- TODO: approved upload
+		name = "mob_plant_hurt",
+		category = "mob",
+		use = "Plant stem snaps on impact",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_plant_death = {
+		id = nil, -- TODO: approved upload
+		name = "mob_plant_death",
+		category = "mob",
+		use = "Plant collapses in a shower of leaves",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_wisp_hurt = {
+		id = nil, -- TODO: approved upload
+		name = "mob_wisp_hurt",
+		category = "mob",
+		use = "Wisp flickers with a glassy ping",
+		volume = 0.42,
+		looped = false,
+	},
+	mob_wisp_death = {
+		id = nil, -- TODO: approved upload
+		name = "mob_wisp_death",
+		category = "mob",
+		use = "Wisp dissolves in fading sparkles",
+		volume = 0.42,
+		looped = false,
+	},
 	mob_hit = {
 		id = 93480732396947,
 		name = "Extract SFX mob_hit (procedural)",

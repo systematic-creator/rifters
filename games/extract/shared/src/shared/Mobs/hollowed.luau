@@ -55,6 +55,6 @@ return {
 		attack = "mob_hollowed_groan",
 		hurt = "mob_hit",
 		death = "mob_death",
-		step = "mob_step_light",
+		step = "mob_step_heavy",
 	},
 }
