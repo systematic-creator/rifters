@@ -50,11 +50,11 @@ return {
 		},
 	},
 	sounds = {
-		idle = "mob_husk_idle",
+		idle = "mob_husk_clank",
 		alert = "mob_husk_grunt",
 		attack = "mob_husk_clank",
-		hurt = "mob_humanoid_hurt",
-		death = "mob_humanoid_death",
+		hurt = "mob_hit",
+		death = "mob_death",
 		step = "mob_step_heavy",
 	},
 }

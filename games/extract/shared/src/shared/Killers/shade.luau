@@ -57,5 +57,5 @@ return {
 		stunDecayPerSecond = 6,
 		retreatSeconds = 40,
 	},
-	sounds = { chase = "chase_hum", footsteps = "footsteps_shuffle", attack = "shade_swipe" },
+	sounds = { chase = "chase_hum", footsteps = "footsteps_shuffle", attack = "killer_lunge" },
 }

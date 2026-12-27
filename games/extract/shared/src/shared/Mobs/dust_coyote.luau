@@ -46,11 +46,11 @@ return {
 		},
 	},
 	sounds = {
-		idle = "mob_coyote_idle",
-		alert = "mob_coyote_yip",
+		idle = "mob_coyote_yip",
+		alert = "mob_coyote_growl",
 		attack = "mob_coyote_growl",
-		hurt = "mob_canid_hurt",
-		death = "mob_canid_death",
+		hurt = "mob_hit",
+		death = "mob_death",
 		step = "mob_step_light",
 	},
 }

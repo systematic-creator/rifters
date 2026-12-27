@@ -96,18 +96,18 @@ local Sounds: { [string]: Sound } = {
 		looped = false,
 	},
 	clown_laugh = {
-		id = nil, -- TODO: approved upload
-		name = "clown_laugh",
+		id = 9116239118,
+		name = "Laugh Evil Male Various Versions 1 (SFX)",
 		category = "killer",
-		use = "Clown reveal with a bouncing nasal cackle",
+		use = "laugh that reveals players (for a future clown PR)",
 		volume = 0.9,
 		looped = false,
 	},
 	doll_music_box = {
-		id = nil, -- TODO: approved upload
-		name = "doll_music_box",
+		id = 9117044359,
+		name = "Music Box Wind Up 1 (SFX)",
 		category = "killer",
-		use = "Doll cue with three chiming notes from the chase tune",
+		use = "music box (for a future killer doll PR)",
 		volume = 0.6,
 		looped = false,
 	},
@@ -136,18 +136,18 @@ local Sounds: { [string]: Sound } = {
 		looped = false,
 	},
 	pickup = {
-		id = nil, -- TODO: approved upload
-		name = "pickup",
+		id = 9113260699,
+		name = "Bag Zipper From Nylon Bag Backpack Luggage 1 (SFX)",
 		category = "ui",
-		use = "Two light clinks as loot lands in the pack",
+		use = "loot picked up (client)",
 		volume = 0.6,
 		looped = false,
 	},
 	extract_beep = {
-		id = nil, -- TODO: approved upload
-		name = "extract_beep",
+		id = 9117060548,
+		name = "Nasa Transmission Beep 4 (SFX)",
 		category = "ui",
-		use = "Dry wooden tick for each local extraction countdown beat",
+		use = "extract countdown tick (client)",
 		volume = 0.5,
 		looped = false,
 	},

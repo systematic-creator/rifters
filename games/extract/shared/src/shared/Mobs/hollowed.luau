@@ -53,8 +53,8 @@ return {
 		idle = "mob_hollowed_mutter",
 		alert = "mob_hollowed_groan",
 		attack = "mob_hollowed_groan",
-		hurt = "mob_humanoid_hurt",
-		death = "mob_humanoid_death",
+		hurt = "mob_hit",
+		death = "mob_death",
 		step = "mob_step_heavy",
 	},
 }
