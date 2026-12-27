@@ -9,6 +9,18 @@
 -- CP comes from quest rewards and from selling the faction's genre items to its vendor.
 -- Every function takes `now` (os.time()) so tests can drive the daily/weekly rotation.
 
+-- The offline harness and economy simulator load source chunks without a ModuleScript
+-- or a relative require context. Load the same pure rules and catalogs there.
+local function offlineModule(name: string): any
+	local path = "games/extract/shared/src/shared/" .. name .. ".luau"
+	local luneRequire: any = require
+	return luneRequire("@lune/luau").load(luneRequire("@lune/fs").readFile(path), { debugName = path })()
+end
+
+local Merge = if script then require(script.Parent.RustLandsMerge) else offlineModule("RustLandsMerge")
+local western = if script then require(script.Parent.Factions.western) else offlineModule("Factions/western")
+local postapoc = if script then require(script.Parent.Factions.postapoc) else offlineModule("Factions/postapoc")
+
 local Faction = {}
 
 Faction.DaySeconds = 86400
@@ -19,7 +31,7 @@ export type Standing = { cp: number, cpTotal: number, quests: { [string]: { prog
 
 -- `gear` (optional, view, buy and sell): the Stash module, passed by HubServer so weapon
 -- offers and sales use instances (WeaponAffix.shopPrice / instanceValue; weapon-scaling.md
--- section 6) while this module stays free of dependencies. Without it, weapons are counts.
+-- section 6) without requiring Stash here. Without it, weapons are counts.
 local function offerUnitPrice(o: any, gear: any): number
 	if gear and gear.isWeapon(o.itemId) then
 		return gear.shopPrice(o.price, o.tier)
@@ -298,6 +310,34 @@ local function offerKind(offer: any, item: any): string
 	return if item and item.category == "weapon" then "weapon" else "consumable"
 end
 
+local function shopStanding(profile: any, faction: any): (number, number, number)
+	if Merge.isMergedId(faction.id) then
+		local merged = Merge.combinedStanding(profile.factions)
+		return merged.cp, merged.cpTotal, merged.tier
+	end
+	local s = profile.factions[faction.id]
+	local lifetime = if s then s.cpTotal else 0
+	return if s then s.cp else 0, lifetime, Faction.tierOf(faction, lifetime)
+end
+
+-- Called only after checking affordability. Keep lifetime CP and quests on their original ids.
+local function spendCp(profile: any, id: string, price: number)
+	if not Merge.isMergedId(id) then
+		Faction.standing(profile, id).cp -= price
+		return
+	end
+	local own = profile.factions[id]
+	if own then
+		local paid = math.min(own.cp, price)
+		own.cp -= paid
+		price -= paid
+	end
+	if price > 0 then
+		local other = if id == "western" then "postapoc" else "western"
+		profile.factions[other].cp -= price
+	end
+end
+
 -- Returns ok, error text, and the authoritative CP receipt for CP-only offers.
 function Faction.buy(
 	profile: any,
@@ -329,12 +369,10 @@ function Faction.buy(
 		return false, nil
 	end
 
-	local standing = profile.factions[faction.id]
-	local lifetime = if standing then standing.cpTotal else 0
-	if Faction.tierOf(faction, lifetime) < offer.tier then
+	local available, _, tier = shopStanding(profile, faction)
+	if tier < offer.tier then
 		return false, `Needs {faction.tiers[offer.tier].name} standing (tier {offer.tier}).`
 	end
-	local available = if standing then standing.cp else 0
 	if offer.price == nil then
 		local kind = offerKind(offer, item)
 		if kind ~= "consumable" then
@@ -368,8 +406,8 @@ function Faction.buy(
 			end
 			profile.stash[offer.itemId] = current + count
 		end
-		standing.cp = available - cp
-		return true, nil, { spent = cp, balance = standing.cp, count = count }
+		spendCp(profile, faction.id, cp)
+		return true, nil, { spent = cp, balance = available - cp, count = count }
 	end
 
 	-- Compatibility while the existing coin shops (including their old surcharges)
@@ -387,7 +425,7 @@ function Faction.buy(
 		return false, "Your stash has no room for more weapons."
 	end
 	profile.coins -= coins
-	Faction.standing(profile, faction.id).cp -= cp
+	spendCp(profile, faction.id, cp)
 	if weapon then
 		for _ = 1, count do
 			table.insert(profile.gear, (gear.shopGear(profile, offer.itemId, offer.price, offer.tier)))
@@ -470,7 +508,7 @@ end
 -- Display data for the hub UI (sent to the owning client; no secrets).
 function Faction.view(profile: any, faction: any, now: number, itemDb: any, mapList: { any }, gear: any?): any
 	local s = profile.factions[faction.id] or { cp = 0, cpTotal = 0, quests = {} }
-	local tier = Faction.tierOf(faction, s.cpTotal)
+	local cp, cpTotal, tier = shopStanding(profile, faction)
 	local nextTier = faction.tiers[tier + 1]
 	local offers = {}
 	for _, o in faction.shop or {} do
@@ -524,12 +562,13 @@ function Faction.view(profile: any, faction: any, now: number, itemDb: any, mapL
 		tier = tier,
 		tierName = faction.tiers[tier].name,
 		tierCount = #faction.tiers,
-		cp = s.cp,
-		cpTotal = s.cpTotal,
+		cp = cp,
+		cpTotal = cpTotal,
 		nextTierCp = if nextTier then nextTier.cp else nil,
 		cpPerCoin = faction.cpPerCoin,
 		sellItems = faction.sellItems or {},
 		offers = offers,
+		shopLists = if Merge.isMergedId(faction.id) then Merge.shopLists(western, postapoc) else nil,
 		quests = quests,
 	}
 end
