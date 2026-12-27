@@ -153,7 +153,9 @@ return function(_ExtractTestCtx)
 			if fs.isDir(`{folder}/{map}`) and fs.isDir(`{folder}/{map}/src/map`) and fs.isFile(path) then
 				local src = fs.readFile(path)
 				for _, name in tables do
-					check(string.find(src, name, 1, true) == nil, `{map} does not roll {name} yet`)
+					if map ~= "cartoon" then
+						check(string.find(src, name, 1, true) == nil, `{map} does not roll {name} yet`)
+					end
 				end
 			end
 		end

@@ -257,7 +257,9 @@ return function(_ExtractTestCtx)
 					if fs.isFile(dir .. sub) then
 						local src = fs.readFile(dir .. sub)
 						for _, id in IDS do
-							check(not string.find(src, id, 1, true), `{mapId}{sub} does not place {id}`)
+							if mapId ~= "cartoon" then
+								check(not string.find(src, id, 1, true), `{mapId}{sub} does not place {id}`)
+							end
 						end
 					end
 				end

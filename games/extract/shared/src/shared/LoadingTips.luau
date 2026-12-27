@@ -52,6 +52,11 @@ local mapCards: { [string]: Card } = {
 		name = "Sundered Realm",
 		description = "The high citadel has fallen. An ancient ward still burns above the Crown Gate.",
 	},
+	-- OT-321: Wacky World (not registered in MapList until the lead registers it)
+	cartoon = {
+		name = "Wacky World",
+		description = "A bright pastel square in the Wacky World Realm, with toy stalls and strange quiet corners.",
+	},
 }
 
 local LoadingTips = { tips = tips, mapCards = mapCards }
