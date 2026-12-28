@@ -82,7 +82,7 @@ Advanced templates are **cosmetic and flavour upgrades**, not stronger: the same
 - **Fuel:** a generator only runs while it has **fuel time**. Each **successful extraction** adds 2 hours of fuel, up to a bank of **8 hours**. A player who does not raid stops producing after 8 hours, and nothing is earned beyond that while offline.
 - **Hopper:** output accumulates in a hopper that holds at most 8 hours of output; a full hopper stops the generator. The player collects at the plot (no remote collection).
 - **Rates at the top level, per hour of fuel:** a resource generator makes about 3 components of its kinds; the Credit generator makes about 38 Credits. **Daily caps per profile (UTC) across all generators: 300 Credits and 40 components.** A steady player finds about 10 components per raid and earns about 956 Credits per raid, so a day of generators is worth about a third of one raid in Credits.
-- **Replacement, not addition:** when the Credit generator ships, **freelance jobs stop paying Credits** and pay components and XP instead (they had a fixed Credit budget in [`quests.md`](quests.md) section 4). The economy sim must show every archetype's total Credits per day within **+3 %** of the baseline in `economy.md` and CP unchanged.
+- **Replacement, not addition:** when the Credit generator ships, **freelance jobs stop paying Credits** and pay components and XP instead (they had a fixed Credit budget in [`quests.md`](quests.md) section 4). The economy sim must show every archetype's total Credits per day within **+3 %** of the baseline in `economy.md` and FP unchanged.
 - Generators are upgraded with Credits and components (3 levels each); the caps never rise with levels or prestige, only the time it takes to reach them falls.
 
 ## 6. Stash and equipment caps (the anti-hoarding lever)
@@ -139,7 +139,7 @@ profile.base = {
 ## 10. Prestige, the prestige shop and the template swap
 
 - **Threshold:** the base is at **tier 5** (all 30 pieces) and the player is **level 20** or higher ([`progression.md`](progression.md)).
-- **Prestige resets:** built pieces, generator and station levels, decor placement (decor owned goes to a decor box and is kept) and the craft queue. **Keeps:** stash items, vault and rack tiers (so nobody is pushed into overflow), loadouts, template unlocks, level, stats, skills, faction CP and ranks, quests and the Convergence.
+- **Prestige resets:** built pieces, generator and station levels, decor placement (decor owned goes to a decor box and is kept) and the craft queue. **Keeps:** stash items, vault and rack tiers (so nobody is pushed into overflow), loadouts, template unlocks, level, stats, skills, faction FP and ranks, quests and the Convergence.
 - **Prestige points:** 1 per prestige, plus 1 the first time each template is prestiged.
 - **Prestige shop (base-only, each capped):**
 
@@ -158,7 +158,7 @@ profile.base = {
 
 ## 11. How bases connect to factions and contracts
 
-- **Faction progression stays exactly as it is.** CP still comes only from faction quests, contracts and genre sales, ranks keep their thresholds, and **a template grants no CP**. Picking a template does not lock or favour a faction.
+- **Faction progression stays exactly as it is.** FP still comes only from faction quests, contracts and genre sales, ranks keep their thresholds, and **a template grants no FP**. Picking a template does not lock or favour a faction.
 - **Factions feed bases cosmetically:** faction ranks unlock that genre's decor and are prerequisites for some advanced templates.
 - **Contracts feed bases:** freelance jobs pay components and recipes (instead of Credits once generators ship); questline finales can give a template decor or recipe; contracts can ask for crafted items only if they are not bound (none are today), so crafting never shortcuts a contract.
 - **Bases feed raids** only through items: crafted supplies, the loadout bench and template unlocks, all bound.
@@ -216,7 +216,7 @@ Unknown ids and out-of-grid cells are dropped in `Stash.sanitize`. The cap keeps
 - **Delve & Bank (D169):** raids drop blueprints, Realm decor and boss trophies alongside gear. Bringing a trophy home through the Rift gives every extraction a permanent visual payoff, and the Personal Realm is the prep loop: stash, craft, then delve.
 - **Realms and main questlines (D163, D166):** unlocking a Realm unlocks its biome theme (Hollow Lane, Rustline, Lumenwild, Toonfield, Neon Spire) for the pocket island, the Rift Anchor frame and modular rooms.
 - **Crafting and skills (D174, cap 50):** gathering and crafting feed station upgrades and expansions. Upgraded personal stations unlock higher-tier recipes or modest efficiency perks, while the Hub's public stations stay usable by everyone. Later, outdoor pads feed skills: herb and crop patches for Foraging and Alchemy, pens for future pets.
-- **Factions and Credits sink:** slow faction ranks unlock signature Rift frames, banners and room skins, prestige and cosmetic only, with no power creep. Island expansions, extra wings and vendor decor give late-game Credits a lasting sink. Faction CP rules (section 11) are unchanged.
+- **Factions and Credits sink:** slow faction ranks unlock signature Rift frames, banners and room skins, prestige and cosmetic only, with no power creep. Island expansions, extra wings and vendor decor give late-game Credits a lasting sink. Faction FP rules (section 11) are unchanged.
 - **Rift Challenges (D173), bosses and classes:** boss kills and hard Rift Challenges drop trophy pieces that can be mounted inside, and 1 or 2 can be showcased in the exterior diorama. Class milestones unlock a signature keepsake or a loadout stand for alternate gear sets.
 - **Hub and party queue (D178):** owners choose `Open`, `Party` or `Private` access; friends step through the Rift into the same pocket, and the Squad Delve Mirror opens the Ready-Up panel.
 

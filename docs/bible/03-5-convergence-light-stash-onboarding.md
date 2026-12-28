@@ -4,8 +4,8 @@
 
 ### 3.9 The Convergence (the long quest)
 
-- A co-op, per-player, persistent quest (profile v4 `hub.evolution`, `shared/Evolution.luau`, `EvolutionLoot.luau`, `docs/hub-world.md` sections 8 and 9). **Unlock:** every open genre faction (never a hidden one) at rank 4 or higher on this server by the "highest CP present" rule. **Chapters:** Three Fronts (extract alive from every registered map), Hold the Line (defeat 8 bosses, formerly "drive off 8 killers"), Tribute (20,000 Credits and 3 rare-or-better items), then **the Ritual** at the Beacon (in the new hub: the rift pillar, hub D4) (a 45 s co-op charge, at least 2 players live; 1 on the private Dev experience).
-- **Reward:** 1 legendary and 2 epic existing items plus 150 CP in every open faction; the hub evolves and stays evolved on that server.
+- A co-op, per-player, persistent quest (profile v4 `hub.evolution`, `shared/Evolution.luau`, `EvolutionLoot.luau`, `docs/hub-world.md` sections 8 and 9). **Unlock:** every open genre faction (never a hidden one) at rank 4 or higher on this server by the "highest FP present" rule. **Chapters:** Three Fronts (extract alive from every registered map), Hold the Line (defeat 8 bosses, formerly "drive off 8 killers"), Tribute (20,000 Credits and 3 rare-or-better items), then **the Ritual** at the Beacon (in the new hub: the rift pillar, hub D4) (a 45 s co-op charge, at least 2 players live; 1 on the private Dev experience).
+- **Reward:** 1 legendary and 2 epic existing items plus 150 FP in every open faction; the hub evolves and stays evolved on that server.
 - It is the game's "endgame". Keep it slow, keep it shared, and keep its rewards to existing items. In the new hub the ritual moves **into the rift pillar** at the heart of the camp and the Beacon retires (hub D4) ([section 6](06-hub.md#6-the-hub)).
 
 ### 3.10 Flashlight and batteries

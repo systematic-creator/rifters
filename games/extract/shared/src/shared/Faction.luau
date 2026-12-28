@@ -383,7 +383,7 @@ function Faction.buy(
 		end
 		local cp = offer.cpPrice * count
 		if available < cp then
-			return false, "Not enough contribution points."
+			return false, "Not enough faction points."
 		end
 
 		-- Catalog checks and capacity before any mutation. A valid CP offer can only
@@ -419,7 +419,7 @@ function Faction.buy(
 		return false, "Not enough Credits."
 	end
 	if available < cp then
-		return false, "Not enough contribution points."
+		return false, "Not enough faction points."
 	end
 	if weapon and #profile.gear + count > gear.MaxGear then
 		return false, "Your stash has no room for more weapons."

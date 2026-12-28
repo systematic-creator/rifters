@@ -35,7 +35,7 @@ Existing cases are grouped by module or feature under `specs/`. The suite covers
 - **Profile and economy:** `Stash` and the raid lifecycle, profile sanitizing and
   migration, the hub `Shop` (offer shape, prices, no buy/sell loop), `Settings` and
   `Tutorial` sanitize (NaN, infinity, wrong types, extra keys, metatables), factions
-  (`FactionSchema` on every faction file, `Faction` shop, CP and quests, `FactionRegistry`
+  (`FactionSchema` on every faction file, `Faction` shop, FP and quests, `FactionRegistry`
   loading, ordering and skipping bad modules through a fake `script` tree).
 - **Remotes:** `Net` (unique PascalCase names, both commented sections, every remote used in
   code exists and every event is used).

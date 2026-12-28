@@ -118,7 +118,7 @@ function GridLayout.offerState(offer: any, balance: number, equippedBeam: string
 	local cost = offer.price or offer.cpPrice or 0
 	local missing = math.max(0, cost - balance)
 	if missing > 0 then
-		local unit = if offer.price ~= nil then "Credits" else "CP"
+		local unit = if offer.price ~= nil then "Credits" else "FP"
 		return { mode = "unaffordable", action = "Buy", reason = `Need {missing} more {unit}`, enabled = false }
 	end
 	return { mode = "affordable", action = "Buy", reason = "", enabled = true }

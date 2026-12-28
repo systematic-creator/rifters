@@ -52,7 +52,7 @@ Observations only. No names, characters, scenarios or text are taken from these 
 
 All chains use the contract shape in `quests.md` section 3 (`tier = "line"`, one step at a time, rank-gated) and only the bible's objective types: **eliminate, capture (hold a zone / carry an item out), survive while hunted, defend, escort, scavenge, quest boss**. Every beat is 140 characters or fewer.
 
-**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 CP a day). CP per step is the normal contract CP (**15 to 30**). A finale adds **no CP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
+**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 FP a day). FP per step is the normal contract FP (**15 to 30**). A finale adds **no FP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
 
 **Main questlines (D167).** Chain A is proposed as Sprinkle Square's main questline and Chain B as Toy Factory Floor's: finishing one opens the next Wacky World region for that player (`RegionUnlocks.MainLines`, OT-267). Chains C and D are side lines.
 
@@ -141,12 +141,12 @@ New entries are proposals only and need their own owner-approved listings. Value
 
 | Chain / recommendation | Quests | Factions | Items | Mobs | Bosses | Economy |
 |---|---|---|---|---|---|---|
-| A *Wind Down the Mayor* | 5-step line; Sprinkle Square main questline (D167) | Toon Brigade CP, 15 to 30 per step | `coil_spring` [E] | Jelly Heckler, Clockwork Chick | Wind-Up Mayor quest-boss variant | Template rewards inside the caps; +1 Rift Shard |
-| B *Assembly Line Panic* | 5-step line; Toy Factory Floor main questline (D167) | Toon Brigade CP | `off_switch_part` [N]; `safety_inspector` ward | Clockwork Chick, `toy_soldier_drone` [N] | `foreman_bot` [N]; Jack-in-the-Box ambush | As above |
-| C *Lost and Found* | 4-step side line | Toon Brigade CP | `rubber_duck`, `patchwork_plush` [E]; `balloon_seller` ward | Jelly Heckler, Clockwork Chick | Jack-in-the-Box as a hazard | As above; no new items |
-| D *High Tea at the Cloud Docks* | 4-step side line (waits for Cloud Docks) | Toon Brigade CP | `golden_kazoo` [E] | `puffball_gull` [N] | `captain_cumulus` [N] | As above; +1 Rift Shard |
-| Finale cosmetics and titles | Finale rewards, once per profile | none (no CP lump) | Bound cosmetics [N] | none | none | No Credit value; owner-approved listings |
-| Region unlocks | Chains A and B as main questlines | none | none | none | none | Unlocks give no CP (D167) |
+| A *Wind Down the Mayor* | 5-step line; Sprinkle Square main questline (D167) | Toon Brigade FP, 15 to 30 per step | `coil_spring` [E] | Jelly Heckler, Clockwork Chick | Wind-Up Mayor quest-boss variant | Template rewards inside the caps; +1 Rift Shard |
+| B *Assembly Line Panic* | 5-step line; Toy Factory Floor main questline (D167) | Toon Brigade FP | `off_switch_part` [N]; `safety_inspector` ward | Clockwork Chick, `toy_soldier_drone` [N] | `foreman_bot` [N]; Jack-in-the-Box ambush | As above |
+| C *Lost and Found* | 4-step side line | Toon Brigade FP | `rubber_duck`, `patchwork_plush` [E]; `balloon_seller` ward | Jelly Heckler, Clockwork Chick | Jack-in-the-Box as a hazard | As above; no new items |
+| D *High Tea at the Cloud Docks* | 4-step side line (waits for Cloud Docks) | Toon Brigade FP | `golden_kazoo` [E] | `puffball_gull` [N] | `captain_cumulus` [N] | As above; +1 Rift Shard |
+| Finale cosmetics and titles | Finale rewards, once per profile | none (no FP lump) | Bound cosmetics [N] | none | none | No Credit value; owner-approved listings |
+| Region unlocks | Chains A and B as main questlines | none | none | none | none | Unlocks give no FP (D167) |
 
 ## 6. Open questions for the lead
 

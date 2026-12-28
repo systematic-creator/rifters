@@ -81,8 +81,8 @@ Every class is 13+, alcohol-free and gore-free. **Slapstick only in cartoon; fan
 
 Working: Horror (1.00 + 1.05) / 2; Rust Lands 1.10 (all four old same-side values are 1.10); Cartoon (1.00 + 0.85) / 2; Fantasy (0.85 + 0.70) / 2; Sci-fi (0.85 + 1.05) / 2; Cyberpunk (0.70 + 1.10) / 2. The matrix is symmetric, so the same values apply in both directions.
 
-- **Daily caps apply BEFORE the multiplier** (owner, Dec 13): for example contract CP per day = `min(raw, 120) x multiplier`, so an own-genre class gets 132 and a 0.60 pairing gets 72.
-- **What it multiplies (owner answer Q6, Dec 16): faction contribution, Credits and XP** earned from that genre's content. **Scope (owner, Dec 16, D59):** **Credits and XP** from that genre's **contracts** and from **raids on that genre's maps** only; trader prices are unchanged. CP: faction contribution, as before. Fusion CP is never multiplied.
+- **Daily caps apply BEFORE the multiplier** (owner, Dec 13): for example contract FP per day = `min(raw, 120) x multiplier`, so an own-genre class gets 132 and a 0.60 pairing gets 72.
+- **What it multiplies (owner answer Q6, Dec 16): faction contribution, Credits and XP** earned from that genre's content. **Scope (owner, Dec 16, D59):** **Credits and XP** from that genre's **contracts** and from **raids on that genre's maps** only; trader prices are unchanged. FP: faction contribution, as before. Fusion FP is never multiplied.
 - **Gear of any genre** can be used and levelled by any class; the matrix and affinity only make your own genre the most effective (proficiency gain and the crafting quality shift).
 - **Economy flag:** applying the multiplier to Credits and XP changes faucets. `tools/economy_sim.luau` must be re-run with a 1.10 and a 0.60 class (Credits per day in tier 1 within +3 %, tier 5 no earlier than today) **before any of these numbers are final.** This docs pass changes no code.
 

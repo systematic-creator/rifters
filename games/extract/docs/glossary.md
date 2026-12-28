@@ -20,10 +20,10 @@
 | **Hidden faction** | One of 3 factions outside the seven genre factions, with its own ledger; never counts for ranks, stages or the Convergence. | genre faction |
 | **Wedge / district** | One of the 7 genre areas of the hub (Toonfield, Hollow Lane, Rustline, Lumenwild, and two locked; Rustline is the merged Rust Lands district, formerly Scrapline and Sundown Flats, D144). | the old faction islands (retired) |
 | **Seam** | A rift-scar fissure where two wedges meet. | - |
-| **Bound** | Not sellable and not tradeable (CP-bought, crafted, questline items). | broken |
+| **Bound** | Not sellable and not tradeable (FP-bought, crafted, questline items). | broken |
 | **Broken** | Durability 0: cannot be used, can be repaired or (crafted) salvaged for 50 %. | destroyed (only by a failed too-worn research) |
-| **Affinity** | A class's step on the 7-step scale for a category or genre. | affiliation (the CP multiplier from the genre matrix) |
-| **CP** | Contribution points for a faction. Lifetime CP sets rank. | Fusion CP (separate ledger, 60 a day) |
+| **Affinity** | A class's step on the 7-step scale for a category or genre. | affiliation (the FP multiplier from the genre matrix) |
+| **FP** | Faction points for a faction. Lifetime FP sets rank. The internal field is still `cp` (`cpTotal` for lifetime). | Fusion FP (separate ledger, 60 a day) |
 | **Level band** | A region's enemy level range by tier ([`enemy_levels.md`](enemy_levels.md)). | the player level cap |
 | **Boss** | A former "killer" (D67): a killable, data-driven enemy. Tiers: elite, boss, quest boss, region boss ([`bosses.md`](bosses.md)). | mobs; "killer" stays only as lore flavour and in names like the Killer Doll |
 | **Elite** | A weaker boss, usually tied to a small area or building; mainly an advanced variant of a mob type (a tougher, upgraded version). Only some elites lead matching mobs (D67, D77). | a player rank |

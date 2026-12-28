@@ -64,7 +64,7 @@ Observations only. No names, characters, scenarios or text are taken from these 
 
 All chains use the contract shape in `quests.md` section 3 (`tier = "line"`, one step offered at a time, rank-gated) and the objective types in the bible: **eliminate, capture (hold a zone / carry an item out), survive while hunted, defend, escort, scavenge, quest boss**. Each beat is 140 characters or fewer.
 
-**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 CP a day). CP per step stays at the normal contract CP (**15 to 30**); a finale adds **no CP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
+**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 FP a day). FP per step stays at the normal contract FP (**15 to 30**); a finale adds **no FP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
 
 **Main questlines (D167).** D167 unlocks a Realm's next region when a player finishes the current region's **main questline**. Chain A is proposed as Slasher Town's main questline and Chain B as Forest Cabin's; Chains C and D are side lines. This maps onto `RegionUnlocks.MainLines` (OT-267) once Lantern's Rest has a second region.
 
@@ -154,12 +154,12 @@ New entries are proposals only and need their own owner-approved listings. Value
 
 | Chain / recommendation | Quests | Factions | Items | Mobs | Bosses | Economy |
 |---|---|---|---|---|---|---|
-| A *Lamplighter's Round* | 5-step line; main questline for Slasher Town (D167) | Lantern Wake CP, 15 to 30 per step | `lantern_wick` [N]; existing valuables in rolls | Gremlin, Hollowed | Masked Slasher quest-boss variant | Template rewards inside the caps; +1 Rift Shard |
-| B *The Bramble Vigil* | 5-step line; main questline for Forest Cabin (D167) | Lantern Wake CP | `ledger_of_lights` [N]; `lantern_bearer` ward | Thornling, Glimmer | Thornmother | As above |
-| C *Echoes on the Tape* | 4-step side line | Lantern Wake CP | Existing tapes and reel only | Gremlin, Hollowed | Clown, Killer Doll as hunters | As above; no new items |
-| D *Bells for the Lost* | 4-step side line (waits for the asylum) | Lantern Wake CP | `bell_clapper` [N]; `bell_ringer` ward | `asylum_wanderer` [N] | `matron_of_keys` [N] | As above; +1 Rift Shard |
-| Finale cosmetics and titles | Finale rewards, once per profile | none (no CP lump) | Bound cosmetics [N] | none | none | No Credit value; owner-approved listings |
-| Region unlocks | Chains A and B as main questlines | none | none | none | none | Unlocks give no CP (D167) |
+| A *Lamplighter's Round* | 5-step line; main questline for Slasher Town (D167) | Lantern Wake FP, 15 to 30 per step | `lantern_wick` [N]; existing valuables in rolls | Gremlin, Hollowed | Masked Slasher quest-boss variant | Template rewards inside the caps; +1 Rift Shard |
+| B *The Bramble Vigil* | 5-step line; main questline for Forest Cabin (D167) | Lantern Wake FP | `ledger_of_lights` [N]; `lantern_bearer` ward | Thornling, Glimmer | Thornmother | As above |
+| C *Echoes on the Tape* | 4-step side line | Lantern Wake FP | Existing tapes and reel only | Gremlin, Hollowed | Clown, Killer Doll as hunters | As above; no new items |
+| D *Bells for the Lost* | 4-step side line (waits for the asylum) | Lantern Wake FP | `bell_clapper` [N]; `bell_ringer` ward | `asylum_wanderer` [N] | `matron_of_keys` [N] | As above; +1 Rift Shard |
+| Finale cosmetics and titles | Finale rewards, once per profile | none (no FP lump) | Bound cosmetics [N] | none | none | No Credit value; owner-approved listings |
+| Region unlocks | Chains A and B as main questlines | none | none | none | none | Unlocks give no FP (D167) |
 
 ## 6. Open questions for the lead
 

@@ -32,7 +32,7 @@ Design for mobs (owner request t28u, decision D30): weaker enemies that spawn in
 | Markers and manifests (`Markers`, `MapLoader`, `ManifestSchema`) | Tags like `EX_KillerSpawn`; `MapLoader.load` collects and hides them; manifest `killers = { { archetype, count } }`, at most 6 killers. | New tag `EX_MobSpawn` and an optional manifest block `mobs`. Old maps without it are valid and unchanged. |
 | Noise (`Noise.emit/heardAt`) | Footsteps, looting (20), swings (30) are heard by killers (scaled by `senses.hearing`). | Mobs emit nothing unless their data says so (section 7). |
 | Anti-cheat (`AntiCheat`, `RemoteArgs`, `Remotes.on`) | Speed/noclip/fly checks, remote rate limits and argument validation, `AntiCheat.cooldown` and `flag`. Policy D19: log and correct, never ban. | No new client-to-server remote at all, so no new attack surface. Server-side hit rules are the existing `Melee` ones. A log-only `mob_farm` flag. |
-| Economy (`docs/economy.md`) | Credits inflate (about 109k to 126k left after 30 days). Raids pay about 580, 950 and 1,080 Credits for cautious, steady and greedy players (economy.md section 3, Dec 19). Tiers (CP) gate the faction shops. | Mob loot is capped to a small fraction of a raid (section 6). |
+| Economy (`docs/economy.md`) | Credits inflate (about 109k to 126k left after 30 days). Raids pay about 580, 950 and 1,080 Credits for cautious, steady and greedy players (economy.md section 3, Dec 19). Tiers (FP) gate the faction shops. | Mob loot is capped to a small fraction of a raid (section 6). |
 | Audio | Verified Pro Sound Effects ids, plus the 30 generated placeholders from `studio/tools/gen_sfx.py` (`docs/audio-assets.md`). | New generated placeholder sounds; the lead uploads them (section 10). |
 
 ## 2. Modules (who owns what)
@@ -180,10 +180,10 @@ return {
 
 ### Economy impact (checked against `docs/economy.md`)
 
-- The economy sim shows raids paying 580 (cautious), 947 (steady) and 1,077 (greedy) Credits, with about 109k to 126k Credits left after 30 days, and CP gating tiers (economy.md section 3, Dec 19). Mobs must not make that worse.
+- The economy sim shows raids paying 580 (cautious), 947 (steady) and 1,077 (greedy) Credits, with about 109k to 126k Credits left after 30 days, and FP gating tiers (economy.md section 3, Dec 19). Mobs must not make that worse.
 - **Expected value per kill** (base chance x average roll value; before the diminishing factor): Gremlin about 4 Credits (60 per cent x about 7), Hollowed about 15 (70 per cent x about 22), Thornling about 8, Glimmer about 5, Prospector Husk about 25, Dust Coyote about 7.
 - **Cap:** 150 Credits a raid per player is the hard ceiling (D143; about 16 per cent of a steady raid and 26 per cent of a cautious one); in the sim, 2-8 mob kills add 11-21 Credits of loot, 2 to 3 per cent of raid loot (economy.md section 8).
-- **CP and tiers:** drops are common and uncommon genre-flavoured items; a faction may buy some of them, so they add a little CP at the existing `cpPerCoin` rates. The effect on tier pacing is below 2 per cent; the sim must show it.
+- **FP and tiers:** drops are common and uncommon genre-flavoured items; a faction may buy some of them, so they add a little FP at the existing `cpPerCoin` rates. The effect on tier pacing is below 2 per cent; the sim must show it.
 - **New items** are limited to a few common collectibles (value 5 to 15) per map, listed per map task. No new rare, epic or legendary item.
 - OT-050 extends `tools/economy_sim.luau` with a mob-kill assumption (steady player: 6 kills a raid, cautious 2, greedy 8) and the test checks that mob income stays at or under 15 per cent of raid income and that the tier-pacing change is under 1 day.
 
@@ -365,10 +365,10 @@ The baseline never saw a mob on Slasher Town (20 of 30 raids) or Dust Creek (26 
 
 ## 13. Owner decisions needed
 
-**Confirmed by the owner (D143, Dec 16):** mobs do not count for quests at launch (no CP from mob kills); only Gremlins and Hollowed attract killers, rarely; mobs never take a player below 15 health; mob loot is capped at 150 Credits a raid per player.
+**Confirmed by the owner (D143, Dec 16):** mobs do not count for quests at launch (no FP from mob kills); only Gremlins and Hollowed attract killers, rarely; mobs never take a player below 15 health; mob loot is capped at 150 Credits a raid per player.
 
 1. **Name of the "wandering insane":** this document recommends "Hollowed Townsfolk" (cursed, vacant townsfolk), so the game never calls anyone "insane". Confirm or give another name.
-2. **Do mobs count for quests?** Design says no (no CP from mob kills). A later `kill_mobs` faction quest kind is possible, with the anti-farm caps.
+2. **Do mobs count for quests?** Design says no (no FP from mob kills). A later `kill_mobs` faction quest kind is possible, with the anti-farm caps.
 3. **Mob alert noise:** the design lets only Gremlins and Hollowed attract killers, rarely. Confirm, or make mobs fully silent.
 4. **Player health floor:** mobs never take a player below 15 health. Confirm that is wanted (it makes mobs a nuisance and a loot source, never a cause of death).
 5. **Loot ceiling:** 150 Credits of mob loot a raid per player (about 15 per cent of a steady raid). Heavier or lighter?

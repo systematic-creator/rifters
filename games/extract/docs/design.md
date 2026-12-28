@@ -108,7 +108,7 @@ can hear, see and outsmart), **short sessions** (5-15 minute raids that work on 
 - **Profile** (the current version and every block are in [`status.md`](status.md); today v10): Credits, xp, backpack level, stash (item counts, cap 9999 each, for stackables),
   `gear` (weapon instances: uid, id, rarity, level, prefixes, seed, remaining durability),
   loadout (counts + `loadoutGear` uids), current raid (with its last checkpoint, including `raid.gear`), last raid result, stats (raids,
-  extracts, deaths), faction standing (CP, lifetime CP, quest progress) and anti-cheat flag
+  extracts, deaths), faction standing (FP, lifetime FP, quest progress) and anti-cheat flag
   counters, onboarding state (`tutorial`: step, skipped, starterKit, raidTips) and settings
   (`settings`: buttonScale, hudScale, leftHanded, haptics, showHints). Sanitized on every load (unknown items dropped unless `ItemDb.Aliases` maps them
   to a current id, numbers clamped; weapon instances never gain rarity, level or prefixes in sanitize). **Migration:** `Stash.sanitize` upgrades older records
@@ -143,9 +143,9 @@ most once (rejoin, restart and skip are tested). First raid on any map: a tips o
 - **Trader:** sells any stash item for its `value`. **Shop:** battery 40, bandage 30,
   medkit 120 (always above sell value, so no buy/sell loop).
 - **Factions** (section 8a): genre vendors in the hub. They buy their genre's items for the
-  trader's price **plus contribution points (CP)**, sell normal items and **weapons** (at
+  trader's price **plus faction points (FP)**, sell normal items and **weapons** (at
   least 2x the weapon's sell value; rarer weapons need a higher faction tier and some cost
-  CP), and hand out daily/weekly quests.
+  FP), and hand out daily/weekly quests.
 
 ### Checkpoints (shutdowns and crashes)
 
@@ -275,12 +275,12 @@ Full contract: [`factions.md`](factions.md) (FACTION CONTRACT). One data file pe
   from the data (`HubWorld`); stub factions show "SOON".
 - **Implemented:** **Horror, The Lantern Wake** (vendor Old Vesper), tied to Slasher Town:
   buys 15 horror items, sells bandages, batteries, medkits (tier 2) and all five horror
-  weapons (crowbar tier 1, bat and machete tiers 2-3, fire axe tier 3 + 40 CP, ritual dagger
-  tier 5 + 200 CP), 10 quests (6 daily, 4 weekly). The six others are data shells
+  weapons (crowbar tier 1, bat and machete tiers 2-3, fire axe tier 3 + 40 FP, ritual dagger
+  tier 5 + 200 FP), 10 quests (6 daily, 4 weekly). The six others are data shells
   (outsource listings on the internal board).
-- **CP and tiers:** CP comes from quest rewards and from selling genre items to the
-  faction (`cpPerCoin`, 0.2 for Horror). Lifetime CP (`cpTotal`) sets the tier (5 tiers,
-  thresholds in the data); spending CP on offers never lowers a tier.
+- **FP and tiers:** FP comes from quest rewards and from selling genre items to the
+  faction (`cpPerCoin`, 0.2 for Horror). Lifetime FP (`cpTotal`) sets the tier (5 tiers,
+  thresholds in the data); spending FP on offers never lowers a tier.
 - **Quests:** kinds `extract_items` (extract with N of some items), `deliver_items` (hand
   in N items from the stash), `survive_raids` (extract N times from a map of the genre, or
   listed maps), `drive_off` (drive off N killers, counted when you extract). The day's and
@@ -289,7 +289,7 @@ Full contract: [`factions.md`](factions.md) (FACTION CONTRACT). One data file pe
   Raid progress is written by the map server in the same save as the extraction; claims
   happen at the booth (server-validated).
 - **Remotes:** `FactionBuy`, `FactionSell`, `FactionClaim`, each validated on the server
-  (faction, offer and quest from the data; tier, Credits, CP and stash from the profile).
+  (faction, offer and quest from the data; tier, Credits, FP and stash from the profile).
 
 ## 9. Killers, weapons and hazards
 
@@ -606,7 +606,7 @@ Answered (2026-12-04, recorded in [`DECISIONS.md`](DECISIONS.md)):
     loot plus basic and rare universal loot. (D11, D12)
 9. **Anti-cheat:** a few basic server-side checks, flags only, no bans in v1. (D19)
 12. **Factions** (t10u): genre NPC factions in the hub with genre shops (normal items plus
-    CP- and tier-gated ones), faction quests, and buyable weapons. (D20)
+    FP- and tier-gated ones), faction quests, and buyable weapons. (D20)
 13. **Bursts:** the Masked Slasher keeps burst speed 25 but turns slowly while bursting. (D17)
 14. **Checkpoints:** shutdowns and crashes return carried loot. (D18)
 
