@@ -741,22 +741,26 @@ return function(_ExtractTestCtx)
 	test("OT-114 Slasher Town interiors preserve the loot roll multiset and cover every building", function()
 		local townRoot, townManifest = buildMapWithManifest("slasher_town")
 		local _, spots = lootSpots(townRoot)
+		-- OT-334: Forest Cabin joins as region 2 and brings its 13 loot spots
+		-- (common_room 6, storage 3, valuables 2, cabin_cellar 1, rare_cache 1).
 		local expected = {
+			cabin_cellar = 1,
 			carnival_prizes = 4,
-			common_room = 3,
+			common_room = 9,
 			diner_kitchen = 2,
 			horror_cache = 2,
 			horror_room = 10,
-			storage = 4,
+			rare_cache = 1,
+			storage = 7,
 			toy_shop = 3,
-			valuables = 4,
+			valuables = 6,
 			weapons = 6,
 		}
 		local actual = {}
 		for _, spot in spots do
 			actual[spot.lootTable] = (actual[spot.lootTable] or 0) + 1
 		end
-		eq(#spots, 38, "exactly the old loot slot count")
+		eq(#spots, 51, "exactly the old loot slot count (38 in town + 13 in Forest Cabin)")
 		for name, count in expected do
 			eq(actual[name], count, name .. " roll count")
 		end
@@ -823,7 +827,9 @@ return function(_ExtractTestCtx)
 					(spot.x == -178 and spot.z == -166 and placement.type == "crate")
 						or (spot.x == -144 and spot.z == 42 and placement.type == "crate")
 						or (spot.x == -144 and spot.z == -60 and placement.type == "cash_box")
-						or (spot.x == 140 and spot.z == 64 and placement.type == "cash_box"),
+						or (spot.x == 140 and spot.z == 64 and placement.type == "cash_box")
+						-- OT-334: Forest Cabin's own outdoor containers (region starts at x = 250).
+						or spot.x > 250,
 					"only the truck and OT-117 shelter containers are outdoors"
 				)
 			end
@@ -842,6 +848,15 @@ return function(_ExtractTestCtx)
 		for _, solid in townRoot.World:GetDescendants() do
 			if solid:IsA("BasePart") and solid.CanCollide then
 				table.insert(solids, solid)
+			end
+		end
+		-- OT-334: Forest Cabin's containers stand on floors under Regions/forest_cabin.
+		local forest = townRoot:FindFirstChild("Regions") and townRoot.Regions:FindFirstChild("forest_cabin")
+		if forest then
+			for _, solid in forest:GetDescendants() do
+				if solid:IsA("BasePart") and solid.CanCollide then
+					table.insert(solids, solid)
+				end
 			end
 		end
 		-- Local-space point tests account for the quarter-turned houses. This measures
@@ -900,14 +915,13 @@ return function(_ExtractTestCtx)
 		local RaidMapBudget = luau.load(fs.readFile(GAME .. "/tools/map_budget.luau"))("module")
 		local budget = RaidMapBudget.build("slasher_town")
 		eq(#RaidMapBudget.violations(budget), 0, "existing map limits")
-		check(
-			budget.parts > 2159 and budget.parts <= 2159 + 700,
-			"inside the 700-part allowance (including containers)"
-		)
-		eq(budget.lights, 18, "no extra lights")
-		eq(budget.neon, 27, "no extra Neon")
+		-- OT-334: the joined map adds Forest Cabin and stays under the 4,999 part cap.
+		check(budget.parts > 2159 and budget.parts <= 4999, "inside the 4,999 part cap (including containers)")
+		eq(budget.lights, 19, "no extra lights beyond the Forest Cabin campfire (OT-334)")
+		eq(budget.neon, 29, "no extra Neon beyond Forest Cabin's 2 (OT-334)")
 		-- Transparent count 122 -> 126: the 4 Butcher markers (OT-150: 1 spawn + 3 patrol points) are counted. Approved by the owner on Dec 8.
-		eq(budget.transparent, 126, "no extra transparent parts (119 + the three OT-208 rift zones)")
+		-- OT-334: hidden point markers are built opaque (MapLoader hides them at load): 48 on the joined map.
+		eq(budget.transparent, 48, "joined map transparent parts after the hidden markers are built opaque")
 	end)
 
 	test("OT-115 Forest Cabin interiors keep all loot odds and cover each enterable building", function()

@@ -80,7 +80,15 @@ return function(_ExtractTestCtx)
 		local slasherThere = false
 		for _, k in town.killers do
 			slasherThere = slasherThere or k.archetype == "masked_slasher"
-			check(k.archetype ~= "thornmother", "not at Slasher Town")
+		end
+		-- OT-334: Forest Cabin joins Slasher Town as region 2, so the Thornmother is placed there,
+		-- but only in the forest region; Slasher Town's own region keeps the Masked Slasher.
+		for _, region in town.regions do
+			for _, k in region.killers or {} do
+				if region.id == "slasher_town" then
+					check(k.archetype ~= "thornmother", "not in the Slasher Town region")
+				end
+			end
 		end
 		check(slasherThere, "the Masked Slasher stays Slasher Town's region boss")
 		local build = fs.readFile(MAPS_DIR .. "/forest_cabin/src/map/Build.luau")

@@ -34,7 +34,7 @@ return {
 			variant = "mob_family",
 			title = "Clear the briars",
 			target = { family = "thornling", count = 6 },
-			scope = { maps = { "forest_cabin" } },
+			scope = { maps = { "slasher_town" } }, -- OT-142 Part 3: Forest Cabin is region 2 of Lantern's Rest
 			faction = "horror",
 			rank = 1,
 			tier = "daily",
@@ -99,7 +99,7 @@ return {
 			variant = "hold_zone",
 			title = "Campfire watch",
 			target = { zone = "campsite", count = 30 },
-			scope = { maps = { "forest_cabin" } },
+			scope = { maps = { "slasher_town" } }, -- OT-142 Part 3: Forest Cabin is region 2 of Lantern's Rest
 			faction = "horror",
 			rank = 1,
 			tier = "daily",
@@ -171,7 +171,7 @@ return {
 			kind = "scavenge",
 			title = "Bramble leavings",
 			target = { items = { "bramble_knot", "wisp_glass" }, count = 4 },
-			scope = { maps = { "forest_cabin" } },
+			scope = { maps = { "slasher_town" } }, -- OT-142 Part 3: Forest Cabin is region 2 of Lantern's Rest
 			faction = "horror",
 			rank = 1,
 			tier = "line",
@@ -185,7 +185,7 @@ return {
 			kind = "escort",
 			title = "Walk the bearer",
 			target = { count = 1, to = "extract" },
-			scope = { maps = { "forest_cabin" } },
+			scope = { maps = { "slasher_town" } }, -- OT-142 Part 3: Forest Cabin is region 2 of Lantern's Rest
 			faction = "horror",
 			rank = 1,
 			tier = "line",
@@ -199,7 +199,7 @@ return {
 			kind = "defend",
 			title = "Hold the trailhead",
 			target = { count = 1 },
-			scope = { maps = { "forest_cabin" } },
+			scope = { maps = { "slasher_town" } }, -- OT-142 Part 3: Forest Cabin is region 2 of Lantern's Rest
 			faction = "horror",
 			rank = 2,
 			tier = "line",

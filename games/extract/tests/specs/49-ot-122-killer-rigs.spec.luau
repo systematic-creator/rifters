@@ -582,7 +582,15 @@ return function(_ExtractTestCtx)
 			local e = vec.new(extent("X"), extent("Y"), extent("Z"))
 			return { name = name, lo = p - e, hi = p + e }
 		end
-		for _, part in town.World:GetDescendants() do
+		local solids = town.World:GetDescendants()
+		-- OT-334: Forest Cabin's containers stand on floors under Regions/forest_cabin.
+		local forest = town:FindFirstChild("Regions") and town.Regions:FindFirstChild("forest_cabin")
+		if forest then
+			for _, part in forest:GetDescendants() do
+				table.insert(solids, part)
+			end
+		end
+		for _, part in solids do
 			if not part:IsA("BasePart") then
 				continue
 			end
@@ -687,7 +695,11 @@ return function(_ExtractTestCtx)
 				)
 			end
 		end
-		eq(#headers, 14, "all eight houses and six venues have a checked entrance")
+		eq(
+			#headers,
+			16,
+			"all eight houses and six venues, plus Forest Cabin's cabin and shed (OT-334), have a checked entrance"
+		)
 		eq(next(leaves), nil, "every tagged door leaf was matched to a checked threshold")
 
 		local function venueBase(name)

@@ -36,7 +36,7 @@ return {
 			kind = "test",
 			title = "Odd job",
 			target = { count = 1 },
-			scope = { maps = { "slasher_town", "forest_cabin" } },
+			scope = { maps = { "slasher_town" } }, -- OT-142 Part 3: the joined horror map
 			tier = "daily",
 			reward = { coins = 40 },
 			story = "A test freelance job: one test event in a horror town.",

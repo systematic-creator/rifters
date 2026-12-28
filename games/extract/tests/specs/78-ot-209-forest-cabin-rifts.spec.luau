@@ -77,18 +77,27 @@ return function(_ExtractTestCtx)
 		test("OT-209 Forest Cabin: MapList mirrors the rift ids, names and default in order", function()
 			local entry
 			for _, e in MapList do
-				if e.id == "forest_cabin" then
+				if e.id == "slasher_town" then -- OT-142 Part 3: Forest Cabin is region 2 of Lantern's Rest
 					entry = e
 				end
 			end
-			check(entry ~= nil, "Forest Cabin is listed")
+			check(entry ~= nil, "Lantern's Rest is listed")
 			local mirror = entry and entry.rifts and entry.rifts.forest_cabin
 			check(mirror ~= nil, "the rift mirror exists")
 			if mirror then
-				eq(#mirror, #manifest.regions[1].rifts, "same count")
-				for i, r in manifest.regions[1].rifts do
+				local joined = loadModule(GAME .. "/places/maps/slasher_town/src/map/Manifest.luau")
+				local forestRifts
+				for _, r in joined.regions do
+					if r.id == "forest_cabin" then
+						forestRifts = r.rifts
+					end
+				end
+				eq(#mirror, #forestRifts, "same count")
+				eq(#forestRifts, #manifest.regions[1].rifts, "both forest rifts kept")
+				for i, r in forestRifts do
 					eq(mirror[i].id, r.id, "id " .. i)
 					eq(mirror[i].name, r.name, "name " .. i)
+					eq(mirror[i].name, manifest.regions[1].rifts[i].name, "same rift name as the old map " .. i)
 					eq(mirror[i].default == true, r.default == true, "default flag " .. i)
 				end
 			end
