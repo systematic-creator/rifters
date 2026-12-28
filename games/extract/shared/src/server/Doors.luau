@@ -18,7 +18,7 @@ local DOOR_NOISE = 18
 
 type Door = { part: BasePart, closed: CFrame, open: CFrame, isOpen: boolean, prompt: ProximityPrompt }
 
-local function setDoor(d: Door, open: boolean)
+local function setDoor(d: Door, open: boolean, sound: string)
 	if d.isOpen == open then
 		return
 	end
@@ -26,7 +26,7 @@ local function setDoor(d: Door, open: boolean)
 	d.part.CFrame = if open then d.open else d.closed
 	d.part.CanCollide = not open
 	d.prompt.ActionText = if open then "Close" else "Open"
-	SoundFx.play("door_creak", d.part)
+	SoundFx.play(sound, d.part)
 	Noise.emit(d.part.Position, DOOR_NOISE, "door")
 end
 
@@ -55,7 +55,7 @@ function Doors.start(parts: { BasePart })
 			if not AntiCheat.cooldown(player, "door", Config.AntiCheat.DoorCooldown) then
 				return
 			end
-			setDoor(d, not d.isOpen)
+			setDoor(d, not d.isOpen, "door_creak")
 		end)
 	end
 
@@ -68,7 +68,7 @@ function Doors.start(parts: { BasePart })
 					for _, m in killers do
 						local root = (m :: Model).PrimaryPart
 						if root and (root.Position - d.part.Position).Magnitude < 6 then
-							setDoor(d, true)
+							setDoor(d, true, "door_slam")
 							break
 						end
 					end

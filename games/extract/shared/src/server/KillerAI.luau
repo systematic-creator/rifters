@@ -607,6 +607,14 @@ function KillerAI.spawn(opts: Options): Killer
 		after = function(seconds: number, fn: () -> ())
 			task.delay(seconds, fn)
 		end,
+		playSoundAt = function(name: string, pos: Vector3)
+			-- The trap part is destroyed on trigger. Keep its sound at the point of contact.
+			local emitter = Instance.new("Attachment")
+			emitter.Parent = workspace.Terrain
+			emitter.WorldPosition = pos
+			SoundFx.play(name, emitter)
+			game:GetService("Debris"):AddItem(emitter, 30)
+		end,
 		playSound = function(name: string)
 			SoundFx.play(name, root)
 		end,
@@ -889,7 +897,12 @@ function KillerAI.spawn(opts: Options): Killer
 			pathGoal = nil
 			applyStats()
 			publishLife(now)
-			SoundFx.play("chase_stinger", root)
+			if k.sounds and k.sounds.chase then
+				SoundFx.play(k.sounds.chase, root)
+			else
+				-- Bosses without their own sounds (cartoon bosses) keep the uploaded stinger.
+				SoundFx.play("chase_stinger", root)
+			end
 			emit("revived", false, nil)
 		elseif lifeEvent == "respawned" then
 			-- 5 minutes after the final death: back at home, base power, empty books
@@ -929,6 +942,12 @@ function KillerAI.spawn(opts: Options): Killer
 		end
 		if intent.changed then
 			model:SetAttribute("State", state)
+			if k.id == "shade" and state == "chase" and intent.previous ~= "recover" then
+				local target = targetPlayer()
+				if target and opts.isLit(target) then
+					SoundFx.play("shade_flicker", root)
+				end
+			end
 			if state == "windup" then
 				hitThisAttack = false
 				if weapon then

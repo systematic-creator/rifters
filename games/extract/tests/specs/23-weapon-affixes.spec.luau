@@ -580,10 +580,10 @@ return function(_ExtractTestCtx)
 		local melee = fs.readFile(GAME .. "/shared/src/server/Melee.luau")
 		check(Sounds.weapon_hit ~= nil and Sounds.chase_stinger ~= nil, "known stings")
 		check(
-			string.find(melee, 'SoundFx.play("weapon_hit", target.root)', 1, true),
+			string.find(melee, 'SoundFx.play(if killer then hitSound else "mob_hit", target.root)', 1, true),
 			"existing hit lands once at the killer"
 		)
-		check(string.find(ai, 'SoundFx.play("chase_stinger", root)', 1, true), "revive sting is positional")
+		check(string.find(ai, "SoundFx.play(k.sounds.chase, root)", 1, true), "revive sting is positional")
 	end)
 
 	test("UI glyphs: all 25 original SVGs and transparent 256px PNGs are registered", function()
