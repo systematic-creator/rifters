@@ -17,7 +17,7 @@ Read this before claiming OT-056 to OT-061.
 
 | Step | What happens | Reward | Quest credit |
 |---|---|---|---|
-| Health reaches 0, knockouts so far 0, 1 or 2 | **Knockout:** the killer drops in place for **20 s**, visible and harmless (no attacks, chase, abilities or further damage; no stun-lock). Then it stands up **buffed**. | A modest Credit + CP pot, split among damage contributors still present in the raid. Pending until extract. | No |
+| Health reaches 0, knockouts so far 0, 1 or 2 | **Knockout:** the killer drops in place for **20 s**, visible and harmless (no attacks, chase, abilities or further damage; no stun-lock). Then it stands up **buffed**. | A modest Credit + FP pot, split among damage contributors still present in the raid. Pending until extract. | No |
 | Health reaches 0 for the **fourth** time (after 3 knockouts) | **Final death:** the killer is finished. It drops high-rarity loot and leaves the map. | Guaranteed epic + a chance at legendary, from the map's killer loot table. Top damage dealer gets the best roll; other contributors get lesser rolls. Pickups reserved like OT-050. | Yes: this is a **drive-off** |
 | 5 minutes later | A fresh copy **respawns at its spawn**, at **base power** (stage 0, base health, no buffs). | None | No |
 
@@ -145,7 +145,7 @@ MaxRunSpeed = 19          -- Config.SprintSpeed - 1; do not hard-code 19 in rule
 MaxBuffedDamage = 80
 KnockoutCoins = 24        -- pot per knockout, split among eligible contributors
 KnockoutCp = 4            -- pot per knockout, integer, same split
-PayoutCapPerPlayer = 6    -- knockout Credit/CP payouts per player per raid
+PayoutCapPerPlayer = 6    -- knockout Credit/FP payouts per player per raid
 FinalLootCapPerPlayer = 2 -- final-death loot grants (best or lesser) per player per raid
 CoinCapPerPlayer = 144    -- 6 × 24, a solo ceiling
 CpCapPerPlayer = 24       -- 6 × 4
@@ -160,15 +160,15 @@ FarmFlagFinishes = 3      -- log-only killer_farm flag
 
 `MaxRunSpeed` must be `Config.SprintSpeed - 1`, not a second magic number.
 
-## 5. Knockout rewards (Credits and CP)
+## 5. Knockout rewards (Credits and FP)
 
-Each valid (not spawn-camped, not capped) knockout pays a **pot of 24 Credits and 4 CP**,
+Each valid (not spawn-camped, not capped) knockout pays a **pot of 24 Credits and 4 FP**,
 split among damage contributors who are still in the raid and alive at the instant of the
 knockout.
 
 These numbers are deliberately small against today's economy (`docs/economy.md`): a steady
-player already earns about 1 013 Credits and 212 CP per raid, and Credits stop gating anything
-by day 2. Three solo knockout pots are 72 Credits and 12 CP, well under 10 % of a raid's
+player already earns about 1 013 Credits and 212 FP per raid, and Credits stop gating anything
+by day 2. Three solo knockout pots are 72 Credits and 12 FP, well under 10 % of a raid's
 income, before the extract-or-lose filter. The real payoff for a finish is the loot in
 section 6. OT-061 must re-run the simulator and reject the values if they shift any
 median tier day by more than 1, or raise any archetype's Credits/raid by more than 10 %.
@@ -179,29 +179,29 @@ Reuse the same authorship rule as `MobCredit.topDamager`: ties go to the **lowes
 
 1. Take `damageByUserId` for **this health bar only** (reset on each revive).
 2. Keep only players who are present, alive, and have damage > 0.
-3. `Credits[i] = floor(KnockoutCoins * damage[i] / totalDamage)`; same for CP.
-4. Give leftover Credits and CP to the top damager.
+3. `Credits[i] = floor(KnockoutCoins * damage[i] / totalDamage)`; same for FP.
+4. Give leftover Credits and FP to the top damager.
 5. Apply the per-player caps in section 8 (a player already at a cap is dropped from the
    pot, then the split is recomputed among the rest). If nobody remains, the pot is
    discarded; the knockout itself still happens.
 
-### When the Credits and CP actually land
+### When the Credits and FP actually land
 
-CP today is only granted in the hub (quest claims and faction sales). Mid-raid CP must not
+FP today is only granted in the hub (quest claims and faction sales). Mid-raid FP must not
 bypass extract-or-lose (D3, D18).
 
 - At the knockout, the server adds the share to `raider.pendingCoins` and
-  `raider.pendingCp` (and remembers the map's genre faction for the CP).
+  `raider.pendingCp` (and remembers the map's genre faction for the FP).
 - Those fields are written in the **same extract save** as `driveOffs`.
 - **Death, MIA and leaving forfeit pending rewards**, like everything else carried.
 - A shutdown or crash that returns the last checkpoint (D18) also banks pending knockout
   rewards that had been checkpointed; the write must be idempotent (no double credit).
-- CP goes to the **map's genre faction** (Slasher Town and Forest Cabin → Horror / Lantern
+- FP goes to the **map's genre faction** (Slasher Town and Forest Cabin → Horror / Lantern
   Wake; Dust Creek → Western / Dust Creek). It is added even if that faction is still a
-  stub, because lifetime CP is what later opens tiers.
+  stub, because lifetime FP is what later opens tiers.
 
 There is no Credit pickup for the knockout pot (it is not an item). Players see a short
-server message: how many Credits and CP they were promised, and that it banks on extract.
+server message: how many Credits and FP they were promised, and that it banks on extract.
 
 ## 6. Final-death loot
 
@@ -244,7 +244,7 @@ alive at the death. Books reset on the post-death respawn.
 | **Top damage dealer** (lowest user id on a tie), still present and alive | One guaranteed epic from the map table, plus a `LegendaryChanceTop` (25 %) chance of one legendary *instead of* the epic (not in addition). One pickup. |
 | **Every other eligible contributor** | One guaranteed rare from the lesser list, plus an `EpicChanceOther` (20 %) chance to upgrade that roll to an epic. **No legendary.** One pickup each. |
 | Anyone already at `FinalLootCapPerPlayer` | No pickup (the death still happens; quest credit is separate) |
-| Spawn-camped death | No loot, no pending Credits/CP, no drive-off credit (section 8) |
+| Spawn-camped death | No loot, no pending Credits/FP, no drive-off credit (section 8) |
 
 Squad cap is 4, so at most four pickups. Spawn them at the body through
 `LootSpawner.createPickup`, **10 s owner reserve** for the rolled recipient
@@ -291,7 +291,7 @@ spawn-camp or cap does not emit a reward event (and does not need a denial event
 
 `killer_knockout` is logged for the last-hit player, like `killer_drive_off`, so the
 catalogue stays a "something happened in this raid" event rather than a per-contributor
-economy event. Pending Credits and CP are not recorded as Credit flows (the same rule as
+economy event. Pending Credits and FP are not recorded as Credit flows (the same rule as
 quest payouts in `docs/analytics.md`).
 
 ## 8. Anti-exploit
@@ -325,7 +325,7 @@ hits 0:
    `attack` since that spawn/respawn.
 
 A camped event still performs the knockout or death (the killer goes down or finishes;
-you cannot use camping to stall it), but it pays **no Credits, no CP, no loot, and no
+you cannot use camping to stall it), but it pays **no Credits, no FP, no loot, and no
 drive-off credit**, and it emits no reward analytics event. Earlier uncamped knockouts
 on the same life keep their pending rewards.
 
@@ -336,10 +336,10 @@ the killer never entered chase or attack.
 
 | Cap | Value |
 |---|---|
-| Knockout Credit/CP payouts | 6 |
+| Knockout Credit/FP payouts | 6 |
 | Final-death loot grants | 2 |
 | Credits from knockout pots | 144 |
-| CP from knockout pots | 24 |
+| FP from knockout pots | 24 |
 
 Caps never stop the state machine, only the rewards. A log-only `killer_farm` flag
 (same shape as `mob_farm`) is raised once if a player is the last hit on

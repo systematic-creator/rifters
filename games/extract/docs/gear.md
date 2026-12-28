@@ -35,7 +35,7 @@ Quality offsets: terrible -3, bad -2, poor -1, average 0, decent +1, good +2, gr
 
 - On load, the sanitizer clamps every instance's level to `cap(rarity, quality)`. Existing weapons have no quality, so they clamp to the **average** cap.
 - Today the code cap is 50 for every rarity (`Config.WeaponAffix.MaxLevel = 50`). Uncommon and better already sit under their new caps, so **only common weapons at levels 41 to 50 change: they drop to level 40.** Nothing is refunded; the item keeps its uid, prefixes and durability (durability is re-clamped to the new max).
-- The same rule applies to bound, CP-bought and crafted items. It runs in the profile migration that introduces gear quality (see the versions table in [`status.md`](status.md)), with a test: a common level 45 loads as level 40, an uncommon level 50 stays 50.
+- The same rule applies to bound, FP-bought and crafted items. It runs in the profile migration that introduces gear quality (see the versions table in [`status.md`](status.md)), with a test: a common level 45 loads as level 40, an uncommon level 50 stays 50.
 - Docs that say "level 1-50" (D33, weapon-scaling.md, faction-shops.md, anticheat.md) now point here. Code (`MaxLevel`, `clampLevel`, `sanitizeInstance`) changes in a later code task, not in this docs pass.
 
 ## 4. Salvage of broken gear (D50)
@@ -48,7 +48,7 @@ Quality offsets: terrible -3, bad -2, poor -1, average 0, decent +1, good +2, gr
 ## 5. Damage ceilings (D51)
 
 - The ceilings stay for now: **110 per hit** and **under 899 total per weapon** (D33, `KillerSchema` tests).
-- **Parked for later** (after the economy and encounter sims): per-rarity damage caps (draft 70 / 85 / 100 / 120 / 140 a hit) and **Blueprint Prestige** (ranks 1 to 3 per blueprint, paid in components, an essence and Fusion CP; each rank +1 quality score, +2 weapon level cap, +3 % stats). Nothing here is built or listed.
+- **Parked for later** (after the economy and encounter sims): per-rarity damage caps (draft 70 / 85 / 100 / 120 / 140 a hit) and **Blueprint Prestige** (ranks 1 to 3 per blueprint, paid in components, an essence and Fusion FP; each rank +1 quality score, +2 weapon level cap, +3 % stats). Nothing here is built or listed.
 
 ## 6. New instance fields (spec before code, C9)
 

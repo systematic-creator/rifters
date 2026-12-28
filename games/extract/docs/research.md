@@ -56,12 +56,12 @@ M3 (essence stabilizer), M4 (duplicate study) and M6 (Fusion perk) are optional 
 
 - `research = { slots = { { uid, tier, startedAt, doneAt } }, blueprints = { [familyId] = { tier, prestige } }, pity = { [tier] = n }, successes = n }`
 - `fusion = { cp, spent, revealed, day = { key, cp } }`
-- A record from an older version gets empty blueprints, no research and zero Fusion CP.
+- A record from an older version gets empty blueprints, no research and zero Fusion FP.
 - Actions go through the existing hub request pattern (`research_start`, `research_collect`), rate-limited and validated on the server. No new remote.
 
-## 6. Fusion CP (D52)
+## 6. Fusion FP (D52)
 
-Small CP per successful research and per rare-material hand-in, **capped at 60 a day**, spent **only at the Researcher** on special gear. Fusion CP is **not** multiplied by the class genre matrix, never counts toward the seven factions' ranks, hub stages or the Convergence unlock.
+Small FP per successful research and per rare-material hand-in, **capped at 60 a day**, spent **only at the Researcher** on special gear. Fusion FP is **not** multiplied by the class genre matrix, never counts toward the seven factions' ranks, hub stages or the Convergence unlock.
 
 ## 7. Checks before it ships
 

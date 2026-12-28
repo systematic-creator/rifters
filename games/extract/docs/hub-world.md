@@ -15,9 +15,9 @@ The owner's words: the hub starts as grassy plains, a large chunk of terrain flo
 | Faction islands | 7 offshoot islands (radius 50) on a ring about 300 studs out, one per faction `order`, each joined to the main island by a bridge about 100 studs long. |
 | Stage | `stage = Faction.tierOf(faction, cpTotal)` (1-5) of the **highest contributor among players present**. Stage 1 Frontier, 2 Outpost, 3 Settlement, 4 Stronghold, 5 HQ. |
 | Live rule | Re-evaluated every 2 s. Growth is immediate (animated). Shrinking waits 15 s after the top contributor leaves. A stage nobody present has reached is never shown. |
-| Evolution unlock | Every **open** faction at stage 4 (800 CP, the same CP as tier 4) on this server, by the same "highest present" rule, with at least 5 open factions. Stubs (Fantasy, Sci-Fi today) do not count until they open. |
+| Evolution unlock | Every **open** faction at stage 4 (800 FP, the same FP as tier 4) on this server, by the same "highest present" rule, with at least 5 open factions. Stubs (Fantasy, Sci-Fi today) do not count until they open. |
 | Evolution quest | "The Convergence": 3 persistent chapters per player, then a co-op ritual at the Beacon in the hub. |
-| Rewards | Per participant: 1 legendary + 2 epic items from existing loot, and +150 CP in every open faction. |
+| Rewards | Per participant: 1 legendary + 2 epic items from existing loot, and +150 FP in every open faction. |
 | Evolved island | Crystal bloom, aurora sky, a larger main island with a living-light tree at the Beacon, light bridges, a glowing crown on every faction HQ. One-way for the server once it happens. |
 | Persistence | `profile.hub.evolution` (profile v4). The island is evolved on a server while any present player has finished the quest, and stays evolved for the server's life. |
 | Budgets | At most about 3000 added parts, 12 lights, 6 particle emitters per island (gated by distance), Terrain at 4-stud voxels, StreamingEnabled. |
@@ -130,11 +130,11 @@ Ring centre `(0, 15)`, ring radius 300. Angle `theta` is measured in the x-z pla
 
 ### Contribution to stage
 
-- A faction's **contribution** is `profile.factions[id].cpTotal` (lifetime CP; it never goes down; spending CP does not lower it). This is the same value that sets the shop tier.
-- **Stage = `Faction.tierOf(faction, cpTotal)`**, 1 to 5. With today's data the thresholds are 0, 100, 300, 800, 2000 CP in every faction (they come from each faction's own `tiers`, so a faction may change them later and the island follows).
-- This ties directly to `docs/economy.md`: a steady player reaches tier 2 on day 1, tier 3 on day 2, tier 4 on day 3 to 9 and tier 5 on day 7 to 19 (Cartoon 19 to 26), depending on the faction. Stage 4 (800 CP) is therefore a "first week" goal and stage 5 (2000 CP) is the long-term goal.
+- A faction's **contribution** is `profile.factions[id].cpTotal` (lifetime FP; it never goes down; spending FP does not lower it). This is the same value that sets the shop tier.
+- **Stage = `Faction.tierOf(faction, cpTotal)`**, 1 to 5. With today's data the thresholds are 0, 100, 300, 800, 2000 FP in every faction (they come from each faction's own `tiers`, so a faction may change them later and the island follows).
+- This ties directly to `docs/economy.md`: a steady player reaches tier 2 on day 1, tier 3 on day 2, tier 4 on day 3 to 9 and tier 5 on day 7 to 19 (Cartoon 19 to 26), depending on the faction. Stage 4 (800 FP) is therefore a "first week" goal and stage 5 (2000 FP) is the long-term goal.
 
-| Stage | Name | CP (default) | Typical day (steady player, economy.md) | Look |
+| Stage | Name | FP (default) | Typical day (steady player, economy.md) | Look |
 |---|---|---|---|---|
 | 1 | Frontier | 0 | day 0 | A freshly landed chunk: a camp, a flag, crates, bare ground |
 | 2 | Outpost | 100 | day 1 | First timber buildings, a cleared turf patch |
@@ -145,7 +145,7 @@ Ring centre `(0, 15)`, ring radius 300. Angle `theta` is measured in the x-z pla
 ### Highest on the server (the rule the owner chose)
 
 1. Every `RefreshSeconds = 2`, the server reads each present player's profile (`ProfileStore.get(player)`), skipping players whose profile has not loaded yet.
-2. For each open faction it finds the **maximum cpTotal** among present players, and the stage that gives. Ties show the player who got there first. The island plaque shows that player's display name ("Raised by <name>") and the stage name. If nobody present has any CP, the stage is 1.
+2. For each open faction it finds the **maximum cpTotal** among present players, and the stage that gives. Ties show the player who got there first. The island plaque shows that player's display name ("Raised by <name>") and the stage name. If nobody present has any FP, the stage is 1.
 3. A **stub** faction (`status = "stub"`) stays at stage 1 and its plaque says "SOON". It is never counted in the evolution check.
 4. **Growth:** a higher stage is applied immediately (animated, section 6).
 5. **Shrink:** a lower stage is applied only after it has stayed lower for `StageDownDelay = 15` seconds (the top contributor left). A rejoin inside the window cancels it. The island never shows a stage that nobody present has reached, apart from this 15-second grace; this is the one deliberate exception, so that a lag spike or a quick teleport does not tear a city down and rebuild it.
@@ -273,7 +273,7 @@ approach, and nothing floats unsupported while streaming.
 
 ### Unlock ("every faction meets a threshold")
 
-- **Decision (documented, D29):** the unlock check is **server-present, the same "highest on server" rule** as the stages, not persistent data. It is true when **every open faction is at stage 4 or higher** on this server *and* at least `MinOpenFactions = 5` factions are open. That means: someone present has 800+ CP in each faction (one dedicated player, or a group covering the factions). With five open factions this is about a week of play for one steady player (economy.md), sooner for a group.
+- **Decision (documented, D29):** the unlock check is **server-present, the same "highest on server" rule** as the stages, not persistent data. It is true when **every open faction is at stage 4 or higher** on this server *and* at least `MinOpenFactions = 5` factions are open. That means: someone present has 800+ FP in each faction (one dedicated player, or a group covering the factions). With five open factions this is about a week of play for one steady player (economy.md), sooner for a group.
 - Why not persistent: a persistent check (any player ever) would evolve a server nobody here has earned, and ignores who is actually in the hub. The same rule as the stages is easy to explain: "the island shows what the people on it have built".
 - The result is `workspace.HubWorld.ConvergenceReady`. The 7 Beacon pillars light up one by one as each faction reaches stage 4 (a stub's pillar stays dark with a "SOON" plate). When all lit, the Beacon opens.
 - **Approved faction roster (D120, D164):** six non-hidden factions across five Realms. Rust Lands has one, the Ashfall Union; Neon Spire has two, the Orbital Salvage Union and Neon Syndicate. The unlock still checks **every open faction**, not every Realm; hidden factions do not count. The old seven-faction roster above describes the legacy hub, not a new unlock threshold.
@@ -312,7 +312,7 @@ A pure `EvolutionLoot.luau` (same shape as `LootTables`) rolled **once per quali
 
 - **1 legendary** (guaranteed), chosen by weight among the legendary items in `ItemDb` (Strange Idol, Cursed Film Reel, and any later ones).
 - **2 epic** (guaranteed), chosen among epic items (Gemstone, Gold Bar, Cracked Mask, ...).
-- **+150 CP in every open faction** (about one to two days of one faction's income; it can move a player into the next tier but is small).
+- **+150 FP in every open faction** (about one to two days of one faction's income; it can move a player into the next tier but is small).
 - The items go to the stash (capped by `StashItemCap`), and the quest never repeats. All items already exist, so no new items or assets are needed. A unique "Convergence Core" trophy item is an open question.
 - Rewards are granted by the server in one profile update with the `state = "done"` write, so a crash cannot give one without the other.
 
@@ -377,7 +377,7 @@ The owner approved every default in this document as written (2026-12-04, messag
 | # | Question | Resolution (the default) |
 |---|---|---|
 | 1 | Do faction stages ratchet per server, or follow the live rule? | **Live stages with a 15 s shrink grace** (`Config.Hub.StageDownDelay = 15`). Only the evolution is a ratchet for the server's life. |
-| 2 | Unlock threshold | **Stage 4** (800 CP) in every open faction (`Config.Hub.EvolutionStage = 4`), with at least 5 open factions. |
+| 2 | Unlock threshold | **Stage 4** (800 FP) in every open faction (`Config.Hub.EvolutionStage = 4`), with at least 5 open factions. |
 | 3 | Co-op size of the ritual | **1 player in the Dev universe, 2 in the live game** (`Config.Hub.Evolution.DevMinRitualPlayers = 1`, `MinRitualPlayers = 2`). |
 | 4 | Fantasy and Sci-Fi are stubs | The requirement is 5 open factions today and grows to 7 automatically when they open. |
 | 5 | Contributor names on plaques | **Yes**: "Raised by <display name>" of a present player; nothing is stored. |

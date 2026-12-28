@@ -76,7 +76,7 @@ local function detailOf(card: any, held: boolean): string
 	local tier = if card.tier == "weekly" then "Weekly" elseif card.tier == "line" then "Story" else "Daily"
 	local reward = `{card.coins or 0} Credits`
 	if (card.cp or 0) > 0 then
-		reward ..= ` · {card.cp} CP`
+		reward ..= ` · {card.cp} FP`
 	end
 	if not held then
 		return if card.locked then `{tier} · {reward} · needs a higher rank` else `{tier} · {reward}`

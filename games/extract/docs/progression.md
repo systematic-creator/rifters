@@ -101,7 +101,7 @@ Every skill's numbers go through `StatRules` and its combined caps. **Magic** ex
 
 ## 5. Factions and contracts
 
-Faction progression is **unchanged**: ranks come from CP as today and do not give stats or skills. Contracts and questlines give XP (inside the 25 % cap), recipes and skills. The class genre multiplier (D41) applies to CP, and to Credits and XP from that genre's contracts and raids on its maps only (D59), after the daily caps. Prestige gives base-only bonuses, never stats.
+Faction progression is **unchanged**: ranks come from FP as today and do not give stats or skills. Contracts and questlines give XP (inside the 25 % cap), recipes and skills. The class genre multiplier (D41) applies to FP, and to Credits and XP from that genre's contracts and raids on its maps only (D59), after the daily caps. Prestige gives base-only bonuses, never stats.
 
 ## 6. Data and authority
 

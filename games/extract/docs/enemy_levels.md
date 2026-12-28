@@ -155,8 +155,8 @@ The **floor of 25 %** keeps starter regions worth visiting, for example to play 
 1. **XP** from extracted value.
 2. **Loot rolls** at containers and loot spots **that player searches**: the roll's empty-result weight is raised so the expected Credit, component and item value is `taper(d)` of normal (the roll count never changes; containers still add no loot).
 3. **Mob drops and killer finish loot** credited to that player.
-4. **Contract rewards** (Credits, XP, components, **CP**): a contract uses **its own band** (default: its region's), so a level-30 player doing a tier-1 contract earns the tapered amount. Gear and blueprint rewards are not tapered but are **not offered** to a player more than 14 levels above the contract's band.
-5. **Not tapered:** item trader values and salvage yields, faction CP **thresholds**, the cost of anything, and the players around you (a high-level friend does not reduce a low-level squad mate's rewards: each player has their own `d`).
+4. **Contract rewards** (Credits, XP, components, **FP**): a contract uses **its own band** (default: its region's), so a level-30 player doing a tier-1 contract earns the tapered amount. Gear and blueprint rewards are not tapered but are **not offered** to a player more than 14 levels above the contract's band.
+5. **Not tapered:** item trader values and salvage yields, faction FP **thresholds**, the cost of anything, and the players around you (a high-level friend does not reduce a low-level squad mate's rewards: each player has their own `d`).
 
 ### 6.3 What this achieves
 
@@ -166,8 +166,8 @@ A player at level 18 or more (d >= 10) earns about **half** the rewards in a sta
 
 The economy sim stays near flat ([`economy.md`](economy.md) section 13 has the checks):
 
-- **Tier 1 is unchanged** apart from the level variance (symmetric, so the mean income is unchanged), so the baseline (about 4,778 Credits and 1,054 CP a day for a steady player) holds.
-- **Higher tiers pay more Credits but not more faction CP.** The tier factor applies to the **general and component layers**; the **genre layer's expected value (the part that earns CP at 0.2 CP per Credit) is held at the tier-1 amount**. The sim must show **no faction tier reached earlier than the baseline** even if a player spends every raid in tier 3.
+- **Tier 1 is unchanged** apart from the level variance (symmetric, so the mean income is unchanged), so the baseline (about 4,778 Credits and 1,054 FP a day for a steady player) holds.
+- **Higher tiers pay more Credits but not more faction FP.** The tier factor applies to the **general and component layers**; the **genre layer's expected value (the part that earns FP at 0.2 FP per Credit) is held at the tier-1 amount**. The sim must show **no faction tier reached earlier than the baseline** even if a player spends every raid in tier 3.
 - **Per-day income by tier** for a steady player: tier 2 at most +12 %, tier 3 at most +24 %, tier 4 at most +36 % over the tier-1 baseline (including the loot factor, tougher enemies and fewer successful extractions the sim models).
 - **Replacement, not addition:** the taper takes rewards away from outgrown regions, and higher-tier factors apply only where the player is in-band. A player who splits time between tiers earns no more than a player who stays in-band in the highest tier they can handle.
 - Base generators, salvage and quests keep their own caps ([`base_plots.md`](base_plots.md) section 5, [`quests.md`](quests.md) section 4); none of them scales with enemy level.
@@ -262,7 +262,7 @@ Basic attacks only, with 85 % player and 90 % killer accuracy. "-" marks a playe
 ## 9. Connections
 
 - **Player levels and stats** ([`progression.md`](progression.md)): the live cap stays 50 and rises by 10 per new region tier above it, up to 100 (D38); the XP curve becomes `round(80 x n^1.2)`. Tiers 8 to 11 (64 to 75, 74 to 85, 84 to 95, 94 to 105) serve levels 60 to 100 and have no maps yet (G9). Stats and skills still use their combined caps; the edge in 6.1 is separate.
-- **Factions:** unchanged. CP thresholds, rates and ranks are as before; tapered contracts and the held genre layer only ever make CP slower.
+- **Factions:** unchanged. FP thresholds, rates and ranks are as before; tapered contracts and the held genre layer only ever make FP slower.
 - **Quests and contracts** ([`quests.md`](quests.md)): a contract has a `levelBand` (default: its region's) and a recommended level on the board; hunted contracts use the normal killer at its rolled level.
 - **Bases:** nothing in a base scales with enemy level.
 

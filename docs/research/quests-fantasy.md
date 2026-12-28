@@ -26,7 +26,7 @@ Observations only. No names, characters, scenarios or text are taken from these 
 ### S1 — *Cradle*
 - **Quest shape:** steady advancement through clear tiers; every arc ends with a trial that proves the new tier.
 - **Rewards:** power is earned slowly, and the reader always knows the next threshold.
-- **Lesson for us:** a fantasy questline should read as a **rite of advancement**: each step a trial, the finale a vow. That fits slow faction progression: the reward is recognition (a crest, a title), not a CP lump.
+- **Lesson for us:** a fantasy questline should read as a **rite of advancement**: each step a trial, the finale a vow. That fits slow faction progression: the reward is recognition (a crest, a title), not a FP lump.
 
 ### S2 — *The Wandering Inn*
 - **Quest shape:** small, personal requests from a cast of townsfolk that build a living place over time; ordinary tasks matter.
@@ -48,7 +48,7 @@ Observations only. No names, characters, scenarios or text are taken from these 
 
 All chains use the contract shape in `quests.md` section 3 (`tier = "line"`, one step at a time, rank-gated) and only the bible's objective types: **eliminate, capture (hold a zone / carry an item out), survive while hunted, defend, escort, scavenge, quest boss**. Every beat is 140 characters or fewer.
 
-**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 CP a day). CP per step is the normal contract CP (**15 to 30**). A finale adds **no CP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
+**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 FP a day). FP per step is the normal contract FP (**15 to 30**). A finale adds **no FP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
 
 **Main questlines (D167).** Chain A is proposed as Ashgrove Keep's main questline and Chain B as Whisperwood's: finishing one opens the next Sundered Realm region for that player (`RegionUnlocks.MainLines`, OT-267). Chain C is a side line for Emberfall; Chain D is a cross-region side line.
 
@@ -134,12 +134,12 @@ New entries are proposals only and need their own owner-approved listings. Value
 
 | Chain / recommendation | Quests | Factions | Items | Mobs | Bosses | Economy |
 |---|---|---|---|---|---|---|
-| A *The Fallen Vigil* | 5-step line; Ashgrove Keep main questline (D167) | Gilded Oath CP, 15 to 30 per step | `ward_scroll` [E] | Spectral Sentinel, Animated Guardian [P] | Hollow Knight quest-boss variant [P] | Template rewards inside the caps; +1 Rift Shard |
-| B *Stones That Remember* | 5-step line; Whisperwood main questline (D167) | Gilded Oath CP | `moonleaf_resin` [E]; `rune_reader` ward [N] | `thornwarden` [N] | Runebound Sorcerer [P] | As above |
-| C *The Market of Emberfall* | 4-step side line | Gilded Oath CP | `town_charter` [N]; `lamp_wright` ward [N] | Emberfall mobs | Oathbound Guardian elite [P] | As above |
-| D *The Wyvern's Oath* | 4-step cross-region side line (later) | Gilded Oath CP | `sun_scale` [N] | Thornwarden, Sentinels | Wyvern [P] (grounded) | As above; +1 Rift Shard |
-| Finale cosmetics and titles | Finale rewards, once per profile | none (no CP lump) | Bound cosmetics [N] | none | none | No Credit value; owner-approved listings |
-| Region unlocks | Chains A and B as main questlines | none | none | none | none | Unlocks give no CP (D167) |
+| A *The Fallen Vigil* | 5-step line; Ashgrove Keep main questline (D167) | Gilded Oath FP, 15 to 30 per step | `ward_scroll` [E] | Spectral Sentinel, Animated Guardian [P] | Hollow Knight quest-boss variant [P] | Template rewards inside the caps; +1 Rift Shard |
+| B *Stones That Remember* | 5-step line; Whisperwood main questline (D167) | Gilded Oath FP | `moonleaf_resin` [E]; `rune_reader` ward [N] | `thornwarden` [N] | Runebound Sorcerer [P] | As above |
+| C *The Market of Emberfall* | 4-step side line | Gilded Oath FP | `town_charter` [N]; `lamp_wright` ward [N] | Emberfall mobs | Oathbound Guardian elite [P] | As above |
+| D *The Wyvern's Oath* | 4-step cross-region side line (later) | Gilded Oath FP | `sun_scale` [N] | Thornwarden, Sentinels | Wyvern [P] (grounded) | As above; +1 Rift Shard |
+| Finale cosmetics and titles | Finale rewards, once per profile | none (no FP lump) | Bound cosmetics [N] | none | none | No Credit value; owner-approved listings |
+| Region unlocks | Chains A and B as main questlines | none | none | none | none | Unlocks give no FP (D167) |
 
 ## 6. Open questions for the lead
 

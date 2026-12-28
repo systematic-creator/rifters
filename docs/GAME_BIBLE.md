@@ -1,6 +1,6 @@
 # Rifters: the Game Bible
 
-> **Revision 46 · 2026-12-22 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
+> **Revision 47 · 2026-12-28 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
 >
 > **Every agent reads this before claiming or starting a task, and again whenever the revision changes.**
 > It is the short version of the game: what it is, what it is trying to be, and the rules every
@@ -40,7 +40,7 @@
 
 - **Revision number:** the line at the top (`Revision N`). Link to a revision in PRs as "GAME_BIBLE rev N".
 - **Read it before you claim a task, before you open a PR, and when the revision has changed since you last read it.** The PR template has a required checkbox for this.
-- **Design-changing PRs must update this page in the same PR.** That means any PR that changes: a mechanic or a number a player feels (damage, speed, drops, prices, timers, CP, pacing); a roster entry (a killer's or mob's look, ability or map); a map's identity or layout; a rule in sections 7 to 11 (art, audio, UI, content, tech); the hub; or the core loop. Edit the matching section, add a dated line to the [decision log](bible/13-decision-log.md#13-decision-log), and **bump the revision by 1** (use the next number even if another PR bumped it first; the lead sorts out a clash at merge). Pure bug fixes, tests and refactors that change nothing a player or an agent would notice do not need a bump.
+- **Design-changing PRs must update this page in the same PR.** That means any PR that changes: a mechanic or a number a player feels (damage, speed, drops, prices, timers, FP, pacing); a roster entry (a killer's or mob's look, ability or map); a map's identity or layout; a rule in sections 7 to 11 (art, audio, UI, content, tech); the hub; or the core loop. Edit the matching section, add a dated line to the [decision log](bible/13-decision-log.md#13-decision-log), and **bump the revision by 1** (use the next number even if another PR bumped it first; the lead sorts out a clash at merge). Pure bug fixes, tests and refactors that change nothing a player or an agent would notice do not need a bump.
 - **If you are the lead and a PR changed the game without touching this page**, update it in a follow-up before the next release tag.
 - **Sources of truth, in order:** the code and tests; `games/extract/docs/DECISIONS.md` (binding decisions, D1 to D180); the topic docs under `games/extract/docs/`; this page. This page summarises. When you need exact numbers, open the linked file.
 - **Paths:** a bare `docs/<name>.md` (other than this page), `shared/`, `places/`, `tools/` and `art/` mean `games/extract/...`; `studio/` and `AGENTS.md` are at the repo root. This page is the root-level `docs/GAME_BIBLE.md`.

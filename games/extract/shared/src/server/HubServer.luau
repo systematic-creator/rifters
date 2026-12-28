@@ -812,7 +812,7 @@ function HubServer.start(world: World)
 		local coins, cp = Faction.sell(profile, faction, itemId, count, ItemDb, Stash)
 		if coins > 0 then
 			Analytics.log(player, "faction_sell", Analytics.sale(factionId, count, coins, profile.coins))
-			message(player, `+{coins} Credits, +{cp} CP with {faction.name}`)
+			message(player, `+{coins} Credits, +{cp} FP with {faction.name}`)
 			clampLoadout(profile)
 			refreshStages()
 		end

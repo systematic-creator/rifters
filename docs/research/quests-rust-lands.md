@@ -54,7 +54,7 @@ Observations only. No names, characters, scenarios or text are taken from these 
 
 All chains use the contract shape in `quests.md` section 3 (`tier = "line"`, one step at a time, rank-gated) and only the Bible's objective types: **eliminate, capture (hold a zone / carry an item out), survive while hunted, defend, escort, scavenge, quest boss**. Every beat is 140 characters or fewer.
 
-**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 CP a day). CP per step is the normal contract CP (**15 to 30**) to the Ashfall Union. A finale adds **no CP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
+**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 FP a day). FP per step is the normal contract FP (**15 to 30**) to the Ashfall Union. A finale adds **no FP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
 
 **Main questlines (D167).** Chain A is proposed as Dust Creek's main questline and Chain B as region 1's. Chains C and D are side lines. The existing *The Long Way to Boot Hill* (Dust Creek, ends against the Trapper) and *Fuel Run* (region 1) stay as the faction's general lines; §6 asks how they relate.
 
@@ -141,11 +141,11 @@ New entries are proposals only and need their own owner-approved listings. Value
 
 | Chain / recommendation | Quests | Factions | Items | Mobs | Bosses | Economy |
 |---|---|---|---|---|---|---|
-| A *Water for Dust Creek* | 5-step line; Dust Creek main questline (D167) | Ashfall Union CP, 15 to 30 per step | `scrap_toolkit` [E]; `pump_valve` [N] | Dust Coyote, Prospector Husk [E] | Trapper quest-boss variant [E] | Template rewards inside the caps; +1 Rift Shard |
-| B *The Silent Interchange* | 5-step line; region 1 main questline (D167) | Ashfall Union CP | `shortwave_radio` [E]; `radio_operator` ward [N] | Scrapper, Scrap Hound, Rustback [P] | Hound Handler hunt, Warden quest boss [P] | As above; +1 Rift Shard |
-| C *The Convoy Home* | 4-step side line | Ashfall Union CP | `spare_tyre`, `fuel_can` [E]; `supply_truck` ward [N] | Scrapper, Rustback, Scrap Hound [P] | Hound Handler roams [P] | As above |
-| D *The Assay Ledger* | 4-step side line | Ashfall Union CP | `prospector_pan`, `sealed_assay_ledger` [E] | Dust Coyote, Prospector Husk [E] | Trapper may answer [E] | As above |
-| Finale cosmetics and titles | Finale rewards, once per profile | none (no CP lump) | Bound cosmetics and plot decorations [N] | none | none | No Credit value; owner-approved listings |
+| A *Water for Dust Creek* | 5-step line; Dust Creek main questline (D167) | Ashfall Union FP, 15 to 30 per step | `scrap_toolkit` [E]; `pump_valve` [N] | Dust Coyote, Prospector Husk [E] | Trapper quest-boss variant [E] | Template rewards inside the caps; +1 Rift Shard |
+| B *The Silent Interchange* | 5-step line; region 1 main questline (D167) | Ashfall Union FP | `shortwave_radio` [E]; `radio_operator` ward [N] | Scrapper, Scrap Hound, Rustback [P] | Hound Handler hunt, Warden quest boss [P] | As above; +1 Rift Shard |
+| C *The Convoy Home* | 4-step side line | Ashfall Union FP | `spare_tyre`, `fuel_can` [E]; `supply_truck` ward [N] | Scrapper, Rustback, Scrap Hound [P] | Hound Handler roams [P] | As above |
+| D *The Assay Ledger* | 4-step side line | Ashfall Union FP | `prospector_pan`, `sealed_assay_ledger` [E] | Dust Coyote, Prospector Husk [E] | Trapper may answer [E] | As above |
+| Finale cosmetics and titles | Finale rewards, once per profile | none (no FP lump) | Bound cosmetics and plot decorations [N] | none | none | No Credit value; owner-approved listings |
 
 ## 6. Open questions for the lead
 

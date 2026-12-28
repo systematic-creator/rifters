@@ -77,7 +77,7 @@ return function(ctx: any)
 		local before = p.stash[o.itemId]
 		local ok, reason = Faction.buy(p, western, o.id, 2, ctx.ItemDb, 99)
 		eq(ok, false, "refused")
-		eq(reason, "Not enough contribution points.", "funds gate")
+		eq(reason, "Not enough faction points.", "funds gate")
 		eq(p.stash[o.itemId], before, "no delivery")
 		eq(p.factions.western.cp, 8, "western intact")
 		eq(p.factions.postapoc.cp, 12, "postapoc intact")

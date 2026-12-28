@@ -1,8 +1,10 @@
 # Hub economy
 
-> **Dec 16, 2026 docs pass:** the sim tables below predate the owner's Dec 13 to 16 decisions. Before any tuning is final, re-run `tools/economy_sim.luau` with: the **class genre multiplier on CP, Credits and XP** (1.10 own genre, down to 0.60, caps applied first; D41), **repair costs, research failures and material use as sinks**, crafted gear (bound, no Credit faucet), the new XP curve and the level-cap steps (D38) (C20). The rules and bands are meant to stay here; the long sim tables should move to tool output (open).
+> The player-facing name of the faction currency is **FP** (**Faction Points**). Internal fields and keys are unchanged: spendable balance is still `cp`, lifetime total is still `cpTotal`, and rewards still use `rewards.cp`. The developer-only `tools/economy_sim.luau` report still labels this currency with its former abbreviation.
 
-A simulation of the hub economy (OT-025): where Credits and CP come from, where they go, how fast tiers and offers unlock, and **proposed** bands for the lead to accept or change. The simulation reports only; no data was changed.
+> **Dec 16, 2026 docs pass:** the sim tables below predate the owner's Dec 13 to 16 decisions. Before any tuning is final, re-run `tools/economy_sim.luau` with: the **class genre multiplier on FP, Credits and XP** (1.10 own genre, down to 0.60, caps applied first; D41), **repair costs, research failures and material use as sinks**, crafted gear (bound, no Credit faucet), the new XP curve and the level-cap steps (D38) (C20). The rules and bands are meant to stay here; the long sim tables should move to tool output (open).
+
+A simulation of the hub economy (OT-025): where Credits and FP come from, where they go, how fast tiers and offers unlock, and **proposed** bands for the lead to accept or change. The simulation reports only; no data was changed.
 
 - **Script:** [`tools/economy_sim.luau`](../tools/economy_sim.luau). Run `lune run games/extract/tools/economy_sim.luau` from the repo root; the default takes about a minute. Pass `--full` for the original 1,000-player pooled cohort.
 - **Deterministic:** it uses a seeded PRNG and a fixed start day, with no clock. Two runs print identical output.
@@ -23,7 +25,7 @@ These are the explicit modelling assumptions. They are also at the top of the sc
 | **Death** | loses everything carried | same | same |
 | Finish / drive-off chance (per raid) | 1 % | 8 % | 15 % |
 | Non-finish knockout chance (1-3 KOs) | 20 % | 30 % | 40 % |
-| Knockout pot when extracted | 24 Credits + 4 CP per KO | same | same |
+| Knockout pot when extracted | 24 Credits + 4 FP per KO | same | same |
 | Finish loot when extracted | 637 Credits expected value | same | same |
 | Hub shop kit before every raid | none | bandage (30) | bandage + battery (70) |
 
@@ -38,24 +40,24 @@ Common to every archetype:
 - **After an extraction:**
   1. The raid is recorded with `Faction.recordRaid`.
   2. In the hub, every finished quest of every open faction is claimed with `Faction.claim`; deliver quests take stash items.
-  3. The player sells everything else, except items an unfinished deliver quest asks for. Each genre item goes to the open faction that buys it (the best `cpPerCoin`, ties to the lowest `order`) for Credits + CP. Everything else goes to the hub trader for its value.
+  3. The player sells everything else, except items an unfinished deliver quest asks for. Each genre item goes to the open faction that buys it (the best `cpPerCoin`, ties to the lowest `order`) for Credits + FP. Everything else goes to the hub trader for its value.
   4. A backpack upgrade is bought as soon as it is affordable.
 - **Weapons (OT-073):** a found weapon sells for its expected instance value on the map it was found on; a shop weapon costs its instance price. See section 9.
 - **Knockouts and finish loot (OT-061):** a finish implies exactly three knockouts. A non-finish raid scores either zero knockouts or 1-3 based on the archetype chance. Each knockout pot is pending until extraction. Finish loot models the expected value of the solo top-damager final-death roll: one guaranteed epic, upgraded to legendary with the configured 25% chance, averaged across the current maps' tables. The simulator uses 637 Credits as that cross-map approximation; it is not a new loot-table or Config value.
-- **Not bought:** faction shop offers. The "affordable" table records the first day a player *could* buy each offer (tier, Credits and CP all met) while saving everything. CP is therefore never spent, so CP income equals lifetime CP.
+- **Not bought:** faction shop offers. The "affordable" table records the first day a player *could* buy each offer (tier, Credits and FP all met) while saving everything. FP is therefore never spent, so FP income equals lifetime FP.
 
 ## 2. What it measures
 
 - **Income per archetype:**
-  - Credits and CP per raid, per hour of play and per day;
-  - Credits are all Credit income (trader + faction sales + quest rewards), and CP is the sum over all open factions.
+  - Credits and FP per raid, per hour of play and per day;
+  - Credits are all Credit income (trader + faction sales + quest rewards), and FP is the sum over all open factions.
 - **Sources versus sinks:**
-  - Sources: trader sales, faction sales, quest Credits, CP from selling, CP from quests.
+  - Sources: trader sales, faction sales, quest Credits, FP from selling, FP from quests.
   - Sinks: hub shop kits, backpack upgrades, and the trader value of loot lost on death. Items handed in to deliver quests are listed too, because they leave the stash.
-  - The game has no other Credit or CP sink today. Faction offers would be one, but the simulation does not buy them.
+  - The game has no other Credit or FP sink today. Faction offers would be one, but the simulation does not buy them.
 - **Days to each tier** of each open faction (median day; the share of players who reached it, if not all).
 - **Days until each faction offer is affordable** (median).
-- **Buy-then-sell round trips** for every hub and faction shop item, sold back the best way, with the Credit loss and any CP gained.
+- **Buy-then-sell round trips** for every hub and faction shop item, sold back the best way, with the Credit loss and any FP gained.
 - **Quest reward averages** per faction, against the contract in `docs/factions.md`.
 
 ## 3. Results (OT-223, 2026-12-19, backpack Credit sink)
@@ -66,7 +68,7 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 
 ### Income per archetype
 
-| Archetype | Raids/day | Extract | Credits/raid | Credits/hour | Credits/day | CP/raid | CP/hour | CP/day | KOs/raid | Finish loot/raid | KO Credit share |
+| Archetype | Raids/day | Extract | Credits/raid | Credits/hour | Credits/day | FP/raid | FP/hour | FP/day | KOs/raid | Finish loot/raid | KO Credit share |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cautious | 7.0 | 90% | 580 | 4354 | 4063 | 130.6 | 979 | 914 | 0.4 | 6 | 2% |
 | steady | 5.0 | 75% | 947 | 4735 | 4735 | 207.6 | 1038 | 1038 | 0.8 | 39 | 2% |
@@ -74,7 +76,7 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 
 ### Sources and sinks (per player, 30 days)
 
-| Archetype | Trader Credits | Faction sale Credits | Quest Credits | CP from selling | CP from quests | Kit (hub shop) | Backpack upgrades | Loot lost on death | Items handed to quests | Credits left |
+| Archetype | Trader Credits | Faction sale Credits | Quest Credits | FP from selling | FP from quests | Kit (hub shop) | Backpack upgrades | Loot lost on death | Items handed to quests | Credits left |
 |---|---|---|---|---|---|---|---|---|---|---|
 | cautious | 17188 | 51119 | 53592 | 10124 | 16976 | 0 | 11850 | 9081 | 14847 | 110149 |
 | steady | 23055 | 56164 | 62824 | 11148 | 19635 | 4496 | 11850 | 29182 | 14985 | 125797 |
@@ -82,7 +84,7 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 
 ### Day a tier is reached (median; share of players in brackets if not all)
 
-| Faction | Tier | CP | cautious | steady | greedy |
+| Faction | Tier | FP | cautious | steady | greedy |
 |---|---|---|---|---|---|
 | horror | 2 Night Owl | 100 | 2 | 2 | 2 |
 | horror | 3 Lantern Bearer | 300 | 4 | 3 | 4 |
@@ -113,9 +115,9 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 | cyberpunk | 4 Signal Broker | 800 | 8 | 8 | 8 |
 | cyberpunk | 5 Neon Insider | 2000 | 23 | 20 | 22 (99%) |
 
-### Day a faction offer is affordable (tier, Credits and CP all met; median)
+### Day a faction offer is affordable (tier, Credits and FP all met; median)
 
-| Faction | Offer | Tier | Price | CP price | cautious | steady | greedy |
+| Faction | Offer | Tier | Price | FP price | cautious | steady | greedy |
 |---|---|---|---|---|---|---|---|
 | horror | horror_vigil_tonic | 2 | 0 | 25 | 2 | 2 | 2 |
 | horror | horror_beam_amber | 2 | 0 | 150 | 2 | 2 | 3 |
@@ -148,7 +150,7 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 
 ### Buy-then-sell round trips (every shop item)
 
-| Shop | Offer | Item | Price | CP price | Sells back for | CP back | To | Credit loss |
+| Shop | Offer | Item | Price | FP price | Sells back for | FP back | To | Credit loss |
 |---|---|---|---|---|---|---|---|---|
 | hub | buy_battery | battery | 40 | 0 | 15 | 0 | trader | 25 |
 | hub | buy_bandage | bandage | 30 | 0 | 10 | 0 | trader | 20 |
@@ -189,7 +191,7 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 
 ### Quest reward averages
 
-| Faction | Dailies | Avg daily Credits | Avg daily CP | Weeklies | Avg weekly Credits | Avg weekly CP |
+| Faction | Dailies | Avg daily Credits | Avg daily FP | Weeklies | Avg weekly Credits | Avg weekly FP |
 |---|---|---|---|---|---|---|
 | horror | 10 | 109 | 31 | 7 | 559 | 204 |
 | fantasy | 5 | 118 | 33 | 3 | 583 | 203 |
@@ -201,7 +203,7 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 
 ## Mob loot: 300 players per archetype, 30 days (baseline vs mob kills)
 
-| Archetype | Mob kills/raid | Credits/raid without | Credits/raid with | Mob loot value/raid | Mob share of loot | CP/raid without | CP/raid with | Tier/offer earlier by (days) | Newly reached by most |
+| Archetype | Mob kills/raid | Credits/raid without | Credits/raid with | Mob loot value/raid | Mob share of loot | FP/raid without | FP/raid with | Tier/offer earlier by (days) | Newly reached by most |
 |---|---|---|---|---|---|---|---|---|---|
 | cautious | 2 | 580 | 593 | 10.6 | 3% | 130.6 | 131.7 | 1 | 0 |
 | steady | 6 | 947 | 971 | 20.8 | 3% | 207.6 | 209.9 | 1 | 0 |
@@ -247,7 +249,7 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 
 ### Income
 
-| Archetype | Credits/raid catalog | Credits/raid instances | Change | Weapon share of Credit income | Of which above catalog | CP/raid catalog | CP/raid instances | Largest tier-day shift |
+| Archetype | Credits/raid catalog | Credits/raid instances | Change | Weapon share of Credit income | Of which above catalog | FP/raid catalog | FP/raid instances | Largest tier-day shift |
 |---|---|---|---|---|---|---|---|---|
 | cautious | 571 | 580 | +1.6% | 5.2% | 1.5% | 130.5 | 130.6 | 1 |
 | steady | 934 | 947 | +1.4% | 4.7% | 1.4% | 207.6 | 207.6 | 1 |
@@ -257,7 +259,7 @@ Generated with `lune run games/extract/tools/economy_sim.luau` from `main` at `4
 
 Day/raid pairs count from the first raid focused on that faction. Medians are among buyers; the completion column shows how many finished out of those who started.
 
-| Archetype | Faction | CP per focused raid | Beam day/raid | Signature day/raid | Masterwork / full set day/raid | Full set calendar day | Completed / started | Steady pacing flag |
+| Archetype | Faction | FP per focused raid | Beam day/raid | Signature day/raid | Masterwork / full set day/raid | Full set calendar day | Completed / started | Steady pacing flag |
 |---|---|---:|---|---|---|---:|---:|---|
 | cautious | horror | 21.6 | 2/9 | 4/22 | 14/91 | 20 | 81/113 | - |
 | cautious | fantasy | 52.6 | 1/4 | 2/10 | 7/41 | 20 | 88/111 | - |
@@ -311,10 +313,10 @@ Day/raid pairs count from the first raid focused on that faction. Medians are am
 - **Credits pile up early: a steady player has more Credits than sinks by about day 2.** Bases, repair, research failures and materials are the planned sinks (C20).
   - Every archetype earns about 4 100-4 800 Credits a day, and the only real Credit sinks (backpack upgrades, 11,850 Credits in all, plus kits) take about 8-12 % of that.
   - After 30 days a player holds 120 000-136 000 Credits. The most expensive Credit price anywhere is the Ritual Dagger at 2 044, still less than half of one day's steady income.
-  - From day 2 on, Credits gate nothing; only tiers (CP) do.
+  - From day 2 on, Credits gate nothing; only tiers (FP) do.
 - **Quests are the biggest single source.**
-  - They give about 38-45 % of Credits and about 57-63 % of CP, because a player works on every open faction's quests at once (3 dailies + 2 weeklies each).
-  - Each newly opened faction (Fantasy and Sci-Fi are next) adds about 420 Credits and 125 CP per day for a steady player. Income grows with the number of factions, not with skill.
+  - They give about 38-45 % of Credits and about 57-63 % of FP, because a player works on every open faction's quests at once (3 dailies + 2 weeklies each).
+  - Each newly opened faction (Fantasy and Sci-Fi are next) adds about 420 Credits and 125 FP per day for a steady player. Income grows with the number of factions, not with skill.
 - **Tier pacing is at the documented floor and uneven between factions.** Bible 3.8 treats today's pace as the fastest acceptable, not a baseline to beat (owner rule: slow progression). The class genre multiplier (D41) needs a fresh run.
   - Tier 2 comes on day 1 everywhere, and tier 4 within about 9 days.
   - Tier 5 depends on what the faction buys:
@@ -330,10 +332,10 @@ Day/raid pairs count from the first raid focused on that faction. Medians are am
   - A finish still requires extraction for both the three pots and the expected 637-Credit final-loot roll. No pending knockout or finish reward is credited on death.
 - **No buy-sell loop exists.**
   - Every shop item loses 18-980 Credits when bought and sold back.
-  - None earns CP back, because no open faction buys any item a shop sells.
+  - None earns FP back, because no open faction buys any item a shop sells.
   - Deliver quests never accept a shop item (that rule is tested in the faction tests), so quests cannot be farmed with shop purchases either.
 - **Quest rewards match the contract.**
-  - Faction averages sit inside "about 60-150 Credits and 20-40 CP" (dailies) and "about 400-700 Credits and 150-300 CP" (weeklies).
+  - Faction averages sit inside "about 60-150 Credits and 20-40 FP" (dailies) and "about 400-700 Credits and 150-300 FP" (weeklies).
   - The fast pacing comes from many factions at once, not from generous single quests.
 
 ## 5. Proposed bands
@@ -345,7 +347,7 @@ These are **proposed**; the lead decides. A band that holds today is a test (in 
 | B1 | A steady player reaches Horror tier 2 in 1-3 days | day 2 | **holds, tested** |
 | B2 | A steady player reaches Horror tier 5 in 3-6 weeks (day 21-42) | day 9 | **finding:** faster than this band, but at the floor the owner accepts (Bible 3.8); a decision, not a bug |
 | B3 | No faction's tier 5 is reachable within a week (median day > 7) | Fantasy day 6, Western day 19, Horror day 14 | **finding** for Fantasy; tested for Horror only |
-| B4 | No shop item pays back: buy-then-sell loses Credits and earns no CP; no quest takes a shop item | all 35 offers lose 18-980 Credits, 0 CP | **holds, tested** (round trips here; the quest rule in the faction tests) |
+| B4 | No shop item pays back: buy-then-sell loses Credits and earns no FP; no quest takes a shop item | all 35 offers lose 18-980 Credits, 0 FP | **holds, tested** (round trips here; the quest rule in the faction tests) |
 | B5 | Risk pays per hour: greedy earns at least as many Credits per hour as cautious, and loses the most to deaths | 5 138 vs 4 402 Credits/h | **holds, tested** |
 | B6 | Credit sinks take at least 25 % of a steady player's Credit income over 30 days | about 11.5 % (16,346 of 142,143) | **finding**: clearly higher after OT-159, but below the 25 % target |
 | B7 | The most expensive Credit offer costs at least 3 days of steady income | 2 000 vs 4 734 a day | **finding**: prices or income |
@@ -360,7 +362,7 @@ These are **proposed**; the lead decides. A band that holds today is a test (in 
 2. **Tier 5 too fast and uneven (B2, B3).**
    - The thresholds 0/100/300/800/2000 are reached in 7-11 days by sellers of common high-value loot.
    - Options: raise the tier 5 threshold, lower `cpPerCoin` for factions that buy common valuables, or move `gold_watch` (bought by two factions) and `old_coin` off the sell lists.
-3. **Income scales with the number of open factions.** With 7 open factions, quest income alone will be about 2 900 Credits and 900 CP a day for a steady player. Consider capping claimable quests per day across factions, or lowering per-faction rotation counts as more factions open.
+3. **Income scales with the number of open factions.** With 7 open factions, quest income alone will be about 2 900 Credits and 900 FP a day for a steady player. Consider capping claimable quests per day across factions, or lowering per-faction rotation counts as more factions open.
 4. **Greedy play is under-rewarded per day.** If staying to the end should pay more, raise late-raid loot (rarer tables or extract bonuses) or lower the death rate the design expects.
 
 ## 7. Re-running
@@ -384,17 +386,17 @@ Mobs (`docs/mobs.md`) drop a little loot. This section is the check that they do
 
 **Result** (300 players per archetype, 30 days; no-mob numbers are the same simulation without kills; re-run 2026-12-20 for OT-230, same main as section 3):
 
-| Archetype | Mob kills/raid | Credits/raid without | Credits/raid with | Mob loot value/raid | Mob share of loot | CP/raid without | CP/raid with | Tier/offer earlier by (days) | Newly reached by most |
+| Archetype | Mob kills/raid | Credits/raid without | Credits/raid with | Mob loot value/raid | Mob share of loot | FP/raid without | FP/raid with | Tier/offer earlier by (days) | Newly reached by most |
 |---|---|---|---|---|---|---|---|---|---|
 | cautious | 2 | 580 | 593 | 10.6 | 3% | 130.6 | 131.7 | 1 | 0 |
 | steady | 6 | 947 | 971 | 20.8 | 3% | 207.6 | 209.9 | 1 | 0 |
 | greedy | 8 | 1077 | 1095 | 14.1 | 2% | 238.4 | 240.3 | 1 | 0 |
 
 - Mob loot is **2-3 %** of raid loot value (the limit is 15 %), and the hard ceiling is 150 Credits a raid per player (D143).
-- Credits per raid rise by 13-24 (2-3 %), and CP per raid by about 1 %.
+- Credits per raid rise by 13-24 (2-3 %), and FP per raid by about 1 %.
 - No tier or offer moves more than **1 day** earlier, and none that most players miss without mobs is reached with them.
 
-**Finding that changed the design mix:** with tables full of `cloth` and `scrap_metal`, Cartoon (which buys `cloth` only) and Post-Apoc (`scrap_metal`) tiers came 2 days earlier for cautious players, because every faction pays the same CP per Credit but the small factions have few sources. Mob tables should be mostly items only the trader buys (`canned_food`, `battery`, `bandage`), with at most about a third genre items. Map tasks that add mobs must keep the test green.
+**Finding that changed the design mix:** with tables full of `cloth` and `scrap_metal`, Cartoon (which buys `cloth` only) and Post-Apoc (`scrap_metal`) tiers came 2 days earlier for cautious players, because every faction pays the same FP per Credit but the small factions have few sources. Mob tables should be mostly items only the trader buys (`canned_food`, `battery`, `bandage`), with at most about a third genre items. Map tasks that add mobs must keep the test green.
 
 ## 9. Weapon instances (OT-073)
 
@@ -457,14 +459,14 @@ Weapons are instances with a rarity, a level and prefixes (D33, `docs/weapon-sca
 
 #### Income
 
-| Archetype | Credits/raid catalog | Credits/raid instances | Change | Weapon share of Credit income | Of which above catalog | CP/raid catalog | CP/raid instances | Largest tier-day shift |
+| Archetype | Credits/raid catalog | Credits/raid instances | Change | Weapon share of Credit income | Of which above catalog | FP/raid catalog | FP/raid instances | Largest tier-day shift |
 |---|---|---|---|---|---|---|---|---|
 | cautious | 608 | 617 | +1.5% | 4.9% | 1.4% | 143.9 | 143.9 | 1 |
 | steady | 1020 | 1033 | +1.3% | 4.3% | 1.2% | 245.7 | 245.7 | 0 |
 | greedy | 1196 | 1210 | +1.2% | 4.0% | 1.2% | 292.6 | 292.6 | 0 |
 
 **Reading:**
-- **Weapon income is small.** Found weapons are 4-5 % of Credit income. The part above the catalog price is 1.2-1.4 %. Credits per raid rise by 1.2-1.5 %, and CP per raid does not move, because no faction buys weapons. The band is at most +10 %.
+- **Weapon income is small.** Found weapons are 4-5 % of Credit income. The part above the catalog price is 1.2-1.4 %. Credits per raid rise by 1.2-1.5 %, and FP per raid does not move, because no faction buys weapons. The band is at most +10 %.
 - **Tier pacing does not move.** At 1 000 players the tier-day and offer-day medians are identical with and without instance prices; only weapon offer prices change. At 300 players one median moves by 1 day, which is noise. The band is at most 1 day.
 - **Versus the pre-OT-061 baseline tables** (cautious 616, steady 1 035, greedy 1 205), the new knockout/finish model is lower in all three cases (587, 956 and 1 113 Credits/raid). It therefore stays inside the requested +10% income band without retuning live Config, loot tables, shop prices or quest rewards.
 - **Shop prices.**
@@ -479,15 +481,15 @@ Weapons are instances with a rarity, a level and prefixes (D33, `docs/weapon-sca
 
 ## 10. Focused faction shops and General Store spending (OT-083)
 
-The original pooled simulation still routes each genre item to its best vendor and claims quests from every faction. The focused run uses the same maps, raid schedules, kits and seed. Starting factions are balanced across the simulated players. Each raider claims quests and sells accepted genre loot for CP only in their current faction; other loot goes to the trader. Knockouts count toward the focused balance only when the live map's payout faction matches. The player buys the beam, signature weapon, then masterwork through the same server purchase rule, skipping consumables, and changes focus after completing the set. A new faction begins on the next raid. No simulated player buys gear for combat or pays costs outside the listed kit and backpack upgrades.
+The original pooled simulation still routes each genre item to its best vendor and claims quests from every faction. The focused run uses the same maps, raid schedules, kits and seed. Starting factions are balanced across the simulated players. Each raider claims quests and sells accepted genre loot for FP only in their current faction; other loot goes to the trader. Knockouts count toward the focused balance only when the live map's payout faction matches. The player buys the beam, signature weapon, then masterwork through the same server purchase rule, skipping consumables, and changes focus after completing the set. A new faction begins on the next raid. No simulated player buys gear for combat or pays costs outside the listed kit and backpack upgrades.
 
-Days since focus include the start day. CP per focused raid includes failed raids and unfinished sets. Purchase and finish medians are conditional on reaching that milestone within the 30-day run, not a forecast that every starter finishes. The pacing check also flags a faction if fewer than half of its starts with at least 15 days of observation finish by that deadline.
+Days since focus include the start day. FP per focused raid includes failed raids and unfinished sets. Purchase and finish medians are conditional on reaching that milestone within the 30-day run, not a forecast that every starter finishes. The pacing check also flags a faction if fewer than half of its starts with at least 15 days of observation finish by that deadline.
 
 ### Focused faction rewards (210 players per archetype, 30 days)
 
 Day/raid pairs count from the first raid focused on that faction. Medians are among buyers; the completion column shows how many finished out of those who started.
 
-| Archetype | Faction | CP per focused raid | Beam day/raid | Signature day/raid | Masterwork / full set day/raid | Full set calendar day | Completed / started | Steady pacing flag |
+| Archetype | Faction | FP per focused raid | Beam day/raid | Signature day/raid | Masterwork / full set day/raid | Full set calendar day | Completed / started | Steady pacing flag |
 |---|---|---:|---|---|---|---:|---:|---|
 | cautious | horror | 22.4 | 2/8 | 4/20 | 13/85 | 19 | 80/114 | - |
 | cautious | fantasy | 52.3 | 1/5 | 2/10 | 7/41 | 20 | 96/110 | - |
@@ -536,7 +538,7 @@ Day/raid pairs count from the first raid focused on that faction. Medians are am
 | gear | buy_fire_axe | 460 | 182 | 278 |
 | bags | backpack_upgrade | 500-1500 | 0 (not resellable) | 500-1500 |
 
-**Reading.** The steady archetype earns roughly **19–79 CP per focused raid**, with about **35 CP** at the median across factions. No steady set is under 25 raids. The Toon Brigade is the only one above the 15-day target: **20 days / 98 raids** among finishers. In a simulation-only sensitivity check on the same seed, changing its last-rank gate from **2,000 to 1,400 lifetime CP** and its masterwork from **1,500 to 900 CP** moved the steady median to **14 days / 66 raids**; 35 of the 60 starters observed for at least 15 days finished within 15 days. Changing only one of those values would leave the other as a bottleneck. No live data was changed.
+**Reading.** The steady archetype earns roughly **19–79 FP per focused raid**, with about **35 FP** at the median across factions. No steady set is under 25 raids. The Toon Brigade is the only one above the 15-day target: **20 days / 98 raids** among finishers. In a simulation-only sensitivity check on the same seed, changing its last-rank gate from **2,000 to 1,400 lifetime FP** and its masterwork from **1,500 to 900 FP** moved the steady median to **14 days / 66 raids**; 35 of the 60 starters observed for at least 15 days finished within 15 days. Changing only one of those values would leave the other as a bottleneck. No live data was changed.
 
 The default report uses 300 pooled players per archetype to keep the run close to a minute; pass `--full` to reproduce the 1,000-player pooled cohort. On the same repository snapshot, the default pooled Credit income per raid, hour and day differs by less than 0.4% from the previous 1,000-player report (the band is 5%). Focused play ends with fewer Credits because it claims fewer quests, not because faction offers charge Credits. The General Store still leaves large balances after 30 days. The gross column is the starting balance plus **observed** income before subtracting spend; it is not a replay with backpack purchases disabled. All listed item round trips lose Credits, and backpack upgrades cannot be resold.
 
@@ -547,7 +549,7 @@ table when it is searched instead of at raid start, and no container adds a spot
 matches each manifest's `containers` to the spots with `ContainerRules` and uses
 `ContainerRules.lootTableFor` (a placement's own `lootTable` would be counted). With the first
 set (18 Slasher Town, 4 Forest Cabin, 8 Dust Creek, no table overrides) the full report is
-byte-identical to the run before containers: Credits, CP and the tier days above are unchanged.
+byte-identical to the run before containers: Credits, FP and the tier days above are unchanged.
 The search hold (1.5-4 s) only makes a wrapped spot slower to loot than an open one.
 
 ## 12. Planned: components, salvage, bases and progression (design, 2026-12-07)
@@ -556,13 +558,13 @@ Owner direction t77u. Designs: [`loot_layers.md`](loot_layers.md), [`base_plots.
 
 | Lever | Rule the sim must show | Why |
 |---|---|---|
-| Salvage | Yield trader value at most 60 % of the item's value; at most 50 % of any Credit price for shop items; bound and CP items cannot be salvaged. Credits per day not above the baseline. | No buy-and-salvage loop; salvage is for building, not selling. |
+| Salvage | Yield trader value at most 60 % of the item's value; at most 50 % of any Credit price for shop items; bound and FP items cannot be salvaged. Credits per day not above the baseline. | No buy-and-salvage loop; salvage is for building, not selling. |
 | Base generators | At most 300 Credits and 40 components per day per profile, activity-gated (2 h of fuel per extraction, 8 h bank and hopper). Generator Credits **replace** freelance-job Credit payouts. Total Credits per day within +3 % of the baseline for every archetype. | Generators must never out-earn raiding (a day of generators is about a third of one raid). |
 | Base building | A basic template costs about 45,000 Credits and 900 components; storage upgrades about 30,500 Credits in total. | The largest sink in the game; benchmark B6 (sinks at least 25 % of income) moves from about 5 % toward 30 %. |
 | Stash and equipment caps | Stash weight 400 to 1,600, equipment 8 to 24 slots; overflow sold at trader value after 72 h. | The anti-hoarding lever. |
 | Crafting | Crafted items are bound (no trader value). | Crafting is never a Credit faucet. |
 | Levels, stats, skills | Search speed and carry-weight bonuses are capped (-25 % search, +6 weight); the sim includes them. | Loot per raid rises only a little. |
-| Factions | CP sources, rates and rank thresholds unchanged; templates and prestige grant no CP. | Owner rule: faction progression stays slow. |
+| Factions | FP sources, rates and rank thresholds unchanged; templates and prestige grant no FP. | Owner rule: faction progression stays slow. |
 
 ## 13. Planned: enemy levels, region tiers and the reward taper (design, 2026-12-07)
 
@@ -570,8 +572,8 @@ Owner direction t80u. Design: [`enemy_levels.md`](enemy_levels.md). Each phase's
 
 | Lever | Rule the sim must show | Why |
 |---|---|---|
-| Tier 1 (starter regions) | Unchanged: about 4,778 Credits and 1,054 CP a day for a steady player; level variance is symmetric | Launching levels must not move the baseline. |
-| Higher tiers | Loot factor `1 + 0.10 * (T - 1)` (containers) and `1 + 0.08 * (t - 1)` (mob and killer pools), in the **general and component layers only**; the genre layer's expected value stays at the tier-1 amount | More Credits and components for harder regions without faster faction CP. |
+| Tier 1 (starter regions) | Unchanged: about 4,778 Credits and 1,054 FP a day for a steady player; level variance is symmetric | Launching levels must not move the baseline. |
+| Higher tiers | Loot factor `1 + 0.10 * (T - 1)` (containers) and `1 + 0.08 * (t - 1)` (mob and killer pools), in the **general and component layers only**; the genre layer's expected value stays at the tier-1 amount | More Credits and components for harder regions without faster faction FP. |
 | Per-day income by tier (steady) | Tier 2 at most +12 %, tier 3 at most +24 %, tier 4 at most +36 % over tier 1, including tougher enemies and the extraction rate the sim models | Progression pays, but near flat. |
 | Faction pace | **No faction tier reached earlier** than the baseline even for a player who plays only tier 3 | Owner rule: faction progression stays slow. |
 | Reward taper | `taper(d) = clamp(1 - 0.06 * (d - 2), 0.25, 1)` on XP, loot rolls, drops and contract rewards for a player `d` levels above the band | Outgrowing a starter region must not become farming. *Revised (D64, owner, Dec 16):* off on the highest live map tier until tier 2 maps exist. |
@@ -590,7 +592,7 @@ Owner direction t80u. Design: [`enemy_levels.md`](enemy_levels.md). Each phase's
 
 #### Steady player by tier (in-band)
 
-| Tier | Band | Container factor | Credits/day | Change | Limit | Loot only | CP/day | Extracted | Tier/offer earlier by (days) | Newly reached by most |
+| Tier | Band | Container factor | Credits/day | Change | Limit | Loot only | FP/day | Extracted | Tier/offer earlier by (days) | Newly reached by most |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1-8 | 1.00 | 4853 | +0.0% | - | +0.0% | 1048.1 | 75% | 0 | 0 |
 | 2 | 7-16 | 1.10 | 4966 | +2.3% | +12% | +4.6% | 1066.3 | 73% | 1 | 0 |
@@ -599,9 +601,9 @@ Owner direction t80u. Design: [`enemy_levels.md`](enemy_levels.md). Each phase's
 
 #### Every archetype by tier (in-band): Credits/day change, and the faction pace
 
-"Held" is the proposal: LootLayers also holds the general items an open faction buys for CP (cloth, duct_tape, electronics, gemstone, old_coin, scrap_metal) at their tier-1 value, like the genre layer.
+"Held" is the proposal: LootLayers also holds the general items an open faction buys for FP (cloth, duct_tape, electronics, gemstone, old_coin, scrap_metal) at their tier-1 value, like the genre layer.
 
-| Tier | Archetype | Credits/day | Change | Loot only | CP/day | Change | Largest faction CP/day change | Faction tier earliest (mean days earlier) | Median tier/offer earlier (days) | Held: Credits | Held: CP | Held: largest faction CP/day | Held: faction tier earliest (mean days) |
+| Tier | Archetype | Credits/day | Change | Loot only | FP/day | Change | Largest faction FP/day change | Faction tier earliest (mean days earlier) | Median tier/offer earlier (days) | Held: Credits | Held: FP | Held: largest faction FP/day | Held: faction tier earliest (mean days) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2 | cautious | 4238 | +2.2% | +4.2% | 934.3 | +1.4% | +4.1% (fantasy) | 0.8 (scifi 5) | 1 | +0.3% | -3.1% | +0.4% (western) | 0.1 (postapoc 4) |
 | 2 | steady | 4966 | +2.3% | +4.6% | 1066.3 | +1.7% | +4.8% (fantasy) | 0.3 (scifi 5) | 1 | -0.3% | -3.0% | +0.0% (western) | 0.2 (western 5) |
@@ -624,7 +626,7 @@ Owner direction t80u. Design: [`enemy_levels.md`](enemy_levels.md). Each phase's
 
 #### Taper scenario: a level-30 player in a tier 1 region (22 levels above the band, taper 25%)
 
-| Archetype | Credits/day in-band | Credits/day | Share | Loot/day in-band | Loot/day | Share | CP/day in-band | CP/day |
+| Archetype | Credits/day in-band | Credits/day | Share | Loot/day in-band | Loot/day | Share | FP/day in-band | FP/day |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | cautious | 4173 | 1404 | 34% | 2885 | 772 | 27% | 925.3 | 354.4 |
 | steady | 4848 | 1761 | 36% | 3259 | 832 | 26% | 1046.1 | 442.0 |
@@ -633,8 +635,8 @@ Owner direction t80u. Design: [`enemy_levels.md`](enemy_levels.md). Each phase's
 **Reading:**
 - **Tier 1 is unchanged** (the same run as today). **Income stays well inside the limits:** a steady player gets +2.3 %, +2.5 % and +4.2 % at tiers 2, 3 and 4 (limits +12, +24, +36 %); even the loot-only upper bound is +4.6, +7.8 and +11.9 %. A greedy player earns *less* in tier 3 and 4, because the extra deaths cost more than the loot adds.
 - **The taper works on what it covers:** at 15 or more levels above the band, extracted loot falls to 26-31 % of in-band at every tier. A level-30 player in a tier 1 region keeps about a quarter of the loot (26 % for a steady player) and 34-44 % of total Credits. The rest is faction quest rewards and knockout coins, which the taper does not cover (OT-196 tapers XP, loot, drops and contracts only).
-- **Faction pace fails as built.** The genre layer is held exactly, but six **general** items are bought by an open faction for CP: cloth, duct_tape, electronics, gemstone, old_coin and scrap_metal. `RF(T)` scales them, so fantasy CP per day rises by up to +12.9 % at tier 4. A scifi or fantasy tier 5 is reached 0.3 to 1.5 days earlier on average (1 to 2 days by the median). This breaks the rule "no faction tier reached earlier than the baseline, even for a player who plays only tier 3".
-- **Proposal ("Held" columns; not built):** treat the general items an open faction buys like the genre layer in `LootLayers.scaleValue`, i.e. hold them at their tier-1 value. Then no faction's CP per day rises more than 0.4 %, and no tier moves more than 0.2 days (noise). The cost: the extra value then has fewer rows to go into, so Credits per day come out flat (-3 to +1 %) for steady and cautious players and fall for greedy ones. If the lead wants higher tiers to pay and keep the pace, the levers are a larger `RF(T)` on the remaining general rows, or fewer general items on the faction buy lists. Neither is tuned here.
+- **Faction pace fails as built.** The genre layer is held exactly, but six **general** items are bought by an open faction for FP: cloth, duct_tape, electronics, gemstone, old_coin and scrap_metal. `RF(T)` scales them, so fantasy FP per day rises by up to +12.9 % at tier 4. A scifi or fantasy tier 5 is reached 0.3 to 1.5 days earlier on average (1 to 2 days by the median). This breaks the rule "no faction tier reached earlier than the baseline, even for a player who plays only tier 3".
+- **Proposal ("Held" columns; not built):** treat the general items an open faction buys like the genre layer in `LootLayers.scaleValue`, i.e. hold them at their tier-1 value. Then no faction's FP per day rises more than 0.4 %, and no tier moves more than 0.2 days (noise). The cost: the extra value then has fewer rows to go into, so Credits per day come out flat (-3 to +1 %) for steady and cautious players and fall for greedy ones. If the lead wants higher tiers to pay and keep the pace, the levers are a larger `RF(T)` on the remaining general rows, or fewer general items on the faction buy lists. Neither is tuned here.
 - **Not modelled:**
   - D64 turns the taper off on the highest live map tier until tier 2 maps exist; the sim shows the rule as designed.
   - Containers.luau does not pass the region tier to `compose` yet (noted in OT-195); the sim applies `RF(T)` as designed.
@@ -656,7 +658,7 @@ D105 sets what a boss drops on its final death, by tier (`bosses.md` section 5).
   - A region boss drops an epic plus a 10 % roll for the genre legendary.
 - **Item values:** a tier's value is the average of the map's boss table (`LootTables.killer_<map>`): `lesser` holds the rares, plus the `epic` and `legendary` lists. The genre legendary is the table's legendary list, because the Golden Railroad Spike (D101) is not an item yet.
 - **Which killer is finished:** every killer in the map's manifest is equally likely to be the one finished. This is a simplification: elites fall faster, and region bosses are harder. The finish rate per archetype is unchanged (the `driveOff` chance).
-- **What stays the same:** the knockdown pot (24 Credits and 4 CP), the D31 farm caps, and the sale of finish loot to the trader (no CP).
+- **What stays the same:** the knockdown pot (24 Credits and 4 FP), the D31 farm caps, and the sale of finish loot to the trader (no FP).
 
 **Result** (300 players per archetype, 30 days; `lune run games/extract/tools/economy_sim.luau`):
 
@@ -666,15 +668,15 @@ D105 sets what a boss drops on its final death, by tier (`bosses.md` section 5).
 | forest_cabin | masked_slasher (region boss), phantom_bride (elite) | 638 | 20 | 195 | 440 | 563 | 292 |
 | dust_creek | trapper (region boss), shade (elite) | 635 | 21 | 200 | 447 | 567 | 294 |
 
-| Archetype | Finishes/raid | Finish loot/raid D31 | Finish loot/raid D105 | Credits/raid D31 | Credits/raid D105 | CP/raid D31 | CP/raid D105 | Tier/offer earlier by (days) | Newly reached by most |
+| Archetype | Finishes/raid | Finish loot/raid D31 | Finish loot/raid D105 | Credits/raid D31 | Credits/raid D105 | FP/raid D31 | FP/raid D105 | Tier/offer earlier by (days) | Newly reached by most |
 |---|---|---|---|---|---|---|---|---|---|
 | cautious | 0.01 | 5.5 | 2.2 | 580 | 577 | 130.6 | 130.6 | 1 | 0 |
 | steady | 0.08 | 39.1 | 15.1 | 947 | 922 | 207.6 | 207.4 | 0 | 0 |
 | greedy | 0.15 | 57.1 | 22.2 | 1077 | 1042 | 238.4 | 238.3 | 0 | 0 |
 
 - **Finish loot falls by about 60 %** (for example, 39 to 15 Credits a raid for a steady player). Most finishes on today's maps are elites, and an elite's expected drop (about 20 Credits) is less than its own knockdown pot.
-- **Credits per raid fall by 0.5 to 3.2 %.** CP per raid is unchanged (within 0.2), because finish loot is sold to the trader.
-- **Faction pace:** no tier or offer is reached more than 1 day earlier, and nothing new is reached by most players. Faction progression stays slow; D105 slows Credits slightly and leaves CP alone.
+- **Credits per raid fall by 0.5 to 3.2 %.** FP per raid is unchanged (within 0.2), because finish loot is sold to the trader.
+- **Faction pace:** no tier or offer is reached more than 1 day earlier, and nothing new is reached by most players. Faction progression stays slow; D105 slows Credits slightly and leaves FP alone.
 - **For the lead (not tuned here):**
   - On a live map, an elite finish pays less loot than the 15 % rare suggests.
   - A region boss pays about 565 Credits, below today's 637, even with its guaranteed epic.
