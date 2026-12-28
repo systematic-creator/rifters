@@ -74,8 +74,11 @@ return function(_ExtractTestCtx)
 			eq(Regions.bandOf("dust_creek", nil, bare).min, 7, "its band is the tier's")
 			-- regions: the lowest tier among the open ones
 			local multi = deep(manifestOf("slasher_town"))
-			multi.regions[1].tier = 2
-			eq(Schema.entryTier(multi), 2, "one region of tier 2")
+			-- OT-334: the entry tier is the lowest tier among the open regions, so raise every region.
+			for _, region in multi.regions do
+				region.tier = 2
+			end
+			eq(Schema.entryTier(multi), 2, "every region tier 2")
 			eq(Schema.resolveRegion(multi, nil), "slasher_town", "regions still resolve")
 			-- the raw (script-less) schema is unchanged: it still validates every real manifest
 			for _, m in MapList do

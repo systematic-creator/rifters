@@ -420,6 +420,50 @@ function Sim.load(): any
 				spots[s] = data.ContainerRules.lootTableFor(placement, positions[s], manifest)
 			end
 		end
+		-- OT-334 / OT-142 Part 3: a retired standalone map that is now a region (listed in
+		-- legacyIds) stays its own raid destination in this model, with that region's loot
+		-- spots, mobs and timer. Other later regions stay inside the parent map's spot pool,
+		-- as Dust Creek already does with Rust Junction.
+		local legacy: { [string]: boolean } = {}
+		for _, id in entry.legacyIds or {} do
+			legacy[id] = true
+		end
+		local splitRegions = nil
+		if manifest.regions and entry.regions and #entry.regions > 1 then
+			local chosen = {}
+			for _, reg in manifest.regions do
+				if reg.id == entry.id or legacy[reg.id] then
+					table.insert(chosen, reg)
+				end
+			end
+			if #chosen > 1 then
+				splitRegions = chosen
+			end
+		end
+		local regionSpots: { [string]: { string } }? = nil
+		if splitRegions then
+			regionSpots = {}
+			for _, reg in splitRegions do
+				regionSpots[reg.id] = {}
+			end
+			for i, t in spots do
+				local best, bestD = splitRegions[1], math.huge
+				for _, reg in manifest.regions do
+					local dx = positions[i].x - reg.origin[1]
+					local dz = positions[i].z - reg.origin[3]
+					local dd = dx * dx + dz * dz
+					if dd < bestD then
+						best, bestD = reg, dd
+					end
+				end
+				local bucket = regionSpots[best.id]
+				if bucket == nil then
+					-- a region that is not its own destination stays with the default region
+					bucket = regionSpots[splitRegions[1].id]
+				end
+				table.insert(bucket, t)
+			end
+		end
 		table.sort(spots)
 		-- mobs: the manifest's pool when the mob files exist, else the design mix above
 		local mobMix: { { mob: any, weight: number } } = {}
@@ -436,17 +480,48 @@ function Sim.load(): any
 		if #mobMix == 0 then
 			mobMix, mobSource = DESIGN_MOBS[entry.id] or {}, "design"
 		end
-		table.insert(data.maps, {
-			id = entry.id,
-			raidSeconds = manifest.raidSeconds,
-			lootLevel = manifest.lootLevel,
-			weaponValue = Sim.expectedWeaponValues(data, entry.id, manifest.lootLevel),
-			tables = tables,
-			spots = spots,
-			mobMix = mobMix,
-			mobSource = mobSource,
-			killers = manifest.killers or {},
-		})
+		if splitRegions and regionSpots then
+			for _, reg in splitRegions do
+				local rs = regionSpots[reg.id]
+				table.sort(rs)
+				local mm: { { mob: any, weight: number } } = {}
+				for _, spawn in (reg.mobs and reg.mobs.spawns) or {} do
+					local path = SHARED .. "Mobs/" .. spawn.mob .. ".luau"
+					if fs.isFile(path) then
+						local mob = loadModule(path)
+						if mob.loot then
+							table.insert(mm, { mob = mob, weight = spawn.weight })
+						end
+					end
+				end
+				if #mm == 0 then
+					mm = mobMix
+				end
+				table.insert(data.maps, {
+					id = reg.id,
+					raidSeconds = reg.raidSeconds or manifest.raidSeconds,
+					lootLevel = manifest.lootLevel,
+					weaponValue = Sim.expectedWeaponValues(data, entry.id, manifest.lootLevel),
+					tables = tables,
+					spots = rs,
+					mobMix = mm,
+					mobSource = mobSource,
+					killers = reg.killers or manifest.killers or {},
+				})
+			end
+		else
+			table.insert(data.maps, {
+				id = entry.id,
+				raidSeconds = manifest.raidSeconds,
+				lootLevel = manifest.lootLevel,
+				weaponValue = Sim.expectedWeaponValues(data, entry.id, manifest.lootLevel),
+				tables = tables,
+				spots = spots,
+				mobMix = mobMix,
+				mobSource = mobSource,
+				killers = manifest.killers or {},
+			})
+		end
 	end
 	-- who buys what: the open faction with the best CP rate (ties: lowest order)
 	data.buyer = {}

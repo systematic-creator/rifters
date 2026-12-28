@@ -353,7 +353,7 @@ return function(_ExtractTestCtx)
 			LightingPresets,
 			killerIds,
 			Sounds,
-			{ "gremlin", "hollowed" }
+			{ "gremlin", "hollowed", "thornling", "glimmer" } -- OT-334: Forest Cabin's mobs join the pool
 		)
 		check(ok, table.concat(problems, "; "))
 		eq(ItemDb.get("gnawed_button").rarity, "common", "new button rarity")
@@ -378,13 +378,18 @@ return function(_ExtractTestCtx)
 			if markerPart:IsA("BasePart") and markerPart:HasTag("EX_MobSpawn") then
 				local mob = markerPart:GetAttribute("Mob")
 				local radius = markerPart:GetAttribute("Radius")
-				check((mob == "gremlin" or mob == "hollowed") and radius >= 10 and radius <= 60, "valid mob marker")
+				check(
+					(mob == "gremlin" or mob == "hollowed" or mob == "thornling" or mob == "glimmer")
+						and radius >= 10
+						and radius <= 60,
+					"valid mob marker"
+				)
 				for _, spawn in raidSpawns do
 					check((markerPart.CFrame.Position - spawn).Magnitude >= 40, "mob marker away from raid spawn")
 				end
 				if mob == "gremlin" then
 					gremlins += 1
-				else
+				elseif mob == "hollowed" then
 					hollowed += 1
 				end
 			end

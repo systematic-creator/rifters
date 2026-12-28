@@ -30,7 +30,7 @@ return function(_ExtractTestCtx)
 		test("OT-208 Slasher Town: three rifts in its region, Elm Street Bus Stop the default", function()
 			local ok, errs = ManifestSchema.validate(manifest, ItemDb, LootTables, LightingPresets, killerIds, Sounds)
 			check(ok, "manifest valid: " .. table.concat(errs, "; "))
-			eq(#manifest.regions, 1, "still one region")
+			eq(#manifest.regions, 2, "two regions after the Forest Cabin join (OT-334)")
 			local region = manifest.regions[1]
 			eq(region.id, "slasher_town", "region id is the map id")
 			eq(#region.rifts, 3, "three rifts")
@@ -155,7 +155,7 @@ return function(_ExtractTestCtx)
 					eq(`{part.Size.X}x{part.Size.Y}x{part.Size.Z}`, "16x10x16", w[1] .. " footprint")
 				end
 			end
-			eq(marks, 3, "one floor mark per rift")
+			eq(marks, 5, "one floor mark per rift (3 in town + 2 in Forest Cabin, OT-334)")
 			-- the field exits and raid spawns stay exactly where they were
 			local function at(name: string, x: number, z: number)
 				local p = extracts[name]
@@ -165,7 +165,11 @@ return function(_ExtractTestCtx)
 			at("Cornfield Truck", -178, -164)
 			at("Carnival Back Gate", 190, 120)
 			table.sort(spawns)
-			eq(table.concat(spawns, " "), "-140,-20 0,-178 150,-85", "the three raid spawns stay")
+			eq(
+				table.concat(spawns, " "),
+				"-140,-20 0,-178 150,-85 340,-130 355,-135",
+				"the three town raid spawns stay, plus Forest Cabin's two (OT-334)"
+			)
 			check(patrols > 0, "patrol points are still there")
 			map:Destroy()
 		end)

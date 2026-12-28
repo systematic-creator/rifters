@@ -2,6 +2,18 @@
 
 Notable changes to Rifters (repo `systematic-creator/rbx-dev-studio`), grouped into versions. Newest first. Dates are America/New_York (ET).
 
+## v0.11 — Map Regions, Sound Portrayal and Lantern's Rest (Dec 24–28, 2026 · PRs #17–#37)
+
+- Batch shipped on the public `systematic-creator/rifters` repo: hub and Character Menu polish, sound portrayal wiring, the first parts of the Wacky World, Emberfall and Rust Lands splits, boss chase subtitles, and the Forest Cabin + Slasher Town join that makes the horror map **Lantern's Rest**.
+- Hub and menu polish: hub level-up stat card with the new level, free stat point and XP progress (`OT-316`, PR #17); Character Menu Loadout, Inventory and Skills tabs filled from data the client already has (`OT-313`, PR #18); "boss" instead of "killer" in class kit and weapon affix text (`OT-314`, PR #19); "Boss · Lv N" labels above bosses in raids (`OT-318`, PR #20); a notice when a title unlocks (`OT-317`, PR #21); and "Rifters" instead of "players" in the Convergence ritual line (`OT-315`, PR #22).
+- Sound portrayal (`OT-127` split): sound data fixes for the Shade attack, mob cues, pickup and extract tick (`OT-319`, PR #24), server wiring for weapon families, revive, door slam and trap snap (`OT-328`, PR #29), and client wiring for hub clicks, confirmed quests and shops, and local footsteps (`OT-332`, PR #30). The 17 new clips from Part 1 still await upload.
+- Boss chase subtitles (`OT-333`, PR #34): each boss chase sound (`chase_butcher`, `chase_calliope`, `chase_music_box`, `chase_slasher`, `chase_choir`, `chase_hum`, `chase_drums`) now shows the existing chase caption "[Chase] Something is after you". `chase_stinger` is unchanged.
+- Wacky World Parts 1–3 (`OT-145` split): the unregistered cartoon place project and Sprinkle Square ground plan (`OT-321`, PR #26), the Sprinkle Square landmarks (`OT-329`, PR #32), and loot density, extracts and spawn spread (`OT-335`, PR #33). The map stays unregistered until the lead registers it in `MapList` and creates its place.
+- Emberfall Part 1 (`OT-322`, PR #31): Emberfall, Sundered Realm region 3, as a standalone region builder module with the town layout (280 parts, 0 lights, 19 transparent, 0 Neon). The live Sundered Realm build is unchanged; joining it waits on the whole-map budget.
+- Rust Lands merge (`OT-225` split): pure Ashfall Union merge rules (`OT-323`, PR #23), the merged ledger and side-by-side shops in the faction rules (`OT-326`, PR #27), and genre matrix data with the averaged Rust Lands values (`OT-330`, PR #28). Nothing live calls the genre matrix yet.
+- Horror map merge Part 1 (`OT-320`, PR #25): Forest Cabin as a standalone region builder module inside the Slasher Town place.
+- Lantern's Rest, Forest Cabin + Slasher Town join (`OT-334`, `OT-142` Parts 2 and 3, PR #37): Forest Cabin is region 2 of the Slasher Town place, east of the town and linked by the County Road. The merged horror map is named **Lantern's Rest** in `MapList` and on its loading card, and standalone `forest_cabin` is retired from `MapList`; the retired id stays in `legacyIds`, and the internal id stays `slasher_town`. Budget: 4,940 / 4,999 parts, 19 / 21 lights, 48 / 132 transparent, 29 / 29 Neon. `clip_scan`: 0 errors, 8 warnings. `rift_check`: 0 findings. 1,225 / 1,225 tests passing. This finishes the `OT-142` split.
+
 ## v0.10 — Hub and UI Polish Batch (Dec 23, 2026 · PRs #10–#15)
 
 - Second batch shipped on the public `systematic-creator/rifters` repo: hub prompt and Ready-Up polish, the Character Menu shell, a saved Popups setting, boss wording in tips, and Rift Challenge markers on the maps.

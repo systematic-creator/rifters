@@ -90,7 +90,12 @@ return function(_ExtractTestCtx)
 						if Q.mapCounts(c, m.id, MapList) then
 							maps += 1
 							if c.variant == "carry_item" then
-								eq(itemsByMap[m.id], 1, `{c.id}: {m.id} has its quest item marker`)
+								-- OT-334: the joined slasher_town keeps one quest item marker per region.
+								if m.id == "slasher_town" then
+									eq(itemsByMap[m.id], 2, `{c.id}: {m.id} has its quest item marker in each region`)
+								else
+									eq(itemsByMap[m.id], 1, `{c.id}: {m.id} has its quest item marker`)
+								end
 							elseif c.target.zone then
 								check(zonesByMap[m.id][c.target.zone], `{c.id}: zone {c.target.zone} is on {m.id}`)
 							else
@@ -294,14 +299,27 @@ return function(_ExtractTestCtx)
 			for _, m in MapList do
 				local root = buildMapWithManifest(m.id)
 				local zones, items = ot140Markers(root)
-				check(#zones >= 1 and #zones <= 3, `{m.id}: 1 to 3 quest zones`)
-				eq(#items, 1, m.id .. ": one quest item marker")
-				local attrs = {}
-				for _, z in zones do
-					table.insert(attrs, z.attrs)
+				-- OT-334: the limits are per region; the joined slasher_town has two regions,
+				-- each keeping its own zones (at most 3) and its one quest item marker.
+				local groups: { { string } } = { root }
+				local forest = root:FindFirstChild("Regions") and root.Regions:FindFirstChild("forest_cabin")
+				if m.id == "slasher_town" and forest then
+					groups = { root.World, forest }
 				end
-				local ok, problems = ManifestSchema.questMarkers(attrs, #items)
-				check(ok, m.id .. ": " .. table.concat(problems, "; "))
+				for _, group in groups :: { any } do
+					local gz, gi = ot140Markers(group)
+					if group == root then
+						gz, gi = zones, items
+					end
+					check(#gz >= 1 and #gz <= 3, `{m.id}: 1 to 3 quest zones`)
+					eq(#gi, 1, m.id .. ": one quest item marker")
+					local attrs = {}
+					for _, z in gz do
+						table.insert(attrs, z.attrs)
+					end
+					local ok, problems = ManifestSchema.questMarkers(attrs, #gi)
+					check(ok, m.id .. ": " .. table.concat(problems, "; "))
+				end
 				local solids = {}
 				for _, p in root:GetDescendants() do
 					if p:IsA("BasePart") and p.CanCollide and p.Transparency < 1 and #p:GetTags() == 0 then

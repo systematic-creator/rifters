@@ -50,8 +50,21 @@ return function(_ExtractTestCtx)
 		return math.max(math.abs(p.X), math.abs(p.Z)) > CORE / 2
 	end
 
-	local mobs, killers, patrols = tagged("EX_MobSpawn"), tagged("EX_KillerSpawn"), tagged("EX_PatrolPoint")
-	local rifts, loot, extracts = tagged("EX_RiftPoint"), tagged("EX_LootSpawn"), tagged("EX_Extract")
+	-- OT-334: Forest Cabin joins east of the town (its region starts at x = 250); this spec
+	-- covers the Slasher Town region only, so keep the markers west of the shared edge.
+	local function inTown(list)
+		local out = {}
+		for _, m in list do
+			if m.CFrame.Position.X < 250 then
+				table.insert(out, m)
+			end
+		end
+		return out
+	end
+	local mobs, killers, patrols =
+		inTown(tagged("EX_MobSpawn")), inTown(tagged("EX_KillerSpawn")), inTown(tagged("EX_PatrolPoint"))
+	local rifts, loot, extracts =
+		inTown(tagged("EX_RiftPoint")), inTown(tagged("EX_LootSpawn")), inTown(tagged("EX_Extract"))
 	local killerAt = {}
 	for _, k in killers do
 		killerAt[k:GetAttribute("Killer")] = k
@@ -182,7 +195,8 @@ return function(_ExtractTestCtx)
 		local pois = 0
 		for _, f in scene:GetDescendants() do
 			local centre = f:GetAttribute("PointOfInterest") and f:GetAttribute("Centre")
-			if typeof(centre) == "Vector3" then
+			-- OT-334: only the Slasher Town region's points of interest.
+			if typeof(centre) == "Vector3" and not string.find(f:GetFullName(), "forest_cabin", 1, true) then
 				pois += 1
 				local closest = math.huge
 				for _, m in mobs do

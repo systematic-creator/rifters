@@ -1595,11 +1595,21 @@ if selftest then
 		if scene.label == "main island" then
 			-- a wall across the approach to the gateways (and the spawn's view of the plaza's north side)
 			table.insert(scene.boxes, plant("SelftestWall", Vector3.new(60, 40, 2), Vector3.new(0, 20, -40), true))
-			-- a crate in the walk-in corridor of the first gateway (outside the wall's reach)
-			table.insert(
-				scene.boxes,
-				plant("SelftestGateCrate", Vector3.new(2, 2, 2), Vector3.new(-26, 1.05, -59), true)
-			)
+			-- a crate in the walk-in corridor of the first gateway (outside the wall's reach).
+			-- Place it from that gateway's shimmer, so retiring a map and re-spacing the row
+			-- still plants the crate in the corridor the check measures.
+			local crateAt = Vector3.new(-26, 1.05, -59)
+			local firstX: number? = nil
+			for _, inst in root:GetDescendants() do
+				if inst:IsA("BasePart") and inst:GetAttribute("EX_GatewayView") ~= nil then
+					local x = inst.CFrame.Position.X
+					if firstX == nil or x < firstX then
+						firstX = x
+						crateAt = Vector3.new(x, 1.05, inst.CFrame.Position.Z + 3)
+					end
+				end
+			end
+			table.insert(scene.boxes, plant("SelftestGateCrate", Vector3.new(2, 2, 2), crateAt, true))
 		end
 		if scene.label == "horror stage 1" then
 			local layout = HubLayout.ByFaction.horror
