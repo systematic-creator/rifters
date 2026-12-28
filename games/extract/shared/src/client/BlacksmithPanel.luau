@@ -29,6 +29,8 @@ BlacksmithPanel.TabNames = table.freeze({ salvage = "Salvage", craft = "Craft", 
 BlacksmithPanel.SlotNames = table.freeze({ weapon = "Weapon", armor = "Armor", relic = "Relic" })
 BlacksmithPanel.RarityNames =
 	table.freeze({ common = "Common", uncommon = "Uncommon", rare = "Rare", epic = "Epic", legendary = "Legendary" })
+-- The Smithing level each rarity needs (D174 ladder, mirrored from SkillLevels.RarityLadder).
+BlacksmithPanel.SmithingLevels = table.freeze({ common = 1, uncommon = 15, rare = 35, epic = 60, legendary = 85 })
 
 local function itemName(id: string): string
 	local def = ItemDb.get(id)
@@ -127,6 +129,16 @@ function BlacksmithPanel.craftRows(view: any, slot: string): { any }
 		end
 	end
 	return out
+end
+
+-- One craft row's button text: an allowed row names the slot and cost; a locked row names
+-- the Smithing level its rarity needs, or stays vague for a rarity the ladder does not know.
+function BlacksmithPanel.craftRowText(row: any, slotName: string): string
+	if row.allowed then
+		return `{row.label} {slotName}: {row.cost}`
+	end
+	local needed = BlacksmithPanel.SmithingLevels[row.rarity]
+	return if needed then `{row.label}: needs Smithing {needed}` else `{row.label}: needs more Smithing`
 end
 
 -- The rect the panel docks in: centred in the TV-safe area.
@@ -259,9 +271,7 @@ function BlacksmithPanel.mount(gui: Instance)
 				end
 			end
 			for _, row in BlacksmithPanel.craftRows(view, craftSlot) do
-				local text = if row.allowed
-					then `{row.label} {BlacksmithPanel.SlotNames[craftSlot]}: {row.cost}`
-					else `{row.label}: needs more Smithing`
+				local text = BlacksmithPanel.craftRowText(row, BlacksmithPanel.SlotNames[craftSlot])
 				local b = button(right, text, UDim2.new(1, -8, 0, touch), function()
 					if row.allowed and row.affordable then
 						send("craft", craftSlot, row.rarity)
