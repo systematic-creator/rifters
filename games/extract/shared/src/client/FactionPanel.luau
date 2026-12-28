@@ -22,7 +22,123 @@ local ContractBoard = require(script.Parent.ContractBoard)
 local Device = require(script.Parent.Device)
 local Ui = require(script.Parent.Ui)
 
+local Sounds = require(Shared:WaitForChild("Sounds"))
 local FactionPanel = {}
+
+local cache: { [string]: Sound } = {}
+local function play(name: string)
+	local def = Sounds[name]
+	if not def or not def.id then
+		return
+	end
+	local cached = cache[name]
+	if cached then
+		cached:Play()
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.SoundId = "rbxassetid://" .. tostring(def.id)
+	sound.Volume = def.volume
+	sound.Parent = game:GetService("SoundService")
+	cache[name] = sound
+	sound:Play()
+end
+
+function FactionPanel.click()
+	play("ui_click")
+end
+
+-- Each response consumes one request, including a rejection. Rate-limited
+-- requests may get no reply, so discard stale expectations too.
+type Request = {
+	expires: number,
+	price: number?,
+	faction: string?,
+	cp: number?,
+	item: string?,
+	quest: string?,
+	expiring: boolean?,
+	accepted: boolean?,
+}
+local pending: { Request } = {}
+local function expect(request: Request)
+	table.insert(pending, request)
+end
+
+function FactionPanel.buy(price: number?, faction: string?, cp: number?)
+	expect({ expires = os.clock() + 10, price = price, faction = faction, cp = cp })
+end
+
+function FactionPanel.sell(item: string)
+	expect({ expires = os.clock() + 10, item = item })
+end
+
+function FactionPanel.message(text: string)
+	-- Claimed carry-over quests disappear from Faction.view.
+	if text == "Quest complete. Rewards added." then
+		for _, request in pending do
+			if request.quest then
+				request.accepted = true
+				break
+			end
+		end
+	end
+end
+
+local function claimed(state: any, faction: string?, key: string): boolean?
+	for _, f in state.factions or {} do
+		if f.id == faction then
+			for _, q in f.quests do
+				if q.key == key then
+					return q.claimed == true
+				end
+			end
+		end
+	end
+	return nil
+end
+
+local function confirmed(request: Request, before: any, after: any): string?
+	if request.item then
+		if after.coins > before.coins and (after.stash[request.item] or 0) < (before.stash[request.item] or 0) then
+			return "shop_purchase"
+		end
+	elseif request.price and request.price > 0 then
+		if before.coins - after.coins == request.price then
+			return "shop_purchase"
+		end
+	elseif request.quest then
+		local was = claimed(before, request.faction, request.quest)
+		local now = claimed(after, request.faction, request.quest)
+		if was == false and (now or (now == nil and request.expiring and request.accepted)) then
+			return "quest_claimed"
+		end
+	elseif request.cp and request.cp > 0 then
+		for _, f in after.factions do
+			if f.id == request.faction then
+				for _, old in before.factions do
+					if old.id == f.id and old.cp - f.cp == request.cp then
+						return "shop_purchase"
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+
+function FactionPanel.onState(before: any, after: any)
+	local request = table.remove(pending, 1)
+	while request and request.expires < os.clock() do
+		request = table.remove(pending, 1)
+	end
+	if request and before then
+		local sound = confirmed(request, before, after)
+		if sound then
+			play(sound)
+		end
+	end
+end
 
 local PAD = 10
 
@@ -252,6 +368,7 @@ local function showShop(f: any, list: ScrollingFrame)
 			if state.mode == "owned" then
 				Net.get("CosmeticEquip"):FireServer(o.cosmeticId)
 			elseif state.mode == "affordable" then
+				FactionPanel.buy(o.price, f.id, o.cpPrice)
 				Net.get("FactionBuy"):FireServer(f.id, o.id, 1)
 			end
 		end)
@@ -346,10 +463,12 @@ local function showSell(f: any, ctx: any, start: number)
 			label(frame, `Each: {item.value} Credits + {cp} CP`, 30, 18, PAD, Ui.Colors.Dim, false)
 			label(frame, `All: {item.value * count} Credits + {cp * count} CP`, 49, 18, PAD, Ui.Colors.Warn, false)
 			local one = Ui.button(frame, "Sell 1", UDim2.new(0.5, -14, 0, 44), function()
+				FactionPanel.sell(id)
 				Net.get("FactionSell"):FireServer(f.id, id, 1)
 			end)
 			one.Position = UDim2.fromOffset(PAD, 69)
 			local all = Ui.button(frame, `Sell all ({count})`, UDim2.new(0.5, -14, 0, 44), function()
+				FactionPanel.sell(id)
 				Net.get("FactionSell"):FireServer(f.id, id, count)
 			end)
 			all.Position = UDim2.new(0.5, 4, 0, 69)
@@ -392,6 +511,7 @@ local function questCard(list: Instance, f: any, q: any, order: number)
 	end
 	if ready then
 		local claim = rightButton(frame, "Claim reward", 132, bottom, function()
+			expect({ expires = os.clock() + 10, faction = f.id, quest = q.key, expiring = q.expiring })
 			Net.get("FactionClaim"):FireServer(f.id, q.key)
 		end)
 		claim.BackgroundColor3 = Ui.Colors.Accent

@@ -1,46 +1,35 @@
 # Audio plan
 
-Audit of what Rifters plays today, the gaps, and the sounds we want next (OT-027). Sounds are looked up by name in [`Sounds.luau`](../shared/src/shared/Sounds.luau); nothing hard-codes an id. **Wiring a sound into a killer, `SoundFx` or the UI is lead work.** This plan only names what is wanted.
-
 ## 1. What is audible today
 
-All 14 entries in `Sounds.luau` are referenced. The test `sounds: coverage report` in `tests/run.luau` prints any entry that becomes unreferenced.
+[`Sounds.luau`](../shared/src/shared/Sounds.luau) defines clip IDs, volumes and categories. See [audio assets](audio-assets.md) for sources and upload records.
 
-| Sound | Category | Vol | Loop | Used by |
-|---|---|---|---|---|
-| `town_ambience` | ambience | 0.35 | yes | map `ambience` of `slasher_town` and `forest_cabin` (via `Atmosphere.apply` → `SoundFx.ambience`) |
-| `town_day` | ambience | 0.25 | yes | hub: `HubServer` → `Atmosphere.apply("daylight", { "town_day" })` |
-| `wind` | ambience | 0.25 | yes | map `ambience` of `slasher_town` and `forest_cabin` |
-| `footsteps_soft` | foley | 0.6 | no | killer footsteps: `killer_doll`, `phantom_bride` (`KillerAI`, `sounds.footsteps`) |
-| `killer_footsteps` | foley | 0.7 | no | killer footsteps: `butcher`, `carnival_clown`, `masked_slasher`, `shade`, `trapper` |
-| `door_creak` | world | 0.8 | no | `Doors` (open/close); `phantom_bride` blink tell (`abilities.blink.tellSound`) |
-| `chase_stinger` | music | 0.7 | no | **every killer's** `sounds.chase`, sent to the hunted player's client by `KillerAI` (`KillerChase` remote) |
-| `clown_laugh` | killer | 0.9 | no | ability `laugh` (`carnival_clown`) |
-| `doll_music_box` | killer | 0.6 | no | ability `music_box` (`killer_doll`) |
-| `weapon_swing` | combat | 0.7 | no | `Melee` (player swings); killer attack of `carnival_clown`, `killer_doll`, `trapper` |
-| `weapon_hit` | combat | 0.9 | no | `Melee` (a weapon hits a killer) |
-| `killer_lunge` | killer | 0.8 | no | killer attack of `butcher`, `masked_slasher`, `phantom_bride`, `shade` |
-| `pickup` | ui | 0.6 | no | `RaidManager` (loot picked up); ability `traps` (the arming click) |
-| `extract_beep` | ui | 0.5 | no | `RaidHud` extract countdown (client) |
+`KillerAI` sends the boss’s chase cue to the hunted player through `KillerChase`. `RaidHud` plays it locally. Thornmother shares the masked slasher’s cue.
 
-### Categories
+| Boss | Chase | Steps | Attack |
+|---|---|---|---|
+| `butcher` | `chase_butcher` | `footsteps_heavy` | `cleaver_swing` |
+| `carnival_clown` | `chase_calliope` | `footsteps_squeak` | `mallet_hit` |
+| `killer_doll` | `chase_music_box` | `footsteps_tiny` | `scissors_snip` |
+| `masked_slasher` | `chase_slasher` | `killer_footsteps` | `killer_lunge` |
+| `phantom_bride` | `chase_choir` | `footsteps_fabric` | `ghost_whoosh` |
+| `shade` | `chase_hum` | `footsteps_shuffle` | `killer_lunge` |
+| `thornmother` | `chase_slasher` | `mob_thorn_creak` | `killer_lunge` |
+| `trapper` | `chase_drums` | `footsteps_chain` | `hook_swing` |
 
-The test enforces this set: `ambience`, `foley`, `world`, `music`, `killer`, `combat`, `ui`. To add a category, add it here and to `SOUND_CATEGORIES` in the test.
+- Hub buttons play `ui_click`. A pending action needs server confirmation for `quest_claimed` or `shop_purchase`. Purchases spend Credits or CP. Sales raise Credits and reduce the sold stack.
+- `PlayerSteps` plays `footsteps_soft` locally during grounded movement in the hub and raids, capped at volume 0.12 and 0.22 seconds per step, at least 0.4 seconds apart.
+- Ordinary doors use `door_creak`. Forced doors use `door_slam`. The Bride signals a blink with `bride_blink`, the Shade reacts to light with `shade_flicker`, and traps use `trap_arm` and `trap_snap`.
+- Player swings vary by weapon family. Mob impacts use `mob_hit`. Loot uses `pickup` and `item_drop`. Container cues are listed below.
+- The raid HUD plays `flashlight_click`, `battery_low`, `extract_beep` and `extract_done`. Map ambience comes from the place configuration.
 
-## 2. Gaps
+## 2. Remaining gaps
 
-- **No killer has its own chase sound.** All seven play `chase_stinger` (a piano sting), so a chase sounds the same whoever is hunting you.
-- **Footsteps come in two flavours.** Five killers share `killer_footsteps` (a foot stomp); the Doll and the Bride share `footsteps_soft`.
-- **Attacks come in two flavours.** `killer_lunge` (a knife scrape) is used by four killers, including the Butcher's cleaver and the Shade. Three killers reuse the *player's* `weapon_swing`, so a survivor cannot tell their own swing from a killer's attack.
-- **Signature cues are borrowed.**
-  - **Bride:** her blink tell reuses `door_creak`, which players also hear from every door.
-  - **Trapper:** a trap arms with `pickup`, the same sound as looting. The snap has no sound at all, because `ctx.playSound` plays only at the killer (see the OT-007 PR); it is only an AI noise ping.
-  - **Shade:** it has no cue.
-- **Missing event sounds:** item drop, flashlight click, battery low, hub UI click, quest claimed, shop purchase, door slam. The extract countdown has `extract_beep`, but its final "extracted" tick does not.
+Thornmother still shares a chase sound. The Shade, Thornmother and masked slasher share `killer_lunge`. Player steps use one surface clip.
 
-## 3. Wanted sounds
+## 3. Original sound brief (historical)
 
-Every wanted sound should come from the Pro Sound Effects library on the verified `ProSoundEffects` account (§4). The search terms are what to type in the Creator Store audio search, filtered to that creator. Names in *italics* are the proposed `Sounds` keys.
+The following requests predate the uploads and wiring in section 1.
 
 ### 3.1 Per-killer identity
 
