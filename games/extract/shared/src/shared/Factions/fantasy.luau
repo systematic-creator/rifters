@@ -93,7 +93,7 @@ local faction: { [string]: any } = {
 		{
 			id = "monster_slayer",
 			name = "Monster Slayer",
-			text = "Drive off a killer with a melee weapon, then extract. The Oath calls it slaying a monster.",
+			text = "Drive off a boss with a melee weapon, then extract. The Oath calls it slaying a monster.",
 			rotation = "daily",
 			kind = "drive_off",
 			count = 1,
@@ -132,7 +132,7 @@ local faction: { [string]: any } = {
 		{
 			id = "week_of_monsters",
 			name = "Week of Monsters",
-			text = "Drive off killers 3 times this week (and live to tell it).",
+			text = "Drive off bosses 3 times this week (and live to tell it).",
 			rotation = "weekly",
 			kind = "drive_off",
 			count = 3,

@@ -95,7 +95,7 @@ local faction: { [string]: any } = {
 		{
 			id = "exit_stage_left",
 			name = "Exit Stage Left",
-			text = "Drive off a killer, then extract to bank your progress.",
+			text = "Drive off a boss, then extract to bank your progress.",
 			rotation = "daily",
 			kind = "drive_off",
 			count = 1,
@@ -114,7 +114,7 @@ local faction: { [string]: any } = {
 		{
 			id = "saturday_matinee",
 			name = "Saturday Matinee",
-			text = "Drive off killers 3 times this week. Extract from those raids to bank your progress.",
+			text = "Drive off bosses 3 times this week. Extract from those raids to bank your progress.",
 			rotation = "weekly",
 			kind = "drive_off",
 			count = 3,
