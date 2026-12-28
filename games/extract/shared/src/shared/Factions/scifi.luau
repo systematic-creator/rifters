@@ -113,7 +113,7 @@ local faction: { [string]: any } = {
 		{
 			id = "hostile_contact",
 			name = "Hostile Contact",
-			text = "Drive off a killer with a melee weapon, then extract.",
+			text = "Drive off a boss with a melee weapon, then extract.",
 			rotation = "daily",
 			kind = "drive_off",
 			count = 1,
@@ -152,7 +152,7 @@ local faction: { [string]: any } = {
 		{
 			id = "station_security",
 			name = "Station Security",
-			text = "Drive off killers 3 times this week, extracting each time.",
+			text = "Drive off bosses 3 times this week, extracting each time.",
 			rotation = "weekly",
 			kind = "drive_off",
 			count = 3,

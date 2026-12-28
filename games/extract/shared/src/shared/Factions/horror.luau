@@ -112,7 +112,7 @@ local faction: { [string]: any } = {
 		{
 			id = "lights_out",
 			name = "Lights Out",
-			text = "Drive off a killer with a melee weapon, then extract.",
+			text = "Drive off a boss with a melee weapon, then extract.",
 			rotation = "daily",
 			kind = "drive_off",
 			count = 1,
@@ -152,7 +152,7 @@ local faction: { [string]: any } = {
 		{
 			id = "stand_your_ground",
 			name = "Stand Your Ground",
-			text = "Drive off killers 3 times this week (and live to tell it).",
+			text = "Drive off bosses 3 times this week (and live to tell it).",
 			rotation = "weekly",
 			kind = "drive_off",
 			count = 3,
@@ -221,7 +221,7 @@ local faction: { [string]: any } = {
 		{
 			id = "night_of_the_masks",
 			name = "Night of the Masks",
-			text = "Drive off killers 4 times this week, then extract to bank your progress.",
+			text = "Drive off bosses 4 times this week, then extract to bank your progress.",
 			rotation = "weekly",
 			kind = "drive_off",
 			count = 4,
