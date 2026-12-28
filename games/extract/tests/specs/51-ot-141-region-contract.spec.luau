@@ -71,7 +71,11 @@ return function(_ExtractTestCtx)
 		end
 		local ok, errs = validate(ot141Manifest("slasher_town"))
 		check(ok, "slasher_town with one region: " .. table.concat(errs, "; "))
-		eq(#ot141Manifest("slasher_town").regions, 1, "Slasher Town is a one-region map")
+		eq(
+			#ot141Manifest("slasher_town").regions,
+			2,
+			"Slasher Town joined with Forest Cabin is a two-region map (OT-334)"
+		)
 		ok, errs = validate(ot141Fixture())
 		check(ok, "a three-region fixture validates: " .. table.concat(errs, "; "))
 		local cases: { any } = {
@@ -387,10 +391,19 @@ return function(_ExtractTestCtx)
 			eq(table.concat(m.regions, ","), table.concat(want, ","), m.id .. ": regions summary")
 			eq(m.regions[1], m.id, m.id .. ": the first region is the map id")
 		end
-		for _, id in { "slasher_town", "forest_cabin", "dust_creek" } do
+		for _, id in { "slasher_town", "dust_creek" } do
 			check(ids[id], id .. " stays registered")
 		end
-		eq((MapList :: any)[3].genre, "western", "Dust Creek is the western map")
+		-- OT-142 Part 3: standalone Forest Cabin left MapList; its id is a legacy id of Lantern's Rest.
+		check(not ids.forest_cabin, "standalone forest_cabin is no longer a live map")
+		local legacyForest = false
+		for _, m in MapList do
+			if m.id == "slasher_town" and table.find(m.legacyIds or {}, "forest_cabin") then
+				legacyForest = true
+			end
+		end
+		check(legacyForest, "forest_cabin is a legacy id of slasher_town")
+		eq((MapList :: any)[2].genre, "western", "Dust Creek is the western map")
 		for _, m in MapList do
 			for _, legacy in (m.legacyIds or {}) :: { string } do
 				check(not ids[legacy], legacy .. ": a legacy id is not a live map id")
@@ -405,7 +418,7 @@ return function(_ExtractTestCtx)
 			local rows = RaidMapBudget.regions(map, manifest)
 			map:Destroy()
 			-- OT-144: the Rust Lands map (dust_creek) now has two regions, Dust Creek and Rust Junction.
-			eq(#rows, if id == "dust_creek" then 2 else 1, id .. ": one region")
+			eq(#rows, if id == "dust_creek" or id == "slasher_town" then 2 else 1, id .. ": one region")
 			for _, row in rows do
 				eq(#row.issues, 0, id .. "/" .. row.id .. ": within the region and window caps")
 			end

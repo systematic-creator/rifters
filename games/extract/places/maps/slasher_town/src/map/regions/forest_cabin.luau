@@ -36,7 +36,13 @@ local function marker(parent: Instance, tag: string, cf: CFrame, size: Vector3, 
 	p.CFrame = cf
 	p.Anchored = true
 	p.CanCollide = false
-	p.Transparency = 1
+	-- OT-334: hidden point markers are built opaque; MapLoader hides them at load.
+	local hiddenPoint = tag == "EX_RaidSpawn"
+		or tag == "EX_LootSpawn"
+		or tag == "EX_KillerSpawn"
+		or tag == "EX_MobSpawn"
+		or tag == "EX_PatrolPoint"
+	p.Transparency = if hiddenPoint then 0 else 1
 	p:AddTag(tag)
 	if attrs then
 		for k, v in attrs do
@@ -112,7 +118,8 @@ local function pine(parent: Instance, x: number, z: number, scale: number, yaw: 
 		true,
 		h > 6
 	)
-	for i = 0, 2 do
+	-- OT-334: two stacked bough tiers, matching the Slasher Town outer-ring pines.
+	for i = 0, 1 do
 		local w = (11 - i * 2.7) * scale
 		local leaf = tint:Lerp(PINE_TINTS[3], i * 0.17)
 		local layer = base * CFrame.new(0, (8.5 + i * 3.6) * scale, 0) * CFrame.Angles(0, i * 1.1, 0)
@@ -1592,7 +1599,7 @@ local GLIMMER_SPOTS = {
 	{ 120, 80 }, -- the Logging Truck approach
 }
 
-local function build(parent: Instance, origin: Vector3, _ctx: any)
+local function build(parent: Instance, origin: Vector3, _ctx: any, joinOrigin: Vector3?)
 	local regions: Instance = parent
 	if parent.Name ~= "Regions" then
 		local found = parent:FindFirstChild("Regions")
@@ -1618,7 +1625,15 @@ local function build(parent: Instance, origin: Vector3, _ctx: any)
 
 	-- Ground and boundary
 	block(world, "Ground", Vector3.new(sx, 4, sz), CFrame.new(0, -2, 0), GROUND, Enum.Material.Grass)
-	for _, w in { { 0, sz / 2, sx, 2 }, { 0, -sz / 2, sx, 2 }, { sx / 2, 0, 2, sz }, { -sx / 2, 0, 2, sz } } do
+	-- OT-334: once joined, the west wall would sit exactly inside Slasher Town's east
+	-- wall on the shared edge, so the joined build leaves it out and Slasher Town's east
+	-- wall, opened at the road, is the only wall there. Built on its own (no joinOrigin),
+	-- the region keeps all four walls.
+	local walls = { { 0, sz / 2, sx, 2 }, { 0, -sz / 2, sx, 2 }, { sx / 2, 0, 2, sz } }
+	if joinOrigin == nil then
+		table.insert(walls, { -sx / 2, 0, 2, sz })
+	end
+	for _, w in walls do
 		local wall =
 			block(world, "Boundary", Vector3.new(w[3], 40, w[4]), CFrame.new(w[1], 20, w[2]), PINE, Enum.Material.Grass)
 		wall.Transparency = 0.4

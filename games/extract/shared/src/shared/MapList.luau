@@ -30,34 +30,27 @@ export type Entry = {
 local list: { Entry } = {
 	{
 		id = "slasher_town",
-		name = "Slasher Town",
+		-- OT-142 Part 3 (D119): the merged horror map is Lantern's Rest. Display name only;
+		-- the internal id stays slasher_town.
+		name = "Lantern's Rest",
 		theme = "horror",
 		genre = "horror",
 		playerCap = 4,
 		tier = 1,
-		regions = { "slasher_town" },
-		-- OT-208: the rift mirror for Drop Select (ids and names, in the manifest's order)
+		-- OT-334: Forest Cabin is region 2 of the joined map.
+		regions = { "slasher_town", "forest_cabin" },
+		-- The retired standalone Forest Cabin map id resolves to the joined map.
+		legacyIds = { "forest_cabin" },
+		-- OT-208 / OT-209: the rift mirror for Drop Select (ids and names, in the manifest's order)
 		rifts = {
 			slasher_town = {
 				{ id = "elm_bus_stop", name = "Elm Street Bus Stop", default = true },
 				{ id = "cornfield_road", name = "Cornfield Road" },
 				{ id = "carnival_lane", name = "Carnival Lane" },
 			},
-		},
-	},
-	{
-		id = "forest_cabin",
-		name = "Forest Cabin",
-		theme = "horror",
-		genre = "horror",
-		playerCap = 4,
-		tier = 1,
-		regions = { "forest_cabin" },
-		-- OT-209: the rift mirror for Drop Select (ids and names, in the manifest's order)
-		rifts = {
 			forest_cabin = {
-				{ id = "southwest_trail", name = "Southwest Trail", default = true },
-				{ id = "northwest_clearing", name = "North-West Clearing" },
+				{ id = "forest_cabin_southwest_trail", name = "Southwest Trail", default = true },
+				{ id = "forest_cabin_northwest_clearing", name = "North-West Clearing" },
 			},
 		},
 	},

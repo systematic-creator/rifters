@@ -30,6 +30,10 @@ return function(_ExtractTestCtx)
 		local registeredIds = {}
 		for _, m in MapList do
 			registeredIds[m.id] = true
+			-- OT-142 Part 3: a retired map id (legacyIds) keeps its place id for rollback.
+			for _, legacy in (m.legacyIds or {}) :: { string } do
+				registeredIds[legacy] = true
+			end
 			check(PlaceIds.maps[m.id] ~= nil, m.id .. " is missing from PlaceIds.maps")
 		end
 		for id, placeId in PlaceIds.maps do
@@ -78,11 +82,29 @@ return function(_ExtractTestCtx)
 		end)
 
 		local reg = registered[mapId]
+		local legacyOf = nil
+		if not reg then
+			for _, m in MapList do
+				if table.find((m.legacyIds or {}) :: { string }, mapId) then
+					legacyOf = m
+					break
+				end
+			end
+		end
 		if reg then
 			test(mapId .. ": MapList entry matches manifest", function()
 				eq(reg.name, manifest.name, "name")
 				eq(reg.theme, manifest.theme, "theme")
 				eq(reg.playerCap, manifest.playerCap, "playerCap")
+			end)
+		elseif legacyOf then
+			-- OT-142 Part 3: the retired standalone map keeps this case. Its id resolves
+			-- through legacyIds to the joined map; the display name is the joined map's.
+			test(mapId .. ": MapList entry matches manifest", function()
+				eq(legacyOf.id, "slasher_town", "legacy id resolves to the joined map")
+				eq(legacyOf.theme, manifest.theme, "theme")
+				eq(legacyOf.playerCap, manifest.playerCap, "playerCap")
+				check(table.find(legacyOf.regions or {}, mapId) ~= nil, "retired id is a region of the joined map")
 			end)
 		else
 			print(`  note {mapId} is not registered in MapList yet (the lead agent does this at merge)`)

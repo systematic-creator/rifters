@@ -40,7 +40,7 @@ local mapCards: { [string]: Card } = {
 		description = "A foggy pine forest around an abandoned cabin and shed. Something walks between the trees.",
 	},
 	slasher_town = {
-		name = "Slasher Town",
+		name = "Lantern's Rest", -- OT-142 Part 3 (D119)
 		description = "A small town gone quiet after dark: a diner, a toy shop, a shut-down carnival and the corn. Someone in a pale mask is still here.",
 	},
 	dust_creek = {
