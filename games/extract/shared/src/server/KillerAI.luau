@@ -899,6 +899,9 @@ function KillerAI.spawn(opts: Options): Killer
 			publishLife(now)
 			if k.sounds and k.sounds.chase then
 				SoundFx.play(k.sounds.chase, root)
+			else
+				-- Bosses without their own sounds (cartoon bosses) keep the uploaded stinger.
+				SoundFx.play("chase_stinger", root)
 			end
 			emit("revived", false, nil)
 		elseif lifeEvent == "respawned" then

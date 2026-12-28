@@ -41,6 +41,17 @@ return function(ctx: any)
 				uploaded(k.sounds.chase)
 			end
 		end
+		-- Bosses with sounds = nil (Wind-Up Mayor, Jack-in-the-Box) fall back to the uploaded stinger.
+		local fallback = assert(revived:match("else(.-)end"), "revive fallback branch")
+		contains(fallback, 'SoundFx.play("chase_stinger", root)')
+		local silent = 0
+		for _, k in ctx.archetypes do
+			if not (k.sounds and k.sounds.chase) then
+				silent += 1
+			end
+		end
+		ctx.check(silent > 0, "a boss without its own chase sound exists")
+		uploaded("chase_stinger")
 		contains(ai, 'SoundFx.play("shade_flicker", root)')
 		uploaded("shade_flicker")
 	end)
