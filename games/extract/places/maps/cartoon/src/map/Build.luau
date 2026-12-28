@@ -1,5 +1,5 @@
 --!strict
--- Wacky World (cartoon). Region 1: Sprinkle Square (OT-321 Part 1, OT-329 Part 2).
+-- Wacky World (cartoon). Region 1: Sprinkle Square (OT-321 Part 1, OT-329 Part 2, OT-335 Part 3).
 -- A 400 x 400 ground plan: ground and boundary, the town square in the middle,
 -- and the landmarks on their plots: the candy factory, the toy parade route,
 -- the big top and the giant-mushroom park. Every interior doorway is at
@@ -593,8 +593,22 @@ return function(root: Folder, manifest: any)
 	cylY(mushroomPark, "ToadstoolSeat", 2.5, 1.2, at(135, 0.9, -102), PURPLE)
 
 	-- markers -------------------------------------------------------------------
+	-- New point markers (Part 3) are built opaque: MapLoader hides every point
+	-- marker at load, so they never show in a raid, and keeping them opaque in
+	-- the build keeps the transparent-part budget for the rift and exit zones.
+	local function pointMarker(tag: string, cf: CFrame, size: Vector3, attrs: { [string]: any }?): Part
+		local p = marker(tag, cf, size, attrs)
+		p.Transparency = 0
+		return p
+	end
+
 	for _, s in { { -140, 140 }, { -160, 140 }, { -140, 160 }, { -160, 160 } } do
 		marker("EX_RaidSpawn", at(s[1], 1.5, s[2]), Vector3.new(2, 1, 2))
+	end
+	-- Raid spawns spread beyond the south-west rift: the west lane, the square,
+	-- the mushroom park and the south-east grass.
+	for _, s in { { -160, -60 }, { 20, 40 }, { 140, -140 }, { 160, 140 } } do
+		pointMarker("EX_RaidSpawn", at(s[1], 1.5, s[2]), Vector3.new(2, 1, 2))
 	end
 	for _, rift in
 		{
@@ -615,6 +629,7 @@ return function(root: Folder, manifest: any)
 		{
 			{ name = "Parade Arch Exit", x = 182, z = 62 },
 			{ name = "Candy Lane Exit", x = -182, z = -120 },
+			{ name = "Sprinkle South Exit", x = 0, z = 182 },
 		}
 	do
 		local zone = marker("EX_Extract", at(ex.x, 3, ex.z), Vector3.new(16, 6, 16), { ExtractName = ex.name })
@@ -643,10 +658,53 @@ return function(root: Folder, manifest: any)
 	do
 		marker("EX_LootSpawn", at(s.x, 1.5, s.z), Vector3.new(2, 1, 2), { LootTable = s.t })
 	end
+	-- Part 3 loot density: 24 more spots so every landmark area pays off,
+	-- including the candy factory and big top interiors. All roll the cartoon
+	-- tables; the deeper interior and landmark spots roll the cache table.
+	for _, s in
+		{
+			-- Sprinkle Square plaza
+			{ x = 14, z = 14, t = "cartoon_room" },
+			{ x = -14, z = 14, t = "cartoon_room" },
+			{ x = 14, z = -20, t = "cartoon_cache" },
+			{ x = -20, z = -14, t = "cartoon_room" },
+			-- candy factory interior
+			{ x = -135, z = -118, t = "cartoon_room" },
+			{ x = -115, z = -102, t = "cartoon_cache" },
+			{ x = -100, z = -132, t = "cartoon_room" },
+			{ x = -138, z = -132, t = "cartoon_room" },
+			-- toy parade route, along the open middle of the strip
+			{ x = -120, z = 68, t = "cartoon_room" },
+			{ x = -60, z = 68, t = "cartoon_room" },
+			{ x = 0, z = 68, t = "cartoon_cache" },
+			{ x = 60, z = 68, t = "cartoon_room" },
+			{ x = 120, z = 68, t = "cartoon_room" },
+			-- big top interior
+			{ x = 110, z = 110, t = "cartoon_room" },
+			{ x = 120, z = 120, t = "cartoon_room" },
+			{ x = 108, z = 122, t = "cartoon_room" },
+			{ x = 95, z = 110, t = "cartoon_cache" },
+			-- giant-mushroom park
+			{ x = 85, z = -90, t = "cartoon_room" },
+			{ x = 145, z = -90, t = "cartoon_room" },
+			{ x = 85, z = -140, t = "cartoon_room" },
+			{ x = 140, z = -135, t = "cartoon_cache" },
+			{ x = 115, z = -100, t = "cartoon_room" },
+			-- far corners
+			{ x = -170, z = -170, t = "cartoon_room" },
+			{ x = 170, z = 170, t = "cartoon_room" },
+		}
+	do
+		pointMarker("EX_LootSpawn", at(s.x, 1.5, s.z), Vector3.new(2, 1, 2), { LootTable = s.t })
+	end
 	marker("EX_KillerSpawn", at(0, 3, -20), Vector3.new(4, 1, 4), { Killer = "windup_mayor", TerritoryRadius = 180 })
 	marker("EX_KillerSpawn", at(85, 3, 85), Vector3.new(4, 1, 4), { Killer = "jack_in_the_box", TerritoryRadius = 55 })
 	for _, p in { { -40, -75 }, { 40, -75 }, { -40, -30 }, { 40, -30 }, { 0, -115 }, { 85, 125 }, { 145, 85 } } do
 		marker("EX_PatrolPoint", at(p[1], 3, p[2]), Vector3.new(2, 1, 2))
+	end
+	-- Patrol points spread into the interiors, the parade strip and the park.
+	for _, p in { { -115, -115 }, { 110, 120 }, { 115, -115 }, { -100, 68 }, { 0, 36 } } do
+		pointMarker("EX_PatrolPoint", at(p[1], 3, p[2]), Vector3.new(2, 1, 2))
 	end
 	for _, m in
 		{
@@ -666,5 +724,19 @@ return function(root: Folder, manifest: any)
 		}
 	do
 		marker("EX_MobSpawn", at(m.x, 3, m.z), Vector3.new(2, 1, 2), { Mob = m.mob })
+	end
+	-- Mob spawns spread into the interiors, the parade strip, the square and
+	-- the mushroom park, so no area is empty and none is bunched.
+	for _, m in
+		{
+			{ mob = "jelly_heckler", x = -122, z = -118 },
+			{ mob = "clockwork_chick", x = 115, z = 122 },
+			{ mob = "jelly_heckler", x = 100, z = -140 },
+			{ mob = "clockwork_chick", x = -20, z = 68 },
+			{ mob = "jelly_heckler", x = 36, z = -10 },
+			{ mob = "clockwork_chick", x = -40, z = 150 },
+		}
+	do
+		pointMarker("EX_MobSpawn", at(m.x, 3, m.z), Vector3.new(2, 1, 2), { Mob = m.mob })
 	end
 end
