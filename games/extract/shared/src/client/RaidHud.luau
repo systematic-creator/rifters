@@ -72,6 +72,7 @@ local function readable(label: TextLabel, min: number)
 end
 
 function RaidHud.start()
+	require(script.Parent.PlayerSteps).start()
 	require(script.Parent.KillerTells).start()
 	require(script.Parent.EnemyAttackAnim).startMobs()
 	local player = Players.LocalPlayer

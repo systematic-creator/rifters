@@ -51,7 +51,7 @@ Re-check any time with `ROBLOX_API_KEY=... python3 studio/tools/verify_audio.py`
 
 | Sounds key | Asset id | Wired to |
 |---|---|---|
-| `ui_click` | 79739248847680 | not wired: hub panels |
+| `ui_click` | 79739248847680 | Hub buttons, including faction tabs and offer cards |
 | `battery_low` | 80882996217151 | `RaidHud` (battery crosses 20% with the light on) |
 | `bride_blink` | 123329093544601 | `phantom_bride` blink `tellSound` |
 | `chase_butcher` | 113460399465884 | `butcher.sounds.chase` |
@@ -60,9 +60,9 @@ Re-check any time with `ROBLOX_API_KEY=... python3 studio/tools/verify_audio.py`
 | `chase_drums` | 84893783617509 | `trapper.sounds.chase` |
 | `chase_hum` | 104915679974666 | `shade.sounds.chase` |
 | `chase_music_box` | 94383649351607 | `killer_doll.sounds.chase` |
-| `chase_slasher` | 122364742545217 | `masked_slasher.sounds.chase` |
+| `chase_slasher` | 122364742545217 | `masked_slasher.sounds.chase` and `thornmother.sounds.chase` |
 | `cleaver_swing` | 91369204235814 | `butcher.sounds.attack` |
-| `door_slam` | 71010146527244 | not wired: needs a killer-opens-door event |
+| `door_slam` | 71010146527244 | Killer forces a door open |
 | `extract_done` | 75504976120482 | `RaidHud` extract countdown at 0 |
 | `flashlight_click` | 91669286851190 | `RaidHud` flashlight toggle |
 | `footsteps_chain` | 72132350321939 | `trapper.sounds.footsteps` |
@@ -75,14 +75,14 @@ Re-check any time with `ROBLOX_API_KEY=... python3 studio/tools/verify_audio.py`
 | `hook_swing` | 102698647338953 | `trapper.sounds.attack` |
 | `item_drop` | 106113044194012 | `RaidManager` `DropItem` |
 | `mallet_hit` | 97815317284623 | `carnival_clown.sounds.attack` |
-| `quest_claimed` | 80781709023600 | not wired: needs a server confirm on `FactionClaim` |
+| `quest_claimed` | 80781709023600 | Server-confirmed faction quest claim |
 | `scissors_snip` | 83634714620709 | `killer_doll.sounds.attack` |
-| `shade_flicker` | 86935066911485 | not wired: needs a "turns toward a light" hook |
-| `shop_purchase` | 123829131610046 | not wired: needs a server confirm on `FactionBuy`/`FactionSell` |
+| `shade_flicker` | 86935066911485 | Shade turns toward a light |
+| `shop_purchase` | 123829131610046 | Confirmed hub and faction purchases and sales |
 | `trap_arm` | 93151063077179 | `KillerAbilities/traps.luau` (arm click) |
-| `trap_snap` | 109396448106916 | not wired: needs `ctx.playSoundAt(name, pos)` |
+| `trap_snap` | 109396448106916 | Trap triggers at its world position |
 
-The "not wired" sounds are uploaded and have an entry in `Sounds.luau`, but need a gameplay hook first (see [`audio-plan.md`](audio-plan.md)).
+`PlayerSteps` reuses the Pro Sound Effects clip `footsteps_soft` (9120062862) for quiet local footsteps in the hub and raids. No killer uses this clip.
 The coverage test prints them as unreferenced; it never fails.
 
 ## Raid mob sounds (OT-054 art, ids filled 2026-12-06, America/New_York)

@@ -50,6 +50,13 @@ function HubHud.start()
 	Nav.start()
 	local screen =
 		Ui.make("ScreenGui", { Name = "HubHud", ResetOnSpawn = false, Parent = player:WaitForChild("PlayerGui") })
+	require(script.Parent.PlayerSteps).start()
+	-- One listener covers dynamic buttons, offer cards and faction tabs.
+	screen.DescendantAdded:Connect(function(child: Instance)
+		if child:IsA("GuiButton") then
+			child.Activated:Connect(FactionPanel.click)
+		end
+	end)
 	local _root, gui = Device.applyScale(screen) -- gui = inside the TV-safe margin
 
 	-- Coins and level: a slim pill row at the top centre (raids and last raid are in the
@@ -428,9 +435,11 @@ function HubHud.start()
 			detailInfo.Text = `{item.rarity} · {item.value}C each`
 			detailA.Text, detailB.Text = "Sell 1", "Sell all"
 			detailActions.a = function()
+				FactionPanel.sell(id)
 				Net.get("Sell"):FireServer(id, 1)
 			end
 			detailActions.b = function()
+				FactionPanel.sell(id)
 				Net.get("Sell"):FireServer(id, stashOf(id))
 			end
 		end
@@ -578,6 +587,7 @@ function HubHud.start()
 					UDim2.new(1, -16, 0, touchHeight),
 					function()
 						if choice.enabled and GridLayout.offerState(o, state.coins).enabled then
+							FactionPanel.buy(o.price, nil, nil)
 							Net.get("Buy"):FireServer(o.id, 1)
 						end
 					end
@@ -876,6 +886,7 @@ function HubHud.start()
 	end, false, Enum.ContextActionPriority.Medium.Value, Enum.KeyCode.ButtonB)
 
 	Net.get("HubState").OnClientEvent:Connect(function(s: any)
+		FactionPanel.onState(state, s)
 		state = s
 		characterSheet.update(s)
 		topLabel.Text = tostring(s.coins)
@@ -929,6 +940,7 @@ function HubHud.start()
 			end
 		end)
 	end
+	Net.get("Message").OnClientEvent:Connect(FactionPanel.message)
 	Net.get("Message").OnClientEvent:Connect(showMessage)
 
 	if Config.Hub.LayoutV2 then
