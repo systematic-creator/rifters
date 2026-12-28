@@ -67,7 +67,7 @@ return function(_ExtractTestCtx)
 		weapon.locked = false
 		local short = grids.offerState(weapon, 347)
 		eq(short.mode, "unaffordable", "low contribution balance")
-		eq(short.reason, "Need 3 more CP", "exact shortfall")
+		eq(short.reason, "Need 3 more FP", "exact shortfall")
 		check(not short.enabled, "shortfall disables Buy")
 		check(grids.offerState(weapon, 350).enabled, "exact balance is enough")
 		eq(weapon.cpPrice, 350, "presentation does not change the offer")

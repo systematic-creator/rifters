@@ -425,7 +425,7 @@ return function(_ExtractTestCtx)
 		p.coins = 5000
 		s.cp = 10
 		ok, err = Faction.buy(p, horror, "horror_ritual_dagger", 1, ItemDb, Config.StashItemCap, Stash)
-		check(not ok and err and string.find(err, "contribution"), "needs CP to spend")
+		check(not ok and err and string.find(err, "faction points"), "needs CP to spend")
 	end)
 
 	test("selling genre items pays the trader's price plus CP", function()

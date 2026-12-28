@@ -293,12 +293,12 @@ the same conflict group, so at most one applies). Other prefixes do not change
 price.
 
 - The **trader** pays `instanceValue`.
-- A **faction sale** uses `instanceValue` for Credits and for CP (`cpPerCoin`).
+- A **faction sale** uses `instanceValue` for Credits and for FP (`cpPerCoin`).
 - A **hub / faction shop** creates a catalog-rarity, no-prefix instance at the
   offer's shop level. The Credit price is `round(offer.price * levelMult(shopLevel))`.
   Existing offer prices stay as the level-1 baseline and already meet the "weapons
   at least 2× sell value" rule at level 1; the level multiply keeps shop axes from
-  undercutting found ones. CP prices are unchanged (they already gate the dagger).
+  undercutting found ones. FP prices are unchanged (they already gate the dagger).
 
 Worked values (Fire Axe catalog `value = 140`): rare L1 → 182; rare L15 → 233;
 epic L25 → 311; legendary L50 → 485 (plus Gilded, 582). Still under a Gold Bar

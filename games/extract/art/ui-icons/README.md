@@ -34,7 +34,7 @@ inkscape tab_stash.svg --export-width=256 --export-height=256 \
 The contact sheet was composited with Pillow from those same exports. Its labels
 and background are for review only. Do not upload `preview.png`.
 
-## CP price chip uploaded (2026-12-05, America/New_York)
+## FP price chip uploaded (2026-12-05, America/New_York)
 
 `cp.png` is a white outlined hexagonal token with a contribution chevron,
 drawn at 2 px on the 24 × 24 design grid and exported as a transparent 256 × 256 PNG.
@@ -46,7 +46,7 @@ source. It was uploaded as an Open Cloud **Image** asset by systemic_creator on
 
 The original 25 glyph PNGs were uploaded as Open Cloud **Image** assets by systemic_creator
 (user 12118687553), the same creator as the TouchIcons and procedural sound
-uploads. Do not upload `preview.png`. Every image, including the later CP glyph,
+uploads. Do not upload `preview.png`. Every image, including the later FP glyph,
 was **Approved** by moderation; the ids are in
 [`UiIcons.luau`](../../shared/src/shared/UiIcons.luau). Leave any future id at
 `nil` to keep the text fallback. The raid touch buttons in `art/touch-icons/` are

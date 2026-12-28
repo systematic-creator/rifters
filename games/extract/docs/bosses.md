@@ -89,7 +89,7 @@ Forest Cabin's region boss (D116): the old root the Thornlings grew from. Data: 
 
 ## 5. Loot by tier (D71)
 
-Loot improves with tier, within the existing D31 farm caps (6 knockout payouts, 2 final-loot grants, 144 Credits and 24 CP per player per raid) and the spawn-camp rules.
+Loot improves with tier, within the existing D31 farm caps (6 knockout payouts, 2 final-loot grants, 144 Credits and 24 FP per player per raid) and the spawn-camp rules.
 
 | Tier | Loot on the final death (D105) |
 |---|---|
@@ -101,8 +101,8 @@ Loot improves with tier, within the existing D31 farm caps (6 knockout payouts, 
 The D105 shares replace the earlier proposal. **Checked by the economy sim (OT-226, Dec 20):** see [`economy.md`](economy.md) section 14.
 
 - **Expected value per finish:** about 20 Credits for an elite, 195 to 200 for a boss, 440 to 447 for a quest boss and 563 to 567 for a region boss. Today's D31 grant is about 637 for every killer.
-- **On today's maps** (5 elites and 2 region bosses), finish loot falls about 60 %. Credits per raid fall 0.5 to 3.2 %, CP is unchanged, and no faction tier moves earlier.
-- Nothing breaks the faction-pace targets. The lower boss income is flagged for the lead, and no shares were tuned. **Western legendary (D101):** the **Golden Railroad Spike**, guarded by the Trapper (round-1 proposal: value 1250). It is a new item id for a later item pass; `strange_idol` stays the generic legendary. The knockdown pot (24 Credits and 4 CP) is unchanged.
+- **On today's maps** (5 elites and 2 region bosses), finish loot falls about 60 %. Credits per raid fall 0.5 to 3.2 %, FP is unchanged, and no faction tier moves earlier.
+- Nothing breaks the faction-pace targets. The lower boss income is flagged for the lead, and no shares were tuned. **Western legendary (D101):** the **Golden Railroad Spike**, guarded by the Trapper (round-1 proposal: value 1250). It is a new item id for a later item pass; `strange_idol` stays the generic legendary. The knockdown pot (24 Credits and 4 FP) is unchanged.
 
 ## 6. Health and squad size (D72)
 
@@ -113,7 +113,7 @@ The D105 shares replace the earlier proposal. **Checked by the economy sim (OT-2
 
 - **Quest bosses are a new contract type** (D74): the quest boss spawns while the contract is active, and the contract completes by defeating it and extracting. First uses: the Trapper (western questline step 5) and the Hollow Knight (fantasy questline step 5).
 - **Quest boss contracts (D100):** the quest boss **spawns anywhere in the region**, not at a fixed arena, and **replaces the region's region boss for that raid**, so there are never two of the same boss. Only squads holding the contract meet it. **Crossing regions (D114):** each reachable region keeps its own region boss; a quest boss replaces only its own region's region boss. **Reward (D109):** the normal contract reward plus **1 Rift Shard**.
-- **Faction credit (D75, lead default):** "drive-off" becomes **"defeat"**, counted once per final death, for faction quests and Convergence Chapter 2. Normal contract CP; **faction progression stays slow**; the D59 genre multiplier is unchanged. The internal quest kind `drive_off` stays for now.
+- **Faction credit (D75, lead default):** "drive-off" becomes **"defeat"**, counted once per final death, for faction quests and Convergence Chapter 2. Normal contract FP; **faction progression stays slow**; the D59 genre multiplier is unchanged. The internal quest kind `drive_off` stays for now.
 - The eliminate variant `killer_knockout` (knock out a named killer) keeps working; its player text changes to boss wording.
 
 ## 8. Tone and tutorial (D76)

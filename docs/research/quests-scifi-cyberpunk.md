@@ -50,7 +50,7 @@ Observations only. No names, characters, scenarios or text are taken from these 
 
 All chains use the contract shape in `quests.md` section 3 (`tier = "line"`, one step at a time, rank-gated) and only the Bible's objective types: **eliminate, capture (hold a zone / carry an item out), survive while hunted, defend, escort, scavenge, quest boss**. Every beat is 140 characters or fewer.
 
-**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 CP a day). CP per step is the normal contract CP (**15 to 30**) to the line's own faction. A finale adds **no CP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
+**Rewards (all chains).** Every step pays the D118 template: about **150 to 250 Credits, 5 to 15 of one material, and 1 item in a Common to Rare band**, inside the contract caps (3 payouts a day, 600 Credits and 120 FP a day). FP per step is the normal contract FP (**15 to 30**) to the line's own faction. A finale adds **no FP lump**, only a bound unique reward, once per profile. A quest-boss step adds 1 Rift Shard (D109).
 
 **Main questlines (D167).** Chain A is proposed as the undercity's main questline, Chain B as the corporate towers' (it ends at the elevator), and Chain C as the derelict station's. Chain D is a side line in the off-world labs.
 
@@ -136,11 +136,11 @@ New entries are proposals only and need their own owner-approved listings. Value
 
 | Chain / recommendation | Quests | Factions | Items | Mobs | Bosses | Economy |
 |---|---|---|---|---|---|---|
-| A *Static in the Undercity* | 5-step line; undercity main questline (D167) | Neon Syndicate CP, 15 to 30 per step | `pocket_cell` [E]; `runner_ward` [N] | Patrol and Decoy Drones [O] | Jammer Rig [N] | Template rewards inside the caps; +1 Rift Shard |
-| B *The Elevator Key* | 5-step line; towers main questline (D167); a faction choice at step 5 | The chosen faction's CP; never a loss for the other | `corporate_keycard`, `elevator_key` [N] | Patrol Drones [O] | Tower Enforcer [O] | As above; +1 Rift Shard |
-| C *Dead Decks* | 5-step line; derelict station main questline (D167) | Orbital Salvage Union CP | `coupling_part` [N]; `salvage_drone_ward` [N] | Hull Crawlers, Decoy Drones [O] | Deck Warden [O] | As above; +1 Rift Shard |
-| D *Lights in the Lab* | 4-step side line | Orbital Salvage Union CP | `sample_canister`, `lab_core` [N] | Drones [O] | none | As above |
-| Finale cosmetics and titles | Finale rewards, once per profile | none (no CP lump) | Bound cosmetics [N] | none | none | No Credit value; owner-approved listings |
+| A *Static in the Undercity* | 5-step line; undercity main questline (D167) | Neon Syndicate FP, 15 to 30 per step | `pocket_cell` [E]; `runner_ward` [N] | Patrol and Decoy Drones [O] | Jammer Rig [N] | Template rewards inside the caps; +1 Rift Shard |
+| B *The Elevator Key* | 5-step line; towers main questline (D167); a faction choice at step 5 | The chosen faction's FP; never a loss for the other | `corporate_keycard`, `elevator_key` [N] | Patrol Drones [O] | Tower Enforcer [O] | As above; +1 Rift Shard |
+| C *Dead Decks* | 5-step line; derelict station main questline (D167) | Orbital Salvage Union FP | `coupling_part` [N]; `salvage_drone_ward` [N] | Hull Crawlers, Decoy Drones [O] | Deck Warden [O] | As above; +1 Rift Shard |
+| D *Lights in the Lab* | 4-step side line | Orbital Salvage Union FP | `sample_canister`, `lab_core` [N] | Drones [O] | none | As above |
+| Finale cosmetics and titles | Finale rewards, once per profile | none (no FP lump) | Bound cosmetics [N] | none | none | No Credit value; owner-approved listings |
 
 ## 6. Open questions for the lead
 

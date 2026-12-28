@@ -1,5 +1,7 @@
 # Rifters: decisions
 
+> **Naming note (Dec 28, 2026):** The player-facing name of the faction currency is **FP** (**Faction Points**). Internal fields and keys are unchanged: spendable balance is still `cp`, lifetime total is still `cpTotal`, and rewards still use `rewards.cp`. Where older decisions use the former currency name, read it as FP.
+
 Binding decisions. Nobody reverses one without asking the lead agent and, where noted, the owner.
 
 > **Superseded parts (Dec 16, 2026):** D14's durability clause (by D46), D29's island layout (by D54), D33's weapon level 1-50 (by D49), D40's class pick on first start and hub D5's timing (by D65). Rows D38 to D57 record the owner's Dec 13 to 16 decisions on research, crafting, classes, the hub and the docs. Rows D63 to D66 record the owner's Dec 16 answers on the next direction. Rows D67 to D76 record the owner's Dec 16 boss redesign: killers are now killable bosses in tiers. Rows D77 to D85 record the owner's Dec 16 genre and onboarding answers and the game-wide LitRPG feel. *Superseded by them:* D14's "killers are never permanently killed" and D31's "not gone for good" and flat 3-knockout loop.

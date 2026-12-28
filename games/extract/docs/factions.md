@@ -1,5 +1,7 @@
 # FACTION CONTRACT
 
+> The player-facing name of the faction currency is **FP** (**Faction Points**). Internal fields and keys are unchanged: spendable balance is still `cp`, lifetime total is still `cpTotal`, and rewards still use `rewards.cp`.
+
 Factions are the NPC vendors of the Rifters hub. Each one stands for a **genre** (one per
 letter of the EXTRACT logo): Horror, Fantasy, Sci-Fi, Cartoon, Post-Apocalyptic, Western,
 Cyberpunk. **A faction is one data file.** The shared rules, the hub booth builder and
@@ -9,7 +11,7 @@ the UI do the rest, so completing a faction is a data-only PR.
 |---|---|---|---|
 | Faction data | `shared/src/shared/Factions/<id>.luau` | faction PR | yes |
 | Schema (what is allowed) | `shared/src/shared/FactionSchema.luau` | lead agent | yes |
-| Rules (tiers, CP, shop, sell, quests, rotation) | `shared/src/shared/Faction.luau` | lead agent | yes |
+| Rules (tiers, FP, shop, sell, quests, rotation) | `shared/src/shared/Faction.luau` | lead agent | yes |
 | Loader (runtime) | `shared/src/shared/FactionRegistry.luau` | lead agent | no |
 | Hub booth + NPC (built from the data) | `places/hub/src/server/FactionBooths.luau` | lead agent | build tested in Lune |
 | Server remotes | `shared/src/server/HubServer.luau` (`FactionBuy`, `FactionSell`, `FactionClaim`) | lead agent | no |
@@ -17,9 +19,9 @@ the UI do the rest, so completing a faction is a data-only PR.
 | UI (shop, sell, quest board) | `shared/src/client/FactionPanel.luau` (opened from `HubHud`) | lead agent | no |
 
 > **D34 (`faction-shops.md`) supersedes the shop parts of this doc.** Faction shops now sell
-> only genre-exclusive gear for CP (no `price`, no Credits), gated by rank; generic gear is sold by
+> only genre-exclusive gear for FP (no `price`, no Credits), gated by rank; generic gear is sold by
 > the Credit-priced General Store (`Shop.luau`). Where section 1's `shop` fields or section 2's
-> shop and price rules disagree with `faction-shops.md`, the new doc wins. Tiers, CP rules for
+> shop and price rules disagree with `faction-shops.md`, the new doc wins. Tiers, FP rules for
 > selling genre loot, quests, rotation and the sell side are unchanged. Offers in the
 > examples below that name Credit prices describe the shops **until OT-078 and OT-079 land**.
 
@@ -54,11 +56,11 @@ local faction: { [string]: any } = {
 		material = "WoodPlanks", -- Wood | WoodPlanks | Metal | DiamondPlate | Brick | Concrete |
 		                         -- Fabric | Neon | SmoothPlastic | Slate | Sand | Ice | Glass
 	},
-	tiers = {                   -- exactly 5; first at 0 CP; CP thresholds strictly ascending
+	tiers = {                   -- exactly 5; first at 0 FP; FP thresholds strictly ascending
 		{ name = "Stranger", cp = 0 }, { name = "Night Owl", cp = 100 }, ...
 	},
-	cpPerCoin = 0.2,            -- 0-1: CP earned per Credit when selling a genre item here
-	sellItems = { "cassette_tape", ... },  -- ItemDb ids this vendor buys (trader price + CP)
+	cpPerCoin = 0.2,            -- 0-1: FP earned per Credit when selling a genre item here
+	sellItems = { "cassette_tape", ... },  -- ItemDb ids this vendor buys (trader price + FP)
 	shop = {
 		{ id = "horror_crowbar", itemId = "crowbar", price = 110, tier = 1 },
 		{ id = "horror_fire_axe", itemId = "fire_axe", price = 460, tier = 3, cpPrice = 40 },
@@ -85,19 +87,19 @@ return faction
 
 - Every shop `price` is **above the item's trader value** (no buy/sell loop).
   **Weapons cost at least 2x their value.** Rarer weapons sit at higher tiers. Under D33, a shop weapon is catalog rarity at a tier-based item level with no prefixes, and the Credit price is `offer.price × levelMult` (`docs/weapon-scaling.md`).
-- **Tiers** come from lifetime CP (`cpTotal`); exactly 5, the first at 0 CP, each later
-  threshold at least 50 CP above the last (Horror uses 0/100/300/800/2000). `cpPrice`
-  spends CP from the balance (`cp`) but never lowers the tier. Use `cpPrice` sparingly,
+- **Tiers** come from lifetime FP (`cpTotal`); exactly 5, the first at 0 FP, each later
+  threshold at least 50 FP above the last (Horror uses 0/100/300/800/2000). `cpPrice`
+  spends FP from the balance (`cp`) but never lowers the tier. Use `cpPrice` sparingly,
   for the best offers.
-- Selling a `sellItems` item pays exactly the trader's price, plus `floor(value x cpPerCoin)` CP.
+- Selling a `sellItems` item pays exactly the trader's price, plus `floor(value x cpPerCoin)` FP.
   Keep `cpPerCoin` at 0.2 unless the lead agent agrees otherwise.
-- Quest rewards: dailies about 60-150 Credits and 20-40 CP; weeklies about 400-700 Credits and
-  150-300 CP (tests allow a little slack: daily 40-250 / 10-80, weekly 300-1000 / 80-400).
-  A deliver quest should pay at least the trader value of what it takes, or give CP that
+- Quest rewards: dailies about 60-150 Credits and 20-40 FP; weeklies about 400-700 Credits and
+  150-300 FP (tests allow a little slack: daily 40-250 / 10-80, weekly 300-1000 / 80-400).
+  A deliver quest should pay at least the trader value of what it takes, or give FP that
   makes up for it.
 - **No buy-then-deliver loop.** A `deliver_items` quest must not accept an item sold in
   **this** faction's shop, or in **any other** open faction's shop. Buying a shop item and
-  turning it in for Credits or CP that beat the purchase price (even once per daily/weekly
+  turning it in for Credits or FP that beat the purchase price (even once per daily/weekly
   period) would be free money. Ask for genre loot the shops do not sell (Horror delivers
   tapes, tokens, music boxes, relics; it sells supplies and weapons). `FactionSchema`
   rejects a same-shop loop; the tests also reject a loop across factions. Opening a stub
@@ -116,7 +118,7 @@ return faction
 | `extract_items` | extract with N of `items` (summed) | map server, at extraction |
 | `deliver_items` | have N of `items` in the stash; claiming **takes them** | hub, at claim |
 | `survive_raids` | extract N times from a map of the genre (`MapList` theme = `genre`) or from `maps` | map server, at extraction |
-| `drive_off` | finish N killers (final death after 3 knockouts; see `docs/killer-knockout.md`). Counted only if you extract. Knockouts do not count. *Design (D67, D75):* player-facing text says **defeat N bosses**, counted once per final death, with normal contract CP; faction progression stays slow and the D59 multiplier is unchanged. The internal kind `drive_off` stays for now. | map server, at extraction |
+| `drive_off` | finish N killers (final death after 3 knockouts; see `docs/killer-knockout.md`). Counted only if you extract. Knockouts do not count. *Design (D67, D75):* player-facing text says **defeat N bosses**, counted once per final death, with normal contract FP; faction progression stays slow and the D59 multiplier is unchanged. The internal kind `drive_off` stays for now. | map server, at extraction |
 
 - Death, MIA and leaving count for nothing ("report back alive").
 - **Rotation:** each day (UTC) the faction offers `rotation.daily` daily quests, each week
@@ -145,7 +147,7 @@ hat or material, or a bigger booth? Describe it in the PR; the lead agent adds i
 ## 5. Safety and tone
 
 13+: stylized, no gore, no real-world hate symbols, no real brands, no gambling
-mechanics (no paid or random rewards). Credits and CP are earned in game only.
+mechanics (no paid or random rewards). Credits and FP are earned in game only.
 
 Faction quest progress remains separate from the persistent Convergence quest: the latter's profile-v4 `hub.evolution` chapters, tribute and ritual rules are defined in [the hub-world design, section 8](hub-world.md#8-the-evolution-the-convergence-quest).
 
@@ -153,7 +155,7 @@ Faction quest progress remains separate from the persistent Convergence quest: t
 
 - There are **three hidden factions** outside the seven genre factions. They have **no hub booth**, no genre and no booth slot (`FactionSchema` stays seven genres; hidden factions get their own type and ledger). Only **Fusion** is designed; the other two are unnamed, with bare staple pads reserved on two hub seams ([`hub.md`](hub.md) section 3).
 - **Fusion** is the Researcher's faction ([`research.md`](research.md)). It is **revealed after 3 successful researches**, when he says he works for a group called Fusion.
-- **Fusion CP** is a separate ledger (`profile.fusion = { cp, spent, revealed }`): small CP per successful research and per rare-material hand-in, **capped at 60 a day**, spent **only at the Researcher** on special gear (and later Blueprint Prestige).
-- Fusion CP is **never multiplied** by the class genre matrix and **never counts** toward the seven factions' ranks, hub growth stages or the Convergence unlock (`HubStages` and `Evolution` read only the seven genre factions).
+- **Fusion FP** is a separate ledger (`profile.fusion = { cp, spent, revealed }`): small FP per successful research and per rare-material hand-in, **capped at 60 a day**, spent **only at the Researcher** on special gear (and later Blueprint Prestige).
+- Fusion FP is **never multiplied** by the class genre matrix and **never counts** toward the seven factions' ranks, hub growth stages or the Convergence unlock (`HubStages` and `Evolution` read only the seven genre factions).
 - **Name clash:** "fusion" is also a later map variant in maps_genres.md. Different thing ([`glossary.md`](glossary.md)).
 

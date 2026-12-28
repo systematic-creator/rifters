@@ -202,7 +202,7 @@ return function(_ExtractTestCtx)
 			local p = profile(49, f.tiers[5].cp)
 			ok, reason = Faction.buy(p, f, "cp_tonic", 2, ItemDb, cap, Stash)
 			eq(ok, false, "short on horror CP")
-			eq(reason, "Not enough contribution points.", "currency error")
+			eq(reason, "Not enough faction points.", "currency error")
 			eq(p.factions.horror.cp, 49, "no charge on failure")
 			eq(p.stash.vigil_tonic, nil, "no items on failure")
 			p.factions.horror.cp = 55

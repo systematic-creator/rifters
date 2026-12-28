@@ -37,7 +37,7 @@ A pure module `shared/src/shared/LootLayers.luau` builds each map's tables at lo
 
 ### 1.3 Level and tier (t80u)
 
-Loot also scales with **region tier** and **enemy level** ([`enemy_levels.md`](enemy_levels.md) section 5): a container's expected value is `1 + 0.10 * (T - 1)` times tier 1's (at most 1.60); mob and killer pools use a loot tier `t = 1 + floor((level - 1) / 8)` (at most 6) with a value factor of `1 + 0.08 * (t - 1)` (at most 1.40). The extra value goes to the **general and component layers**, never the genre layer (the CP-bearing part, held at the tier-1 amount), and items' values and salvage yields never change. A player far above the region's band earns `taper(d)` of every roll (`enemy_levels.md` section 6.2).
+Loot also scales with **region tier** and **enemy level** ([`enemy_levels.md`](enemy_levels.md) section 5): a container's expected value is `1 + 0.10 * (T - 1)` times tier 1's (at most 1.60); mob and killer pools use a loot tier `t = 1 + floor((level - 1) / 8)` (at most 6) with a value factor of `1 + 0.08 * (t - 1)` (at most 1.40). The extra value goes to the **general and component layers**, never the genre layer (the FP-bearing part, held at the tier-1 amount), and items' values and salvage yields never change. A player far above the region's band earns `taper(d)` of every roll (`enemy_levels.md` section 6.2).
 
 ## 2. Base components
 
@@ -97,7 +97,7 @@ Every yield is fixed (no random rolls in phase 1), shown before the player confi
 These are tested invariants, not guidelines:
 
 1. **Salvage is worth less than selling.** For every item, the trader value of its yield is **at most 60 %** of the item's own `value`. Salvage is for crafting and building, not a better way to sell.
-2. **No buy-and-salvage loop.** For every item the General Store or a faction shop sells, the yield's trader value is at most **50 % of the lowest Credit price** it can be bought for, and CP-bought items (bound) **cannot be salvaged**.
+2. **No buy-and-salvage loop.** For every item the General Store or a faction shop sells, the yield's trader value is at most **50 % of the lowest Credit price** it can be bought for, and FP-bought items (bound) **cannot be salvaged**.
 3. **Bound and crafted items cannot be salvaged** (template weapons, questline finales, crafted gear and anything with `exclusiveTo`), **except broken crafted gear, which returns 50 % of the components it was crafted from** (D50, [`gear.md`](gear.md) section 4).
 4. **Components cannot be salvaged** and cannot be bought.
 5. **Weapon instances:** salvaging an instanced weapon (D33) consumes that instance; its affixes give nothing extra.

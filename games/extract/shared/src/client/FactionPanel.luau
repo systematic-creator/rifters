@@ -214,7 +214,7 @@ local function rewardChips(rewards: any): { string }
 		table.insert(chips, `{rewards.coins} Credits`)
 	end
 	if rewards.cp and rewards.cp > 0 then
-		table.insert(chips, `{rewards.cp} CP`)
+		table.insert(chips, `{rewards.cp} FP`)
 	end
 	local ids: { string } = {}
 	for id in rewards.items or {} do
@@ -271,13 +271,13 @@ local function showShop(f: any, list: ScrollingFrame)
 		Parent = list,
 	})
 	Ui.chip(header, f.tierName, UDim2.new(0.30, -4, 1, 0))
-	Ui.chip(header, `{f.cp} CP`, UDim2.new(0.21, -4, 1, 0), {
+	Ui.chip(header, `{f.cp} FP`, UDim2.new(0.21, -4, 1, 0), {
 		Position = UDim2.fromScale(0.30, 0),
 		TextColor3 = Ui.Colors.Warn,
 	})
 	Ui.chip(
 		header,
-		if f.nextTierCp then `Next rank at {f.nextTierCp} CP` else "Max rank",
+		if f.nextTierCp then `Next rank at {f.nextTierCp} FP` else "Max rank",
 		UDim2.fromScale(0.49, 1),
 		{ Position = UDim2.fromScale(0.51, 0) }
 	)
@@ -411,7 +411,7 @@ local function showShop(f: any, list: ScrollingFrame)
 			else nil
 		local name = if cosmetic then cosmetic.name elseif item then item.name else o.id
 		local tint = if weapon then Ui.rgb(weapon.color) else Ui.Colors.Text
-		local cost = if o.price == nil then `{o.cpPrice} CP` else `{o.price}C`
+		local cost = if o.price == nil then `{o.cpPrice} FP` else `{o.price}C`
 		local state = GridLayout.offerState(o, f.cp, equippedBeam)
 		offers[o.id] = {
 			offer = o,
@@ -460,8 +460,8 @@ local function showSell(f: any, ctx: any, start: number)
 			local cp = math.floor(item.value * f.cpPerCoin)
 			local frame = card(list, "Sell_" .. id, 114, start + sold)
 			label(frame, `{item.name} ×{count}`, 6, 23, PAD, Ui.rarityColor(ItemDb, item.rarity), true)
-			label(frame, `Each: {item.value} Credits + {cp} CP`, 30, 18, PAD, Ui.Colors.Dim, false)
-			label(frame, `All: {item.value * count} Credits + {cp * count} CP`, 49, 18, PAD, Ui.Colors.Warn, false)
+			label(frame, `Each: {item.value} Credits + {cp} FP`, 30, 18, PAD, Ui.Colors.Dim, false)
+			label(frame, `All: {item.value * count} Credits + {cp * count} FP`, 49, 18, PAD, Ui.Colors.Warn, false)
 			local one = Ui.button(frame, "Sell 1", UDim2.new(0.5, -14, 0, 44), function()
 				FactionPanel.sell(id)
 				Net.get("FactionSell"):FireServer(f.id, id, 1)
@@ -581,12 +581,12 @@ function FactionPanel.render(f: any, ctx: any)
 
 	local standing = card(list, "FactionStanding", 78, 2)
 	label(standing, f.description, 4, 26, PAD, Ui.Colors.Dim, false)
-	label(standing, `{f.cp} CP to spend`, 31, 18, PAD, Ui.Colors.Text, true)
+	label(standing, `{f.cp} FP to spend`, 31, 18, PAD, Ui.Colors.Text, true)
 	local next = f.nextTierCp
 	local progress = if next and next > 0 then f.cpTotal / next else 1
 	local detail = if next
-		then `{f.cpTotal} / {next} lifetime CP to next tier`
-		else `{f.cpTotal} lifetime CP · Max tier`
+		then `{f.cpTotal} / {next} lifetime FP to next tier`
+		else `{f.cpTotal} lifetime FP · Max tier`
 	label(standing, detail, 49, 17, PAD, Ui.Colors.Warn, false)
 	bar(standing, 68, progress)
 

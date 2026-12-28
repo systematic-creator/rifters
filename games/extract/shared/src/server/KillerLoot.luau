@@ -84,7 +84,7 @@ function KillerLoot.onLifeEvent(event: any, ctx: any)
 					profile.raid.pendingFaction = r.pendingFaction
 				end
 				KillerKnockout.notePayout(book, event, userId, share.coins, share.cp, Config.Knockout)
-				ctx.message(player, `Knockout reward: +{share.coins} Credits and +{share.cp} CP on extract.`)
+				ctx.message(player, `Knockout reward: +{share.coins} Credits and +{share.cp} FP on extract.`)
 			end
 		end
 		return
