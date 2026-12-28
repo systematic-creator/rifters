@@ -1,9 +1,10 @@
 # Wacky World — Sprinkle Square (cartoon, region 1)
 
 Bright and goofy on the surface, wrong underneath; slapstick stakes only.
-**Status: Part 1 ground plan built (OT-321).** The lead registers the map in
-`MapList` and `PlaceIds` and creates its place when this merges. This map is
-not registered yet, and no Roblox place has been created for it.
+**Status: Part 2 landmarks built (OT-329) on the Part 1 ground plan
+(OT-321).** This map is not registered yet: it is not in `MapList` or
+`PlaceIds`, and no Roblox place has been created for it. It stays
+unregistered until registration is done separately.
 
 ## Plan
 
@@ -25,14 +26,14 @@ not registered yet, and no Roblox place has been created for it.
 ```text
                     N (-Z)
   +----------------------------------------------------+
-  | Candy Factory plot      |        Mushroom Park plot |
-  | (reserved)              |        (reserved)         |
+  | Candy Factory           |        Mushroom Park      |
+  | (building)              |        (giant mushrooms)  |
   |            North path   |   Mushroom Gate (rift)    |
   | West path  [ Sprinkle Square ]  East path           |
   | Candy Lane |  fountain + plaza  |                   |
-  | exit       Toy Parade Route (reserved strip)        |
-  | Sprinkle Gate (rift)    |        Big Top plot       |
-  |                         |        (reserved)         |
+  | exit       Toy Parade Route (dressed strip)         |
+  | Sprinkle Gate (rift)    |        Big Top            |
+  |                         |        (tent)             |
   +----------------------------------------------------+
                     S (+Z)
 ```
@@ -40,16 +41,31 @@ not registered yet, and no Roblox place has been created for it.
 - **Ground and boundary:** one grass ground slab and four low boundary
   walls at the 400-stud edge, with four pastel paths from the square.
 - **Sprinkle Square (centre):** a 96 × 96 plaza, a fountain, four benches
-  and four lamp posts (no light instances in Part 1).
-- **Reserved plots (Part 2 builds the landmarks here):**
-  - `CandyFactoryPlot` (north-west, 84 × 62 pad, posts and a sign board)
-    for the candy factory;
-  - `ToyParadeRoute` (the 360 × 16 strip at z = 68, two arches and two
-    float bases) for the toy parade route;
-  - `BigTopPlot` (south-east, 84 × 84 pad, posts and a centre pole) for
-    the big top;
-  - `MushroomParkPlot` (north-east, 84 × 62 pad, posts and three giant
-    mushrooms) for the giant-mushroom park.
+  and four lamp posts (no light instances), plus four market stalls with
+  bunting, a clock tower and a square sign. The plaza stays walkable: the
+  stalls sit at its corners, clear of the fountain and the benches.
+- **Landmarks (Part 2, on the Part 1 plots):**
+  - `CandyFactoryPlot` (north-west, 84 × 62 pad): a candy factory building
+    (56 × 38, walls 9 tall, flat roof and two chimneys) with an interior
+    holding three candy machines with tanks and pipes, two candy vats,
+    crates and a shelf. A 6-stud doorway faces south and another faces
+    north, so the interior can be entered and left both ways.
+  - `ToyParadeRoute` (the 360 × 16 strip at z = 68): two dressed parade
+    floats on the Part 1 bases (panels, gifts, drums and flags), bunting
+    under both arches and toy blocks with balls along both edges. The
+    middle of the strip stays open to walk along.
+  - `BigTopPlot` (south-east, 84 × 84 pad): a big top tent (56 × 56,
+    centred on the Part 1 pole) with a stepped roof, an interior ring,
+    stepped seating on two sides and toy props. An 8-stud doorway faces
+    south and another faces west. The tent walls keep the Jack-in-the-Box
+    spawn, both patrol points and the loot spot at (150, 90) outside.
+  - `MushroomParkPlot` (north-east, 84 × 62 pad): seven giant mushrooms
+    (the three from Part 1 plus four more, with cap spots), crossing
+    paths, a ring of six tiny mushrooms, a picnic table with benches and
+    two toadstool seats.
+- **Doorways:** every interior doorway is at least 4 studs wide and
+  clear (the factory doorways are 6 studs, the big top doorways 8); the
+  Part 2 spec checks each lintel width and walks each doorway in and out.
 
 ## Markers
 
@@ -71,28 +87,32 @@ and the parade strip leaves an open side route around both.
 
 ## Budget
 
-Measured with `lune run games/extract/tools/map_budget.luau`: **149 parts
+Measured with `lune run games/extract/tools/map_budget.luau`: **338 parts
 of 4,999, 0 lights of 21, 46 transparent of 132, 0 Neon of 29, lowest Y
--2** (containers counted, as the tool counts them). It uses no lights and
-no Neon parts; the transparent count is the hidden markers plus the two
-rift zones and two field exits. `clip_scan --place cartoon`: 0 errors,
-0 warnings. `rift_check`: 0 findings.
+-2** (containers counted, as the tool counts them). All landmark parts
+are opaque SmoothPlastic, wood or grass, so the transparent count is
+unchanged from Part 1: the hidden markers plus the two rift zones and
+two field exits. `clip_scan --place cartoon`: 0 errors, 0 warnings
+(314 parts scanned). `rift_check`: 0 findings.
 
 ## Content rules
 
 Primitives only; no invented asset ids. Bright saturated colours. No
 alcohol anywhere, no blood, and no real-looking weapons: the Mayor's key
-and Jack's lid are toys, and every prop here is a pad, post, bench, arch
-or mushroom. Player-facing copy says Rifters, Realm and Credits (C).
+and Jack's lid are toys, and every prop here is a stall, machine, float,
+tent, bench, arch or mushroom. The Part 2 spec also checks that no part
+name carries a drink word. Player-facing copy says Rifters, Realm and
+Credits (C).
 
 ## Framework requests
 
-- **Registration (lead):** a `MapList` entry (genre `cartoon`, region
+- **Registration:** a `MapList` entry (genre `cartoon`, region
   `cartoon`, the two rift ids and names above), `PlaceIds`, and a Roblox
-  place for `cartoon`. The `LoadingTips` card for `cartoon` is added in
-  this part and matches the manifest.
+  place for `cartoon` are still pending; this map stays unregistered in
+  the meantime. The `LoadingTips` card for `cartoon` already matches the
+  manifest.
 - **Sounds:** a verified id for `cartoon_xylophone_bed` in `Sounds.luau`.
-- **Part 2 (OT-145 split):** build the candy factory, the toy parade
-  route dressing, the big top and the giant-mushroom park on the reserved
-  plots above, keeping every doorway at least 5 studs wide.
-- **Phone and Xbox checks** are pending until the lead creates the place.
+- **Part 3:** loot density (36 loot spots, 3 extracts) is a later part
+  and is not built here; the current 16 loot spots and 2 field exits are
+  unchanged from Part 1.
+- **Phone and Xbox checks** are pending until a place exists for this map.
