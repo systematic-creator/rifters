@@ -1,10 +1,13 @@
 # Wacky World — Sprinkle Square (cartoon, region 1)
 
 Bright and goofy on the surface, wrong underneath; slapstick stakes only.
-**Status: Part 2 landmarks built (OT-329) on the Part 1 ground plan
-(OT-321).** This map is not registered yet: it is not in `MapList` or
-`PlaceIds`, and no Roblox place has been created for it. It stays
-unregistered until registration is done separately.
+**Status: Part 3 loot density, spawn spread and polish built (OT-335) on
+the Part 2 landmarks (OT-329) and the Part 1 ground plan (OT-321).** The
+map now meets the full map contract: 40 loot spots, 3 field exits, and
+raid, mob and patrol spawns spread across the whole square. This map is
+not registered yet: it is not in `MapList` or `PlaceIds`, and no Roblox
+place has been created for it. It stays unregistered until registration
+is done separately.
 
 ## Plan
 
@@ -19,7 +22,8 @@ unregistered until registration is done separately.
 - **Ambience:** `cartoon_xylophone_bed`, by name from `Sounds.luau` only.
   Its id is still nil there, so it plays once the lead verifies it.
 - **Raid:** 11 minutes, up to four players. Loot rolls the cartoon tables
-  `cartoon_room` (the default) and `cartoon_cache` (three spots).
+  `cartoon_room` (the default, 32 spots) and `cartoon_cache` (8 spots:
+  the deeper interior and landmark spots).
 
 ## Layout (-Z is north)
 
@@ -66,19 +70,26 @@ unregistered until registration is done separately.
 - **Doorways:** every interior doorway is at least 4 studs wide and
   clear (the factory doorways are 6 studs, the big top doorways 8); the
   Part 2 spec checks each lintel width and walks each doorway in and out.
+- **Loot and spawns (Part 3):** 24 added loot spots fill the plaza, both
+  interiors, the parade strip middle, the mushroom park and the far
+  corners; a third field exit (Sprinkle South Exit) joins the east and
+  west exits; and new raid, mob and patrol markers spread into every
+  quadrant and both interiors, clear of the rift clearances. The plaza
+  and the parade middle lane stay walkable, and both killer spawns, both
+  rift points and their spacing are unchanged.
 
 ## Markers
 
 | What | Count | Where |
 | --- | ---: | --- |
 | Rift points | 2 | `cartoon_sprinkle_gate` (Sprinkle Gate, default, south-west) and `cartoon_mushroom_gate` (Mushroom Gate, north-east), each 18 × 10 × 18 on flat grass |
-| Field exits | 2 | Parade Arch Exit (east) and Candy Lane Exit (west) |
-| Loot spots | 16 | spread across all four quadrants and the square edges; 13 roll `cartoon_room`, 3 roll `cartoon_cache` |
-| Raid spawns | 4 | around the default rift |
+| Field exits | 3 | Parade Arch Exit (east), Candy Lane Exit (west) and Sprinkle South Exit (south), spread apart, each with an `ExtractName` |
+| Loot spots | 40 | across the square, the candy factory, the parade route, the big top and the mushroom park, including 4 inside the factory and 4 inside the big top; 32 roll `cartoon_room`, 8 roll `cartoon_cache` |
+| Raid spawns | 8 | four around the default rift, plus the west lane, the square, the mushroom park and the south-east grass |
 | Killer spawns | 2 | the Wind-Up Mayor (`windup_mayor`, radius 180) at the square and Jack-in-the-Box (`jack_in_the_box`, radius 55) at the big top plot |
-| Patrol points | 7 | five around the Mayor's square, two at the big top plot |
-| Mob spawns | 13 | seven Jelly Hecklers (`jelly_heckler`) and six Clockwork Chicks (`clockwork_chick`), spread away from the rifts |
-| Containers | 5 | two crates, a drawer, a toolbox and a cabinet, each on its own loot spot |
+| Patrol points | 12 | five around the Mayor's square, two at the big top plot, plus the factory interior, the big top interior, the mushroom park, the parade strip and the square |
+| Mob spawns | 19 | ten Jelly Hecklers (`jelly_heckler`) and nine Clockwork Chicks (`clockwork_chick`), across all four quadrants, both interiors, the parade strip, the square and the park, away from the rifts |
+| Containers | 5 | two crates, a drawer, a toolbox and a cabinet, each on its own loot spot (unchanged; the new spots need no new containers) |
 
 No killer spawn lies within 60 studs of a rift, and no mob or patrol point
 within 40 (`rift_check` passes). The two killer territories stay apart:
@@ -87,22 +98,24 @@ and the parade strip leaves an open side route around both.
 
 ## Budget
 
-Measured with `lune run games/extract/tools/map_budget.luau`: **338 parts
-of 4,999, 0 lights of 21, 46 transparent of 132, 0 Neon of 29, lowest Y
+Measured with `lune run games/extract/tools/map_budget.luau`: **378 parts
+of 4,999, 0 lights of 21, 47 transparent of 132, 0 Neon of 29, lowest Y
 -2** (containers counted, as the tool counts them). All landmark parts
-are opaque SmoothPlastic, wood or grass, so the transparent count is
-unchanged from Part 1: the hidden markers plus the two rift zones and
-two field exits. `clip_scan --place cartoon`: 0 errors, 0 warnings
-(314 parts scanned). `rift_check`: 0 findings.
+are opaque SmoothPlastic, wood or grass. The new Part 3 point markers
+(loot, raid, mob and patrol) are built opaque — `MapLoader` hides every
+point marker at load, so they never show in a raid — and the only new
+transparent part is the third field exit zone, so the transparent count
+rises by just 1 from Part 2. `clip_scan --place cartoon`: 0 errors,
+0 warnings (354 parts scanned). `rift_check`: 0 findings.
 
 ## Content rules
 
 Primitives only; no invented asset ids. Bright saturated colours. No
 alcohol anywhere, no blood, and no real-looking weapons: the Mayor's key
 and Jack's lid are toys, and every prop here is a stall, machine, float,
-tent, bench, arch or mushroom. The Part 2 spec also checks that no part
-name carries a drink word. Player-facing copy says Rifters, Realm and
-Credits (C).
+tent, bench, arch or mushroom. The Part 2 and Part 3 specs also check
+that no part name carries a drink word. Player-facing copy says Rifters,
+Realm and Credits (C).
 
 ## Framework requests
 
@@ -112,7 +125,4 @@ Credits (C).
   the meantime. The `LoadingTips` card for `cartoon` already matches the
   manifest.
 - **Sounds:** a verified id for `cartoon_xylophone_bed` in `Sounds.luau`.
-- **Part 3:** loot density (36 loot spots, 3 extracts) is a later part
-  and is not built here; the current 16 loot spots and 2 field exits are
-  unchanged from Part 1.
 - **Phone and Xbox checks** are pending until a place exists for this map.
