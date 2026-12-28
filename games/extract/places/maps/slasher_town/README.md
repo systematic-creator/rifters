@@ -212,3 +212,7 @@ Documentation only; the lead may build a rotation later. Each is the Slasher plu
 
 - A lineup rotation (see [Alternate lineups](#alternate-lineups)); lead work.
 - Real props/meshes replacing primitives; flickering street lights; a school.
+
+## Forest Cabin join (OT-334, OT-142 Parts 2 and 3)
+
+Part 2 joins Forest Cabin to Slasher Town as region 2, east of the town, linked by the County Road. The internal id stays `slasher_town`. Part 3 names the merged horror map Lantern's Rest in `MapList` and on its loading card, and retires standalone `forest_cabin` from `MapList`. The retired id stays in `legacyIds` so old references still resolve, and the old Forest Cabin place stays for rollback.

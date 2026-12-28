@@ -193,8 +193,9 @@ return function(_ExtractTestCtx)
 			end
 			check(n >= k.count, `{k.archetype}: {n} spawn markers < count {k.count}`)
 		end
-		check(total <= 4, `at most 4 killers (got {total})`)
-		eq(total, 4, "the lineup is exactly 4 killers")
+		-- OT-334: Forest Cabin's Thornmother and Phantom Bride join the lineup (6, within the schema's 6).
+		check(total <= 6, `at most 6 killers (got {total})`)
+		eq(total, 6, "the lineup is exactly 6 killers")
 
 		local halfX, halfZ = manifest.size.x / 2, manifest.size.z / 2
 		for _, s in spawns do

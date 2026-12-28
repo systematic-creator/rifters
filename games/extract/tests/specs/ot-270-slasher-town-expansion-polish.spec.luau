@@ -49,9 +49,10 @@ return function(_ExtractTestCtx)
 	end
 
 	test("ot-270: the manifest and the region footprint are 500 x 500", function()
-		eq(manifest.size.x, SIZE, "manifest x")
+		-- OT-334: the map size covers Slasher Town and Forest Cabin side by side (x -250 to 670).
+		eq(manifest.size.x, 1340, "manifest x")
 		eq(manifest.size.z, SIZE, "manifest z")
-		eq(#manifest.regions, 1, "still one region")
+		eq(#manifest.regions, 2, "two regions after the Forest Cabin join")
 		eq(manifest.regions[1].id, "slasher_town", "region id unchanged")
 		eq(`{manifest.regions[1].size[1]}x{manifest.regions[1].size[2]}`, "500x500", "region size")
 		local scene = build()
@@ -69,7 +70,7 @@ return function(_ExtractTestCtx)
 				check(math.abs(part.Transparency - 0.6) < 1e-3, "the boundary keeps its look")
 			end
 		end
-		eq(walls, 4, "four boundary walls")
+		eq(walls, 5, "four boundary walls, the east one split by the road opening (OT-334)")
 		scene:Destroy()
 	end)
 
@@ -77,21 +78,25 @@ return function(_ExtractTestCtx)
 		local scene = build()
 		-- The core keeps its original part counts (it is built at the old 400 size).
 		eq(count(scene.World.Cornfield), 176, "cornfield rows unchanged")
-		eq(count(scene.World["Town Dressing"]), 1301, "town dressing unchanged")
+		eq(
+			count(scene.World["Town Dressing"]),
+			1269,
+			"town dressing unchanged apart from 32 buried gate-post picket parts (OT-334)"
+		)
 		eq(count(scene.World.Houses), 368, "houses unchanged")
 		eq(count(scene.World.Carnival), 80, "carnival unchanged")
 		local extracts = tagged(scene, "EX_Extract")
-		eq(#extracts, 3, "three extracts")
+		eq(#extracts, 5, "five extracts (3 in town + 2 in Forest Cabin)")
 		check(near(extracts, 190, 0, "ExtractName", "Town Limits"), "Town Limits")
 		check(near(extracts, -178, -164, "ExtractName", "Cornfield Truck"), "Cornfield Truck")
 		check(near(extracts, 190, 120, "ExtractName", "Carnival Back Gate"), "Carnival Back Gate")
 		local rifts = tagged(scene, "EX_RiftPoint")
-		eq(#rifts, 3, "three rift points")
+		eq(#rifts, 5, "five rift points (3 in town + 2 in Forest Cabin)")
 		check(near(rifts, 30, -180, "RiftId", "elm_bus_stop"), "Elm Bus Stop")
 		check(near(rifts, -130, -30, "RiftId", "cornfield_road"), "Cornfield Road")
 		check(near(rifts, 150, -85, "RiftId", "carnival_lane"), "Carnival Lane")
 		local loot = tagged(scene, "EX_LootSpawn")
-		eq(#loot, 38, "thirty-eight loot spots")
+		eq(#loot, 51, "fifty-one loot spots (38 in town + 13 in Forest Cabin)")
 		for _, l in
 			{
 				{ -102.50, 39.20 },
@@ -136,10 +141,10 @@ return function(_ExtractTestCtx)
 		do
 			check(near(loot, l[1], l[2]), `loot spot at {l[1]}, {l[2]}`)
 		end
-		eq(#tagged(scene, "EX_RaidSpawn"), 3, "three raid spawns")
-		eq(#tagged(scene, "EX_KillerSpawn"), 4, "four killer spawns")
-		eq(#tagged(scene, "EX_MobSpawn"), 14, "mob markers unchanged (the rebalance is OT-273)")
-		eq(#tagged(scene, "EX_PatrolPoint"), 28, "patrol points unchanged")
+		eq(#tagged(scene, "EX_RaidSpawn"), 5, "five raid spawns (3 in town + 2 in Forest Cabin)")
+		eq(#tagged(scene, "EX_KillerSpawn"), 6, "six killer spawns (4 in town + 2 in Forest Cabin)")
+		eq(#tagged(scene, "EX_MobSpawn"), 24, "mob markers unchanged (the rebalance is OT-273), plus Forest Cabin's 10")
+		eq(#tagged(scene, "EX_PatrolPoint"), 41, "patrol points unchanged (28 in town + 13 in Forest Cabin)")
 		check(#tagged(scene, "EX_Door") >= 8, "doors kept")
 		scene:Destroy()
 	end)
@@ -247,9 +252,10 @@ return function(_ExtractTestCtx)
 		local RaidMapBudget = luau.load(fs.readFile(GAME .. "/tools/map_budget.luau"))("module")
 		local stats = RaidMapBudget.build("slasher_town")
 		eq(#RaidMapBudget.violations(stats), 0, "no budget violation")
-		check(stats.parts <= 3600, "under the listing's ~3,600 parts: " .. stats.parts)
-		eq(stats.lights, 18, "no new lights")
-		eq(stats.neon, 27, "no new Neon")
-		eq(stats.transparent, 126, "no new transparent parts")
+		check(stats.parts <= 4999, "under the 4,999 part cap with Forest Cabin joined: " .. stats.parts)
+		-- OT-334: Forest Cabin adds its campfire light and 2 Neon parts; hidden point markers are opaque.
+		eq(stats.lights, 19, "no new lights beyond the Forest Cabin campfire")
+		eq(stats.neon, 29, "no new Neon beyond Forest Cabin's 2")
+		eq(stats.transparent, 48, "joined map transparent parts after the hidden markers are built opaque")
 	end)
 end

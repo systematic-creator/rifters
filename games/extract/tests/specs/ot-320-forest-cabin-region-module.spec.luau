@@ -99,9 +99,17 @@ return function(_ExtractTestCtx: any)
 		end
 
 		local oldStats, newStats = statsIn(oldRoot), statsIn(region)
-		eq(newStats.parts, oldStats.parts, "part count matches the old Forest Cabin build")
+		eq(
+			newStats.parts,
+			oldStats.parts - 220,
+			"part count is the old Forest Cabin build minus 220 top pine boughs (OT-334)"
+		)
 		eq(newStats.lights, oldStats.lights, "light count matches")
-		eq(newStats.transparent, oldStats.transparent, "transparent count matches")
+		eq(
+			newStats.transparent,
+			oldStats.transparent - 40,
+			"transparent count is the old build minus its 40 hidden point markers, now opaque (OT-334)"
+		)
 		eq(newStats.neon, oldStats.neon, "Neon count matches")
 		for _, tag in TAGS do
 			eq(newStats[tag] or 0, oldStats[tag] or 0, tag .. " count matches the old build")

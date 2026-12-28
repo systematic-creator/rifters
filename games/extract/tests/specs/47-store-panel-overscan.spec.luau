@@ -388,15 +388,20 @@ return function(_ExtractTestCtx)
 		end
 		local _, issues = ContainerRules.match(townManifest.containers, spots)
 		eq(#issues, 0, table.concat(issues, "; "))
-		eq(#townManifest.containers, 27, "three shelter containers added to existing placements")
+		eq(
+			#townManifest.containers,
+			37,
+			"three shelter containers added to existing placements, plus 10 from Forest Cabin (OT-334)"
+		)
 		local RaidMapBudget = luau.load(fs.readFile(GAME .. "/tools/map_budget.luau"))("module")
 		local stats = RaidMapBudget.build("slasher_town")
 		eq(#RaidMapBudget.violations(stats), 0, "map limits pass")
-		check(stats.parts <= 2378 + 400, "shelter part budget")
-		eq(stats.lights, 18, "no new lights")
-		eq(stats.neon, 27, "no new Neon")
+		check(stats.parts <= 4999, "shelter part budget within the 4,999 part cap (OT-334 join)")
+		eq(stats.lights, 19, "no new lights beyond the Forest Cabin campfire (OT-334)")
+		eq(stats.neon, 29, "no new Neon beyond Forest Cabin's 2 (OT-334)")
 		-- Transparent count 122 -> 126: the 4 Butcher markers (OT-150: 1 spawn + 3 patrol points) are counted. Approved by the owner on Dec 8.
-		eq(stats.transparent, 126, "no new transparent parts (119 + the three OT-208 rift zones)")
+		-- OT-334: hidden point markers are built opaque (MapLoader hides them at load): 48 on the joined map.
+		eq(stats.transparent, 48, "joined map transparent parts after the hidden markers are built opaque")
 		townRoot:Destroy()
 	end)
 
