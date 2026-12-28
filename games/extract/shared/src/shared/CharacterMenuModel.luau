@@ -369,7 +369,18 @@ local function skillsPages(snapshot: { [string]: any }, class: any, levelsRaw: a
 				value = SkillLevels.level(xp)
 			end
 		end
-		table.insert(rows, `{SkillLevels.Names[id]}  {value or blank}`)
+		local row = `{SkillLevels.Names[id]}  {value or blank}`
+		if value then
+			local goal = "All unlocks earned"
+			for _, unlock in SkillLevels.Unlocks[id] do
+				if unlock.level > value and unlock.level <= SkillLevels.Cap then
+					goal = `Next: {unlock.name} (Lv {unlock.level})`
+					break
+				end
+			end
+			row ..= ` · {goal}`
+		end
+		table.insert(rows, row)
 	end
 	local pages = paginate(Menu.Labels.skills, rows)
 	local picked = ClassProfile.of(snapshot) or ClassProfile.sanitize(class)
