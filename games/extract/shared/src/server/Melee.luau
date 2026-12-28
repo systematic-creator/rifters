@@ -164,6 +164,18 @@ export type SwingResult = {
 
 type Target = { killer: KillerAI.Killer?, mob: MobRuntime.Mob?, root: BasePart, model: Model, name: string }
 
+local function weaponSounds(itemId: string): (string, string)
+	if itemId == "ritual_dagger" then
+		return "scissors_snip", "weapon_hit"
+	elseif itemId == "road_hook" then
+		return "hook_swing", "weapon_hit"
+	elseif itemId == "machete" or itemId == "fire_axe" or itemId == "oath_blade" or itemId == "arc_cutter" then
+		return "cleaver_swing", "weapon_hit"
+	end
+	-- Blunt weapons and heavy tools.
+	return "weapon_swing", "mallet_hit"
+end
+
 -- `onBroken(itemId)` removes the mirrored count from the raid backpack. This module removes
 -- the broken instance from raid.gear first, so the same instance cannot return on extraction.
 function Melee.swing(player: Player, onBroken: (string) -> (), message: (string) -> ()): SwingResult?
@@ -179,7 +191,8 @@ function Melee.swing(player: Player, onBroken: (string) -> (), message: (string)
 		return nil
 	end
 	s.lastSwing = now
-	SoundFx.play("weapon_swing", root)
+	local swingSound, hitSound = weaponSounds(itemId)
+	SoundFx.play(swingSound, root)
 	Noise.emit(root.Position, stats.noiseRadius, "swing")
 
 	-- nearest present killer or living mob within range and in front (60 degree half-cone)
@@ -239,7 +252,7 @@ function Melee.swing(player: Player, onBroken: (string) -> (), message: (string)
 	if r.ignored then
 		return { hit = false, broke = false }
 	end
-	SoundFx.play("weapon_hit", target.root)
+	SoundFx.play(if killer then hitSound else "mob_hit", target.root)
 	-- the hit landed: sparks and a camera kick for the swinging player only (HitFx)
 	local at = target.root.Position
 	local kind = if killer then "killer" else "mob"

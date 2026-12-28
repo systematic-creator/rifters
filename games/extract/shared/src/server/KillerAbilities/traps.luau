@@ -2,7 +2,7 @@
 -- KILLER ABILITY: traps. While WANDERING, the killer sets a bear trap at its feet every
 -- `interval` ({min, max}) seconds: at most `maxTraps` at once (the oldest is removed
 -- first) and never within `minSpacing` of another trap. A trap is a dim metal part that
--- arms after `armSeconds` with a click (`pickup` at the killer, who is standing on it).
+-- arms after `armSeconds` with a click (`trap_arm` at the killer, who is standing on it).
 -- A survivor who steps on an armed trap takes `damage` (capped at 20: traps never kill on
 -- their own) and is slowed (`slowFactor` x speed for `slowSeconds`); the trap snaps with a
 -- noise ping (the killer hears it) and is spent. Traps rust away after `lifetime` and are
@@ -110,6 +110,9 @@ return {
 								ctx.damagePlayer(p, math.min(params.damage, MAX_DAMAGE))
 								ctx.slowPlayer(p, params.slowFactor, params.slowSeconds)
 								ctx.noise(t.pos, params.noiseRadius)
+								if ctx.playSoundAt then
+									ctx.playSoundAt("trap_snap", t.pos)
+								end
 								remove(t)
 								break -- one survivor per trap
 							end
