@@ -14,6 +14,13 @@ export type Rect = { x: number, y: number, w: number, h: number }
 
 Captions.Cues = table.freeze({
 	chase_stinger = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
+	chase_butcher = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
+	chase_calliope = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
+	chase_music_box = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
+	chase_slasher = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
+	chase_choir = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
+	chase_hum = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
+	chase_drums = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
 	extract_beep = table.freeze({ text = "[Beeping] Extracting, stay in the zone", seconds = 1.5 }),
 	extract_done = table.freeze({ text = "[Chime] Extracted", seconds = 2 }),
 	trap_snap = table.freeze({ text = "[Snap] A trap closes nearby", seconds = 2 }),
