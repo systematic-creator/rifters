@@ -58,6 +58,11 @@ local ASSUMPTIONS: { [string]: any, archetypes: { Archetype } } = {
 	-- WeaponAffix.shopPrice (the offer price times the tier's shop level multiplier).
 	WEAPON_ROLL_SAMPLES = 4000,
 	WEAPON_PLAYERS = 300, -- players per archetype in the catalog-vs-instance comparison (script mode)
+	-- Genre matrix (OT-331, classes.md section 5): every class genre in ClassKits (the default
+	-- Rifter is `none`) plays the contracts swap with the matrix applied, against `none`.
+	MATRIX_PLAYERS = 100, -- players per archetype in each class genre run (script mode)
+	MATRIX_CLASSES = { "none", "horror", "western", "postapoc", "fantasy" },
+	MATRIX_CREDITS_LIMIT = 0.03, -- Credits/day in tier 1 at most this much over `none`
 	-- Every archetype plays solo, picks a registered map at random each raid, and keeps a
 	-- loot item only if it fits the backpack (no swapping). Death loses everything carried.
 	archetypes = {
@@ -502,6 +507,7 @@ function Sim.load(): any
 					raidSeconds = reg.raidSeconds or manifest.raidSeconds,
 					lootLevel = manifest.lootLevel,
 					weaponValue = Sim.expectedWeaponValues(data, entry.id, manifest.lootLevel),
+					genre = entry.genre, -- OT-331: the content genre of a raid on this map
 					tables = tables,
 					spots = rs,
 					mobMix = mm,
@@ -515,6 +521,7 @@ function Sim.load(): any
 				raidSeconds = manifest.raidSeconds,
 				lootLevel = manifest.lootLevel,
 				weaponValue = Sim.expectedWeaponValues(data, entry.id, manifest.lootLevel),
+				genre = entry.genre,
 				tables = tables,
 				spots = spots,
 				mobMix = mobMix,
@@ -602,6 +609,9 @@ local function newTotals(): any
 		componentsMade = 0, -- components the bench gave for them (kept for bases, not sold)
 		knockoutCp = 0,
 		finishLootValue = 0,
+		coinsMatrix = 0, -- OT-331 class genre runs only (Sim.withClassGenre): Credits the matrix adds (or takes)
+		cpMatrix = 0, -- the same for CP
+		matrix = {}, -- per content genre: raw and multiplied Credits, CP and XP (class genre runs only)
 	}
 end
 
@@ -689,6 +699,103 @@ local KNOCKOUT_COINS = 24
 local KNOCKOUT_CP = 4
 local FOCUS_MIN_RAIDS = 25
 local FOCUS_MAX_DAYS = 15
+
+-- Genre matrix (OT-331, classes.md section 5, D41, D59, D145) ----------------------------------
+-- What the matrix multiplies, by income source (owner, Dec 16): Credits and XP from a genre's
+-- contracts and from raids on that genre's maps, and faction contribution. Faction quests are
+-- counted as that faction's contracts (an assumption: the sim's quest rotation stands in for
+-- the contract board). Trader prices (and the coins a faction pays for an item) are never
+-- multiplied, nor is final loot (an item worth its trader value), nor Fusion CP (not modelled).
+Sim.MatrixSources = table.freeze({
+	raid_coins = true, -- knockout Credits from a raid on that genre's map
+	raid_xp = true, -- XP from a raid on that genre's map (the extracted value, Stash.extract)
+	knockout_cp = true, -- knockout CP from a raid on that genre's map
+	contract = true, -- Credits and CP from that genre's contracts, as paid inside the day caps
+	quest = true, -- Credits and CP from that genre faction's quests
+	sell_cp = true, -- CP for selling genre items to that genre's faction
+	trader = false, -- trader and faction coin prices: never
+	finish_loot = false, -- final loot: an item, sold at its trader value
+	fusion = false, -- Fusion CP: never
+})
+
+-- The factor for one source: the matrix value of the class genre against the content genre
+-- (GenreMatrix.multiplier, which gives the D145 Rust Lands values), or 1 for a source the
+-- matrix does not touch and for the default Rifter (`none`).
+function Sim.matrixFactor(GenreMatrix: any, classGenre: string?, source: string, contentGenre: string?): number
+	if Sim.MatrixSources[source] ~= true or classGenre == nil or classGenre == "none" then
+		return 1
+	end
+	return GenreMatrix.multiplier(classGenre, contentGenre)
+end
+
+-- One amount after the matrix: the cap applies first (owner, Dec 13), then the multiplier,
+-- kept to whole numbers as the game pays them. `min(raw, 120) x 1.10` is 132, x 0.60 is 72.
+function Sim.matrixAmount(raw: number, cap: number?, factor: number): number
+	local capped = math.min(raw, cap or math.huge)
+	if factor == 1 then
+		return capped -- a factor of 1 changes nothing, not even the rounding
+	end
+	return math.floor(capped * factor + 1e-9)
+end
+
+local function matrixRow(totals: any, genre: string?): any
+	local key = genre or "none"
+	local row = totals.matrix[key]
+	if not row then
+		row = { creditsBefore = 0, creditsAfter = 0, cpBefore = 0, cpAfter = 0, xpBefore = 0, xpAfter = 0 }
+		totals.matrix[key] = row
+	end
+	return row
+end
+
+-- Pays the matrix's share of Credits and CP the game rules just paid (`coins`, `cp`, already
+-- inside every cap): the difference goes to the profile and, for CP, to the faction's standing
+-- (it can be negative for a weak pairing, which Faction.addCp refuses, so it is applied here).
+-- Records the raw and multiplied amounts by content genre. Nothing happens outside a class
+-- genre run.
+local function matrixPay(
+	data: any,
+	profile: any,
+	totals: any,
+	source: string,
+	genre: string?,
+	coins: number,
+	cp: number,
+	factionId: string?
+)
+	local class = data.classGenre
+	if class == nil then
+		return
+	end
+	local factor = Sim.matrixFactor(data.GenreMatrix, class, source, genre)
+	local coinsAfter = Sim.matrixAmount(coins, nil, factor)
+	local cpAfter = Sim.matrixAmount(cp, nil, factor)
+	local row = matrixRow(totals, genre)
+	row.creditsBefore += coins
+	row.creditsAfter += coinsAfter
+	row.cpBefore += cp
+	row.cpAfter += cpAfter
+	profile.coins += coinsAfter - coins
+	totals.coinsMatrix += coinsAfter - coins
+	totals.cpMatrix += cpAfter - cp
+	if factionId and cpAfter ~= cp then
+		local s = data.Faction.standing(profile, factionId)
+		s.cp += cpAfter - cp
+		s.cpTotal += cpAfter - cp
+	end
+end
+
+-- XP from an extraction (the extracted value, as Stash.extract): recorded only, the sim keeps
+-- no level.
+local function matrixXp(data: any, totals: any, genre: string?, xp: number)
+	local class = data.classGenre
+	if class == nil then
+		return
+	end
+	local row = matrixRow(totals, genre)
+	row.xpBefore += xp
+	row.xpAfter += Sim.matrixAmount(xp, nil, Sim.matrixFactor(data.GenreMatrix, class, "raid_xp", genre))
+end
 
 -- Contracts (OT-137, docs/quests.md section 4) -----------------------------------------------
 -- The launch swap: every open faction's quest rotation gives up Config.Quests.Offers slots
@@ -831,6 +938,9 @@ function Sim.contractStep(data: any, profile: any, now: number, mapId: string?, 
 		if ok then
 			totals.coinsContracts += paid.coins
 			totals.cpContracts += paid.cp
+			local c = contractOf(key)
+			local f = data.factionById[c.faction]
+			matrixPay(data, profile, totals, "contract", f and f.genre, paid.coins, paid.cp, c.faction)
 		end
 	end
 	local offers = {}
@@ -867,6 +977,7 @@ local function playPlayer(
 		data.Config, data.ItemDb, data.Inventory, data.Faction, data.Weighted
 	local profile: any = { coins = Config.StartingCoins, stash = {}, factions = {}, backpackLevel = 1 }
 	local focus = track.focus
+	assert(not (focus and data.classGenre), "the genre matrix model (OT-331) is not run with focused players")
 	if focus then
 		profile = data.FocusStash.defaultProfile(Config)
 		profile.stash = {} -- same start as the pooled simulation
@@ -1010,6 +1121,10 @@ local function playPlayer(
 				profile.coins += pendingCoins + finishLoot
 				totals.coinsTrader += pendingCoins + finishLoot
 				totals.mobValueExtracted += mobValue
+				-- OT-331 (class genre runs only): the matrix on this raid's knockouts and XP
+				matrixPay(data, profile, totals, "raid_coins", map.genre, pendingCoins, 0)
+				matrixPay(data, profile, totals, "knockout_cp", map.genre, 0, pendingCp)
+				matrixXp(data, totals, map.genre, carriedValue)
 				for id, n in inv.items do
 					profile.stash[id] = math.min(cap, (profile.stash[id] or 0) + n)
 				end
@@ -1057,6 +1172,16 @@ local function playPlayer(
 							if handedIn > 0 then
 								totals.questItemsValue += handedIn
 							end
+							matrixPay(
+								data,
+								profile,
+								totals,
+								"quest",
+								f.genre,
+								profile.coins - before,
+								standing.cpTotal - cpBefore,
+								f.id
+							)
 						end
 					end
 					if not claimed and a.current and q.kind == "deliver_items" then
@@ -1105,6 +1230,7 @@ local function playPlayer(
 						local coins, cp = Faction.sell(profile, f, id, n, ItemDb)
 						totals.coinsFaction += coins
 						totals.cpSelling += cp
+						matrixPay(data, profile, totals, "sell_cp", f.genre, 0, cp, f.id)
 					else
 						-- OT-177 salvage model: a share of what would go to the trader is broken
 						-- into components instead (kept for building; never sold)
@@ -1253,8 +1379,12 @@ function Sim.run(data: any, players: number, days: number, withMobs: boolean?, c
 		end
 		local n = players
 		local hours = totals.minutes / 60
-		local coinsIn = totals.coinsTrader + totals.coinsFaction + totals.coinsQuests + totals.coinsContracts
-		local cpIn = totals.cpSelling + totals.cpQuests + totals.knockoutCp + totals.cpContracts
+		local coinsIn = totals.coinsTrader
+			+ totals.coinsFaction
+			+ totals.coinsQuests
+			+ totals.coinsContracts
+			+ totals.coinsMatrix
+		local cpIn = totals.cpSelling + totals.cpQuests + totals.knockoutCp + totals.cpContracts + totals.cpMatrix
 		local coinsOut = totals.coinsKit + totals.coinsBackpack
 		local a: any = {
 			id = arche.id,
@@ -2379,6 +2509,205 @@ function Sim.formatTiers(res: any): string
 	return table.concat(lines, "\n")
 end
 
+-- Genre matrix report (OT-331) --------------------------------------------------------------
+-- The same data for a player of one class genre: the matrix applies to the sources in
+-- Sim.MatrixSources (see matrixPay). `none` (the default Rifter) gets 1 everywhere, so its run
+-- is the run without the matrix, draw for draw. Never changes `data`.
+function Sim.withClassGenre(data: any, classGenre: string): any
+	local out = table.clone(data)
+	out.classGenre = classGenre
+	out.GenreMatrix = data.GenreMatrix or loadModule(SHARED .. "GenreMatrix.luau")
+	return out
+end
+
+-- One run per class genre in `classes` on `data` (script mode: the contracts swap, so contract
+-- rewards are in play), each against the `none` run of the same players and draws.
+function Sim.runMatrix(data: any, players: number, days: number, classes: { string }): any
+	local res: any = { players = players, days = days, classes = {}, runs = {} }
+	res.before = Sim.run(Sim.withClassGenre(data, "none"), players, days)
+	res.GenreMatrix = loadModule(SHARED .. "GenreMatrix.luau")
+	for _, g in classes do
+		table.insert(res.classes, g)
+		res.runs[g] = if g == "none" then res.before else Sim.run(Sim.withClassGenre(data, g), players, days)
+	end
+	return res
+end
+
+local function matrixTotals(a: any): any
+	local t = { creditsBefore = 0, creditsAfter = 0, cpBefore = 0, cpAfter = 0, xpBefore = 0, xpAfter = 0 }
+	for _, row in a.totals.matrix do
+		for k, v in row do
+			t[k] += v
+		end
+	end
+	return t
+end
+
+local function change(before: number, after: number): number
+	return if before > 0 then after / before - 1 else 0
+end
+
+-- Per class genre and archetype: Credits, CP and XP per day without the matrix (`none`) and
+-- with it, the classes.md section 5 checks (Credits/day at most MATRIX_CREDITS_LIMIT over
+-- `none`; no faction's tier 5 reached earlier by most players), and the matrix-affected income
+-- by content genre (raw and multiplied in the same run).
+function Sim.compareMatrix(res: any): any
+	local out: any = { players = res.players, days = res.days, classes = res.classes, rows = {}, byGenre = {} }
+	out.GenreMatrix = res.GenreMatrix
+	local perDay = res.players * res.days
+	for _, g in res.classes do
+		local run = res.runs[g]
+		for i, a in run.archetypes do
+			local b = res.before.archetypes[i]
+			local ta, tb = matrixTotals(a), matrixTotals(b)
+			local earlier = {}
+			for k, t in a.tiers do
+				local tBefore = b.tiers[k]
+				if t.tier == 5 and t.share >= 0.5 then
+					if tBefore.share < 0.5 or (t.day :: number) < (tBefore.day :: number) then
+						local was = if tBefore.share >= 0.5 then `day {tBefore.day}` else "not by most"
+						table.insert(earlier, `{t.faction} ({was} -> day {t.day})`)
+					end
+				end
+			end
+			local creditsChange = change(b.coinsPerDay, a.coinsPerDay)
+			table.insert(out.rows, {
+				class = g,
+				archetype = a.id,
+				creditsBefore = b.coinsPerDay,
+				creditsAfter = a.coinsPerDay,
+				creditsChange = creditsChange,
+				cpBefore = b.cpPerDay,
+				cpAfter = a.cpPerDay,
+				cpChange = change(b.cpPerDay, a.cpPerDay),
+				xpBefore = tb.xpAfter / perDay,
+				xpAfter = ta.xpAfter / perDay,
+				xpChange = change(tb.xpAfter, ta.xpAfter),
+				creditsOk = creditsChange <= ASSUMPTIONS.MATRIX_CREDITS_LIMIT + 1e-9,
+				tier5Earlier = earlier,
+			})
+			if a.id == "steady" then
+				local genres = {}
+				for genre in a.totals.matrix do
+					table.insert(genres, genre)
+				end
+				table.sort(genres)
+				for _, genre in genres do
+					local row = a.totals.matrix[genre]
+					table.insert(out.byGenre, {
+						class = g,
+						genre = genre,
+						factor = res.GenreMatrix.multiplier(g, genre),
+						creditsBefore = row.creditsBefore / perDay,
+						creditsAfter = row.creditsAfter / perDay,
+						cpBefore = row.cpBefore / perDay,
+						cpAfter = row.cpAfter / perDay,
+						xpBefore = row.xpBefore / perDay,
+						xpAfter = row.xpAfter / perDay,
+					})
+				end
+			end
+		end
+	end
+	return out
+end
+
+local function signed(v: number): string
+	return (if v >= 0 then "+" else "") .. string.format("%.1f%%", v * 100)
+end
+
+local function m3(v: number): string
+	-- two decimals, three when the third is not 0 (1.10, 0.60, 1.025)
+	local text = string.format("%.3f", v)
+	return if string.sub(text, -1) == "0" then string.sub(text, 1, -2) else text
+end
+
+function Sim.formatMatrix(cmp: any): string
+	local GenreMatrix = cmp.GenreMatrix
+	local lines = {
+		`## Genre matrix (OT-331): {cmp.players} players per archetype, {cmp.days} days, contracts swap (before: the default Rifter, no matrix; after: the class genre's matrix applied)`,
+		"",
+		"Report only: no live Credits, XP or CP change. Multiplied (D59): Credits and CP from a genre's contracts and its faction's quests, knockout Credits and CP and XP (the extracted value) from raids on that genre's maps, and the CP for selling genre items to that genre's faction. Never multiplied: trader prices and the coins a faction pays for an item, final loot (an item at trader value) and Fusion CP (not in the sim). The contract day caps (Config.Quests.DayCoins and DayCp) apply to the raw reward first, then the multiplier (whole numbers). The default Rifter (`none`) gets 1. Today's maps are all region tier 1.",
+		"",
+		"### Multipliers used (GenreMatrix.multiplier: class genre against content genre; western and postapoc are the Rust Lands, D145)",
+		"",
+	}
+	local header = "| Class genre |"
+	local rule = "|---|"
+	for _, genre in GenreMatrix.Genres do
+		header ..= ` {genre} |`
+		rule ..= "---|"
+	end
+	table.insert(lines, header)
+	table.insert(lines, rule)
+	for _, g in cmp.classes do
+		local row = `| {g} |`
+		for _, genre in GenreMatrix.Genres do
+			row ..= ` {m3(if g == "none" then 1 else GenreMatrix.multiplier(g, genre))} |`
+		end
+		table.insert(lines, row)
+	end
+	table.insert(lines, "")
+	table.insert(lines, "### Every archetype: per day, before -> after (change)")
+	table.insert(lines, "")
+	table.insert(
+		lines,
+		"| Class genre | Archetype | Credits/day | CP/day | XP/day | Credits within +3 % | Tier 5 no earlier |"
+	)
+	table.insert(lines, "|---|---|---|---|---|---|---|")
+	for _, r in cmp.rows do
+		table.insert(
+			lines,
+			`| {r.class} | {r.archetype} | {f0(r.creditsBefore)} -> {f0(r.creditsAfter)} ({signed(r.creditsChange)}) | {f1(
+				r.cpBefore
+			)} -> {f1(r.cpAfter)} ({signed(r.cpChange)}) | {f0(r.xpBefore)} -> {f0(r.xpAfter)} ({signed(r.xpChange)}) | {if r.creditsOk
+				then "yes"
+				else "NO"} | {if #r.tier5Earlier == 0 then "yes" else "NO: " .. table.concat(r.tier5Earlier, ", ")} |`
+		)
+	end
+	table.insert(lines, "")
+	table.insert(
+		lines,
+		"### Steady player by content genre: the income the matrix touches, per day, raw -> multiplied (same run)"
+	)
+	table.insert(lines, "")
+	table.insert(lines, "| Class genre | Content genre | Multiplier | Credits/day | CP/day | XP/day |")
+	table.insert(lines, "|---|---|---|---|---|---|")
+	for _, r in cmp.byGenre do
+		if r.class ~= "none" then
+			table.insert(
+				lines,
+				`| {r.class} | {r.genre} | {m3(r.factor)} | {f1(r.creditsBefore)} -> {f1(r.creditsAfter)} | {f1(
+					r.cpBefore
+				)} -> {f1(r.cpAfter)} | {f0(r.xpBefore)} -> {f0(r.xpAfter)} |`
+			)
+		end
+	end
+	table.insert(lines, "")
+	local creditsOk, tierOk = true, true
+	local worst, worstAt = -math.huge, ""
+	for _, r in cmp.rows do
+		creditsOk = creditsOk and r.creditsOk
+		tierOk = tierOk and #r.tier5Earlier == 0
+		if r.class ~= "none" and r.creditsChange > worst then
+			worst, worstAt = r.creditsChange, `{r.class} {r.archetype}`
+		end
+	end
+	table.insert(lines, "### classes.md section 5 check")
+	table.insert(lines, "")
+	table.insert(
+		lines,
+		`- Credits per day in tier 1 within +3 %: {if creditsOk then "yes" else "NO"} (largest change {signed(worst)}, {worstAt}).`
+	)
+	table.insert(
+		lines,
+		`- Tier 5 reached no earlier than today (no faction's tier 5 reached earlier by most players, any class and archetype): {if tierOk
+			then "yes"
+			else "NO"}.`
+	)
+	return table.concat(lines, "\n")
+end
+
 if (...) == "module" then
 	return Sim
 end
@@ -2423,6 +2752,19 @@ print(
 			ASSUMPTIONS.TIER_OFFSET_PLAYERS,
 			ASSUMPTIONS.DAYS,
 			ASSUMPTIONS.TIER_OFFSETS
+		)
+	)
+)
+print("")
+print(
+	Sim.formatMatrix(
+		Sim.compareMatrix(
+			Sim.runMatrix(
+				Sim.withContracts(data, prices),
+				ASSUMPTIONS.MATRIX_PLAYERS,
+				ASSUMPTIONS.DAYS,
+				ASSUMPTIONS.MATRIX_CLASSES
+			)
 		)
 	)
 )
