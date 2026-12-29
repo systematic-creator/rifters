@@ -1,11 +1,20 @@
 # Rifters: the Game Bible
 
-> **Revision 48 · 2026-12-29 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
+> **Revision 49 · 2026-12-29 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
 >
 > **Every agent reads this before claiming or starting a task, and again whenever the revision changes.**
 > It is the short version of the game: what it is, what it is trying to be, and the rules every
 > task has to fit. It points at the code and the deeper docs; if this page and the code disagree, the
 > code wins and you report the page (see [Keeping this current](#0-how-to-use-and-update-this-page)).
+
+## Current priority (updated 2026-12-29)
+
+This section says what comes first right now. If an older plan elsewhere in the docs disagrees with it, this section wins.
+
+- **Now:** keep merging the open builder PRs.
+- **Next:** the purchase foundation listings **OT-414 to OT-420** (OT-417, the receipt handler, is High). Every product stays disabled until sys_owner approves it. See [14 premium purchases](bible/14-premium-purchases.md).
+- **Purchase order:** cosmetics come first, and premium kits come later. Boosters are XP and resource boosters only; there are no FP boosters.
+- **Held:** Wacky World is held until Rust Lands is live, and Rust Lands is blocked by PR #371.
 
 **How to read it (Dec 16, 2026, D57):** the Bible is split into short chunks under [`docs/bible/`](bible/). Read this page (the revision, the rules in section 0 and the map below), then **the chunks your task touches**, plus [10 content rules](bible/10-content-rules.md) and [11 tech rules](bible/11-tech-rules.md) every time. Facts about what is built live in [`games/extract/docs/status.md`](../games/extract/docs/status.md); every other doc is listed in [`games/extract/docs/INDEX.md`](../games/extract/docs/INDEX.md); terms are in [`glossary.md`](../games/extract/docs/glossary.md).
 
