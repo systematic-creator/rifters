@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ClassProfile = require(Shared:WaitForChild("ClassProfile"))
 local Config = require(Shared:WaitForChild("Config"))
 local ItemDb = require(Shared:WaitForChild("ItemDb"))
+local PremiumStorage = require(Shared:WaitForChild("PremiumStorage"))
 local Settings = require(Shared:WaitForChild("Settings"))
 local Stash = require(Shared:WaitForChild("Stash"))
 local Tutorial = require(Shared:WaitForChild("Tutorial"))
@@ -40,6 +41,7 @@ local function clean(data: any): any
 	profile.tutorial = Tutorial.sanitize(raw and raw.tutorial, raw)
 	profile.settings = Settings.sanitize(raw and raw.settings)
 	profile.class = ClassProfile.sanitize(raw and raw.class)
+	profile.premium = PremiumStorage.sanitize(raw and raw.premium)
 	return profile
 end
 
@@ -139,6 +141,7 @@ local function writeRecord(player: Player, profile: any, release: boolean): bool
 			return nil
 		end
 		local record = table.clone(profile)
+		record.premium = PremiumStorage.sanitize(profile.premium)
 		record.lock = if release then nil else { jobId = game.JobId, placeId = game.PlaceId, time = os.time() }
 		wrote = true
 		return record
