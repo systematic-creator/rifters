@@ -19,7 +19,17 @@ step "require graph" lune run games/extract/tools/require_graph.luau
 step "hub budget" lune run games/extract/tools/hub_budget.luau
 step "map budget" lune run games/extract/tools/map_budget.luau
 step "hub clipping" lune run games/extract/tools/hub_clipping.luau
-step "economy sim" lune run games/extract/tools/economy_sim.luau
+# The economy sim takes 8+ minutes, so run it only when the PR changes economy-related
+# files (see studio/tools/economy_sim_needed.py). ECONOMY_SIM=1 forces it; if the check
+# itself fails or the diff cannot be computed, the sim runs.
+econ_msg=$(python3 studio/tools/economy_sim_needed.py --base origin/main 2>&1)
+econ_status=$?
+if [ "$econ_status" = 10 ]; then
+  echo "[SKIP] economy sim (no economy files changed)"
+else
+  [ -n "$econ_msg" ] && echo "note: $econ_msg"
+  step "economy sim" lune run games/extract/tools/economy_sim.luau
+fi
 step "python tool tests" python3 -m unittest discover -s studio/tools -p 'test_*.py'
 for p in $(find games -name default.project.json -not -path '*/node_modules/*' | sort); do
   step "rojo build $p" rojo build "$p" -o "/tmp/pre_pr_$(basename "$(dirname "$p")").rbxlx"
