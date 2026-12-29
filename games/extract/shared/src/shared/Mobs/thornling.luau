@@ -45,8 +45,8 @@ return {
 	sounds = {
 		idle = "mob_thorn_creak",
 		attack = "mob_thorn_dart",
-		hurt = "mob_hit",
-		death = "mob_death",
+		hurt = "mob_plant_hurt",
+		death = "mob_plant_death",
 		step = "mob_step_light",
 	},
 }

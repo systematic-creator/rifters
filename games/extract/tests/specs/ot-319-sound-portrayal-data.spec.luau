@@ -1,7 +1,6 @@
 --!strict
--- OT-319: sound portrayal data. The new clips are committed under games/extract/art/sfx but are
--- not uploaded yet, so the new keys stay id = nil and no live cue points at them. Every event
--- keeps its current working sound until the lead uploads the clips and wires the new keys.
+-- OT-319: sound portrayal data. The new clips under games/extract/art/sfx were uploaded on
+-- 2026-12-28 and approved, so the new keys carry their uploaded ids and the live cues use them.
 return function(ctx: any)
 	local function mob(id: string)
 		return ctx.loadModule(ctx.SHARED .. "Mobs/" .. id .. ".luau").sounds
@@ -33,11 +32,11 @@ return function(ctx: any)
 		end
 	end)
 
-	ctx.test("OT-319 existing working sounds keep their uploaded ids", function()
-		ctx.eq(ctx.Sounds.pickup.id, 9113260699, "pickup keeps its uploaded sound")
-		ctx.eq(ctx.Sounds.extract_beep.id, 9117060548, "extract_beep keeps its uploaded sound")
-		ctx.eq(ctx.Sounds.clown_laugh.id, 9116239118, "clown_laugh keeps its uploaded sound")
-		ctx.eq(ctx.Sounds.doll_music_box.id, 9117044359, "doll_music_box keeps its uploaded sound")
+	ctx.test("OT-319 pickup, extract tick, clown and doll use their uploaded original clips", function()
+		ctx.eq(ctx.Sounds.pickup.id, 120241384024301, "pickup uses its uploaded original clip")
+		ctx.eq(ctx.Sounds.extract_beep.id, 119205885692615, "extract_beep uses its uploaded original clip")
+		ctx.eq(ctx.Sounds.clown_laugh.id, 125992883211342, "clown_laugh uses its uploaded original clip")
+		ctx.eq(ctx.Sounds.doll_music_box.id, 105928890048426, "doll_music_box uses its uploaded original clip")
 	end)
 
 	ctx.test("OT-319 no live cue points at a sound that is still silent", function()

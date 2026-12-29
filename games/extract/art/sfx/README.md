@@ -22,3 +22,12 @@ All sixteen were uploaded as Open Cloud Audio assets by systemic_creator on 2026
 - Local search loop: `container_rummage.ogg`
 
 All four were uploaded as Open Cloud Audio assets by systemic_creator on 2026-12-06 and Approved by moderation the same evening. Ids are in `Sounds.luau` and `docs/audio-assets.md`. No original OT-027 or OT-054 audio files were replaced.
+
+
+## Sound portrayal clips (OT-319)
+
+- Shade attack: `shade_swipe.ogg`
+- Replacements for library sounds: `pickup.ogg`, `extract_beep.ogg`, `clown_laugh.ogg`, `doll_music_box.ogg`
+- Mob cues: `mob_coyote_idle.ogg`, `mob_husk_idle.ogg`, `mob_canid_hurt.ogg`, `mob_canid_death.ogg`, `mob_humanoid_hurt.ogg`, `mob_humanoid_death.ogg`, `mob_pest_hurt.ogg`, `mob_pest_death.ogg`, `mob_plant_hurt.ogg`, `mob_plant_death.ogg`, `mob_wisp_hurt.ogg`, `mob_wisp_death.ogg`
+
+All seventeen were uploaded as Open Cloud Audio assets by systemic_creator on 2026-12-28 and Approved by moderation the same day. Ids are in `Sounds.luau` and `docs/audio-assets.md`.
