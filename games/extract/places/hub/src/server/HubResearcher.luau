@@ -58,8 +58,8 @@ function HubResearcher.build(parent: Instance): Model?
 		return p
 	end
 
-	local wood = Color3.fromRGB(119, 78, 50)
-	local canvas = Color3.fromRGB(192, 149, 92)
+	local wood = Color3.fromRGB(118, 86, 60)
+	local canvas = Color3.fromRGB(222, 196, 150)
 	local teal = Color3.fromRGB(41, 101, 103)
 	local cloth = Enum.Material.Fabric
 	local v, cf = Vector3.new, CFrame.new
@@ -89,7 +89,7 @@ function HubResearcher.build(parent: Instance): Model?
 		Color3.fromRGB(235, 219, 177),
 		Enum.Material.SmoothPlastic
 	)
-	local glow = Color3.fromRGB(88, 229, 211)
+	local glow = Color3.fromRGB(64, 224, 204)
 	part("Sample", v(0.55, 0.55, 0.55), cf(1, 3.175, 4), glow, Enum.Material.Neon)
 
 	part("Cloak", v(2, 3.6, 1.2), cf(0, 1.8, 0), teal, cloth, true)
