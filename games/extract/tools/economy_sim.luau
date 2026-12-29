@@ -306,6 +306,8 @@ function Sim.load(): any
 		end
 		return env
 	end
+	data.BaseRules =
+		loadModule(SHARED .. "BaseRules.luau", sibling("PlotState", loadModule(SHARED .. "PlotState.luau")))
 	data.MobRules = loadModule(SHARED .. "MobRules.luau", sibling("Weighted", data.Weighted))
 	data.MobCredit = loadModule(SHARED .. "MobCredit.luau", sibling("MobRules", data.MobRules))
 	data.Salvage = loadModule(SHARED .. "Salvage.luau", sibling("ItemDb", data.ItemDb)) -- OT-177
@@ -1353,6 +1355,7 @@ function Sim.run(data: any, players: number, days: number, withMobs: boolean?, c
 		local offerDays: { [string]: { number } } = {}
 		local reachedTier: { [string]: number } = {}
 		local reachedOffer: { [string]: number } = {}
+		local realmSpend = 0
 		local finalCoins = 0
 		local cpByFaction: { [string]: number } = {}
 		for p = 1, players do
@@ -1362,6 +1365,15 @@ function Sim.run(data: any, players: number, days: number, withMobs: boolean?, c
 			-- and without them and the comparison shows only the effect of the mob loot
 			local mobRandom = if withMobs then rng(ASSUMPTIONS.SEED + ai * 1000003 + p * 7919 + 424243) else nil
 			local profile = playPlayer(data, arche, days, random, totals, track, mobRandom, catalogWeapons)
+			-- End-of-run scenario, assuming materials on hand. Leave baseline income and purchases intact.
+			local balance = profile.coins
+			for _, upgrade in data.BaseRules.Upgrades do
+				if balance < upgrade.coins then
+					break
+				end
+				balance -= upgrade.coins
+				realmSpend += upgrade.coins
+			end
 			finalCoins += profile.coins
 			for id, s in profile.factions do
 				cpByFaction[id] = (cpByFaction[id] or 0) + s.cpTotal
@@ -1409,6 +1421,8 @@ function Sim.run(data: any, players: number, days: number, withMobs: boolean?, c
 			cpIn = cpIn / n,
 			coinsOut = coinsOut / n,
 			finalCoins = finalCoins / n,
+			realmSpend = realmSpend / n,
+			realmShare = realmSpend / math.max(1, coinsIn),
 			cpPerDayByFaction = {},
 			tiers = {},
 			offers = {},
@@ -2026,6 +2040,15 @@ function Sim.format(data: any, report: any): string
 			)} | {f0(t.cpQuests / n)} | {f0(t.coinsKit / n)} | {f0(t.coinsBackpack / n)} | {f0(t.lootValueLost / n)} | {f0(
 				t.questItemsValue / n
 			)} | {f0(a.finalCoins)} |`
+		)
+	end
+	line("")
+	line("### Personal Realm sink share of earned Credits (end-of-run purchases with materials available)")
+	for _, a in report.archetypes do
+		line(
+			`- {a.id}: {f0(a.realmSpend)} Credits ({pct(a.realmShare)}), {f0(a.finalCoins - a.realmSpend)} left. Credits/day unchanged at {f0(
+				a.coinsPerDay
+			)}.`
 		)
 	end
 	line("")
