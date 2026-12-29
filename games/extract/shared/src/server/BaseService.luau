@@ -8,11 +8,11 @@ local pads: { [number]: BasePart } = {}
 local store: any
 local saving: { [Player]: boolean } = {}
 
-local function refresh(pad: BasePart)
+local function refresh(pad: BasePart, slot: number)
 	local owner = pad:GetAttribute("ex_plot_owner")
 	local player = if type(owner) == "number" then Players:GetPlayerByUserId(owner) else nil
 	local profile = player and store.get(player)
-	pad:SetAttribute(PlotState.Attribute, if profile then PlotState.encode(Rules.state(profile.base)) else nil)
+	pad:SetAttribute(PlotState.Attribute, if profile then PlotState.encode(Rules.state(profile.base, slot)) else nil)
 end
 
 function BaseService.start(profileStore: any)
@@ -25,15 +25,15 @@ function BaseService.start(profileStore: any)
 		if type(slot) == "number" and pad and pad:IsA("BasePart") then
 			pads[slot] = pad
 			pad:GetAttributeChangedSignal("ex_plot_owner"):Connect(function()
-				refresh(pad)
+				refresh(pad, slot)
 			end)
-			refresh(pad)
+			refresh(pad, slot)
 		end
 	end
 	store.onLoaded(function(player: Player)
-		for _, pad in pads do
+		for slot, pad in pads do
 			if pad:GetAttribute("ex_plot_owner") == player.UserId then
-				refresh(pad)
+				refresh(pad, slot)
 			end
 		end
 	end)
@@ -57,7 +57,7 @@ function BaseService.handle(player: Player, profile: any, request: any): string
 		return "Your Realm is saving."
 	end
 	local result, text =
-		Rules.apply(profile.base, request.action, request.id, profile.coins, profile.stash.scrap_metal or 0)
+		Rules.apply(profile.base, request.action, request.id, profile.coins, profile.stash.scrap_metal or 0, slot)
 	if not result then
 		return text
 	end
@@ -70,7 +70,7 @@ function BaseService.handle(player: Player, profile: any, request: any): string
 			then math.min(profile.loadout.scrap_metal, result.scrap)
 			else nil
 	end
-	refresh(pad)
+	refresh(pad, slot)
 	saving[player] = true
 	local saved = store.save(player)
 	saving[player] = nil

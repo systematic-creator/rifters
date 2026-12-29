@@ -5,18 +5,24 @@ local BaseRules = {}
 -- Phase 1 splits the basic build budget across ten purchases. Order here is
 -- the sim's shopping order. Only tiers and pedestal numbers must be sequential.
 BaseRules.Upgrades = {
-	{ action = "station", id = "stash", coins = 2000, scrap = 40 },
-	{ action = "station", id = "craft", coins = 4000, scrap = 80 },
-	{ action = "pocket", id = "2", coins = 9000, scrap = 180 },
-	{ action = "pocket", id = "3", coins = 18000, scrap = 360 },
+	{ action = "station", id = "stash", coins = 1500, scrap = 30 },
+	{ action = "station", id = "craft", coins = 3000, scrap = 60 },
+	{ action = "pocket", id = "2", coins = 6000, scrap = 120 },
+	{ action = "pocket", id = "3", coins = 12000, scrap = 300 },
 }
+local pedestalPrices = { 500, 750, 1000, 1500, 2000, 2500 }
 for i = 1, PlotState.MaxPedestals do
-	table.insert(BaseRules.Upgrades, { action = "pedestal", id = tostring(i), coins = 2000, scrap = 40 })
+	table.insert(BaseRules.Upgrades, { action = "pedestal", id = tostring(i), coins = pedestalPrices[i], scrap = 10 })
 end
 
-function BaseRules.state(base: any)
+function BaseRules.state(base: any, slot: number?)
 	-- The renderer fixture starts with Stash. New owners earn both stations.
-	return PlotState.clean(if type(base) == "table" then base.realm or {} else {})
+	local realm = if type(base) == "table" and type(base.realm) == "table" then base.realm else {}
+	if slot and realm.theme == nil then
+		realm = table.clone(realm)
+		realm.theme = PlotState.fixture(slot).theme
+	end
+	return PlotState.clean(realm)
 end
 
 function BaseRules.apply(
@@ -24,9 +30,10 @@ function BaseRules.apply(
 	action: string,
 	id: string,
 	coins: number,
-	scrap: number
+	scrap: number,
+	slot: number?
 ): ({ realm: PlotState.State, coins: number, scrap: number }?, string)
-	local state = BaseRules.state(base)
+	local state = BaseRules.state(base, slot)
 	local price, material = 0, 0
 	if action == "theme" and PlotState.RealmOf[id] and state.theme ~= id then
 		state.theme = id

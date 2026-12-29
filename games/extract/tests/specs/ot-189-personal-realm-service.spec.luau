@@ -24,21 +24,25 @@ return function(t: any)
 	end)
 	t.test("ot-189: immutable progression, ordered purchases and caps", function()
 		local base: any = {}
-		local coins, scrap = 45000, 900
-		for _, item in rules.Upgrades do
+		local coins, scrap = 30750, 570
+		local prices = { 1500, 3000, 6000, 12000, 500, 750, 1000, 1500, 2000, 2500 }
+		local materials = { 30, 60, 120, 300, 10, 10, 10, 10, 10, 10 }
+		for i, item in rules.Upgrades do
+			t.eq(item.coins, prices[i], "Credits")
+			t.eq(item.scrap, materials[i], "Scrap Metal")
 			local before = ps.encode(rules.state(base))
 			local result = assert(rules.apply(base, item.action, item.id, coins, scrap))
 			t.eq(ps.encode(rules.state(base)), before, "immutable")
 			base.realm = result.realm
 			coins, scrap = result.coins, result.scrap
-			t.eq(rules.apply(base, item.action, item.id, 45000, 900), nil, "duplicate")
+			t.eq(rules.apply(base, item.action, item.id, 30750, 570), nil, "duplicate")
 		end
 		t.eq(coins, 0, "total Credits")
 		t.eq(scrap, 0, "total materials")
 		t.eq(base.realm.pocketTier, 3, "max tier")
 		t.eq(base.realm.pedestals, 6, "all pedestals")
-		t.eq(rules.apply(base, "pocket", "4", 45000, 900), nil, "tier cap")
-		t.eq(rules.apply(base, "pedestal", "7", 45000, 900), nil, "pedestal cap")
+		t.eq(rules.apply(base, "pocket", "4", 30750, 570), nil, "tier cap")
+		t.eq(rules.apply(base, "pedestal", "7", 30750, 570), nil, "pedestal cap")
 		for _, id in ps.Themes do
 			local styled =
 				rules.apply({ realm = { theme = if id == "western" then "fantasy" else "western" } }, "theme", id, 0, 0)
@@ -157,8 +161,10 @@ return function(t: any)
 		ready = true
 		loaded(player)
 		local initial = encoded
-		profile.coins = 2000
-		profile.stash.scrap_metal = 40
+		t.eq(ps.decode(initial).theme, ps.fixture(1).theme, "slot theme")
+		t.check(not ps.decode(initial).stations.stash, "Stash starts locked")
+		profile.coins = 1500
+		profile.stash.scrap_metal = 30
 		root.Position = vec.new(100, 0, 0)
 		act("station", "stash")
 		root.Position = vec.zero
@@ -166,25 +172,26 @@ return function(t: any)
 		act("color", "fake")
 		act("pocket", "3")
 		act("pedestal", "2")
-		profile.coins = 1999
+		profile.coins = 1499
 		act("station", "stash")
-		t.eq(profile.stash.scrap_metal, 40, "no material charged")
-		profile.coins = 2000
-		profile.stash.scrap_metal = 39
+		t.eq(profile.stash.scrap_metal, 30, "no material charged")
+		profile.coins = 1500
+		profile.stash.scrap_metal = 29
 		act("station", "stash")
-		t.eq(profile.coins, 2000, "no Credits charged")
+		t.eq(profile.coins, 1500, "no Credits charged")
 		t.eq(saves, 0, "no rejection saves")
 		t.eq(encoded, initial, "unchanged")
-		profile.stash.scrap_metal = 40
+		profile.stash.scrap_metal = 30
 		act("station", "stash")
 		t.eq(saves, 1, "one save even during reentry")
 		t.eq(profile.coins, 0, "charged once")
 		t.eq(profile.stash.scrap_metal, nil, "spent stack")
+		t.eq(ps.decode(encoded).theme, ps.fixture(1).theme, "purchase preserves slot theme")
 		t.eq(ps.decode(encoded).stations.stash, true, "station replicated")
 		act("theme", "fantasy")
-		act("color", "horror")
+		act("color", "western")
 		t.eq(saves, 3, "free styling saves once each")
-		t.eq(ps.decode(encoded).color, ps.DefaultColor.horror, "palette")
+		t.eq(ps.decode(encoded).color, ps.DefaultColor.western, "palette")
 		t.eq(ps.decode(encoded).theme, "fantasy", "theme")
 		t.check(#encoded <= 1024, "compact")
 		local saved = encoded

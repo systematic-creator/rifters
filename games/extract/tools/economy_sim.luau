@@ -1369,7 +1369,7 @@ function Sim.run(data: any, players: number, days: number, withMobs: boolean?, c
 			local balance = profile.coins
 			for _, upgrade in data.BaseRules.Upgrades do
 				if balance < upgrade.coins then
-					break
+					continue
 				end
 				balance -= upgrade.coins
 				realmSpend += upgrade.coins
