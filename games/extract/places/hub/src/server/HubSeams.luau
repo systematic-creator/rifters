@@ -53,7 +53,7 @@ end)()
 local FISSURE = Color3.fromRGB(34, 36, 44)
 local GLOW = Color3.fromRGB(64, 224, 204)
 local IRON = Color3.fromRGB(72, 74, 80)
-local PLANK = Color3.fromRGB(124, 88, 54)
+local PLANK = Color3.fromRGB(118, 86, 60)
 local PAD = Color3.fromRGB(92, 96, 106)
 
 export type Piece = {
