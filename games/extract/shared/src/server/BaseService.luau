@@ -42,7 +42,10 @@ end
 -- Called after RemoteArgs and the shared BaseAction throttle. The client never selects a pad.
 function BaseService.handle(player: Player, profile: any, request: any): string
 	local slot = player:GetAttribute("ex_plot_slot")
-	local pad = if type(slot) == "number" then pads[slot] else nil
+	if type(slot) ~= "number" then
+		return "Stand near your own Rift Anchor."
+	end
+	local pad = pads[slot]
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if
 		not pad
