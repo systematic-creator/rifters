@@ -217,6 +217,13 @@ function HubLandmarks.build(parent: Instance, districts: any?, seeds: { Seed }?)
 				* CFrame.Angles(math.rad(angles[1]), math.rad(angles[2]), math.rad(angles[3]))
 			p.Color = Color3.fromRGB(part.color[1], part.color[2], part.color[3])
 			p.Material = (Enum.Material :: any)[part.material] or Enum.Material.SmoothPlastic
+			-- Apply the hub finishes to both shared seeds and offline previews.
+			if entry.seed.id == "neon_spire_seed" and part.name == "BeaconTip" then
+				p.Color = Color3.fromRGB(83, 93, 114)
+				p.Material = Enum.Material.SmoothPlastic
+			elseif entry.seed.id == "hollow_lane_seed" and part.name == "Lamp" then
+				p.Color = Color3.fromRGB(255, 200, 140)
+			end
 			if part.shape then
 				(p :: Part).Shape = (Enum.PartType :: any)[part.shape] or Enum.PartType.Block
 			end
