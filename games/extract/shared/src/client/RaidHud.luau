@@ -819,7 +819,7 @@ function RaidHud.start()
 				string.format("%s%02d:%02d", if phase == "deploying" then "In " else "", left // 60, left % 60)
 			timerLabel.TextColor3 = if phase == "raid" and left < 60 then Ui.Colors.Danger else Ui.Colors.Text
 		else
-			timerLabel.Text = phase
+			timerLabel.Text = if phase == "waiting" then "Waiting" elseif phase == "ended" then "Raid ended" else "--:--"
 		end
 		local battery = player:GetAttribute("Battery")
 		local frac = if type(battery) == "number" then battery / Config.BatteryMaxSeconds else 0
