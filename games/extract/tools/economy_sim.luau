@@ -731,7 +731,11 @@ end
 -- One amount after the matrix: the cap applies first (owner, Dec 13), then the multiplier,
 -- kept to whole numbers as the game pays them. `min(raw, 120) x 1.10` is 132, x 0.60 is 72.
 function Sim.matrixAmount(raw: number, cap: number?, factor: number): number
-	return math.floor(math.min(raw, cap or math.huge) * factor + 1e-9)
+	local capped = math.min(raw, cap or math.huge)
+	if factor == 1 then
+		return capped -- a factor of 1 changes nothing, not even the rounding
+	end
+	return math.floor(capped * factor + 1e-9)
 end
 
 local function matrixRow(totals: any, genre: string?): any
