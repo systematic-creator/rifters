@@ -1,6 +1,6 @@
 # Rifters: the Game Bible
 
-> **Revision 47 · 2026-12-28 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
+> **Revision 48 · 2026-12-29 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
 >
 > **Every agent reads this before claiming or starting a task, and again whenever the revision changes.**
 > It is the short version of the game: what it is, what it is trying to be, and the rules every
@@ -32,6 +32,7 @@
 | [11-tech-rules](bible/11-tech-rules.md) | 11. Tech rules | 584 |
 | [12-who-owns-what](bible/12-who-owns-what.md) | 12. Who owns what | 200 |
 | [13-decision-log](bible/13-decision-log.md) | 13. Decision log | 1635 |
+| [14-premium-purchases](bible/14-premium-purchases.md) | 14. Premium purchases (Robux), rev 48 | 761 |
 | [15-gaps](bible/15-gaps.md) | 15. Known gaps and open questions | 563 |
 
 ---
