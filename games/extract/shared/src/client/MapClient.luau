@@ -27,6 +27,7 @@ local MapView = require(Shared:WaitForChild("MapView"))
 local RiftChallenges = require(Shared:WaitForChild("RiftChallenges"))
 local Markers = require(Shared:WaitForChild("Markers"))
 local SafeArea = require(Shared:WaitForChild("SafeArea"))
+local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local InputMode = require(Shared:WaitForChild("InputMode"))
 
 local Device = require(script.Parent.Device)
@@ -392,12 +393,12 @@ function MapClient.start(raidHud: ScreenGui?)
 	Ui.corner(full, 12)
 	local fullLayer = Ui.make("Frame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(0, 36),
-		Size = UDim2.new(1, 0, 1, -36),
+		Position = UDim2.fromOffset(0, UiTheme.Touch + 8),
+		Size = UDim2.new(1, 0, 1, -UiTheme.Touch - 8),
 		ZIndex = 11,
 		Parent = full,
 	})
-	local title = Ui.label(full, "Map", UDim2.new(1, -120, 0, 28), {
+	local title = Ui.label(full, "Map", UDim2.new(1, -120, 0, UiTheme.Touch), {
 		Position = UDim2.fromOffset(12, 4),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 12,
@@ -437,7 +438,7 @@ function MapClient.start(raidHud: ScreenGui?)
 			openFull()
 		end
 	end
-	closeBtn = Ui.button(full, "Close", UDim2.fromOffset(96, 30), closeFull)
+	closeBtn = Ui.button(full, "Close", UDim2.fromOffset(96, UiTheme.Touch), closeFull)
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
 	closeBtn.Position = UDim2.new(1, -8, 0, 4)
 	closeBtn.ZIndex = 12
