@@ -166,6 +166,10 @@ function QuestTracker.model(attr: any, opts: Options?): TrackerModel
 		local color = colorFor(c, status, o)
 		table.insert(lines, { text = title, color = color, key = e.key, status = status })
 		local detail = `{e.progress}/{e.count} · {DETAIL[status]}`
+		-- OT-383: an active hunted contract leads with the warning, so a phone's cut-off keeps it
+		if status == "active" and c and c.warn == "hunted" then
+			detail = `Hunted · {detail}`
+		end
 		if c and o.recOf then
 			local rec, warn = o.recOf(c)
 			if rec then
