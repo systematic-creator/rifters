@@ -1087,14 +1087,14 @@
       "uploadedAt": "2026-12-04"
     },
     {
-      "id": 9116239118,
+      "id": 125992883211342,
       "kind": "sound",
-      "source": "Roblox library",
-      "license": "Pro Sound Effects via Roblox Creator Store; free for use in Roblox experiences",
-      "file": "shared/src/shared/Sounds.luau",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/clown_laugh.ogg",
       "registry": "Sounds",
       "key": "clown_laugh",
-      "provider": "Pro Sound Effects"
+      "uploadedAt": "2026-12-28"
     },
     {
       "id": 101875674023220,
@@ -1137,14 +1137,14 @@
       "uploadedAt": "2026-12-06"
     },
     {
-      "id": 9117044359,
+      "id": 105928890048426,
       "kind": "sound",
-      "source": "Roblox library",
-      "license": "Pro Sound Effects via Roblox Creator Store; free for use in Roblox experiences",
-      "file": "shared/src/shared/Sounds.luau",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/doll_music_box.ogg",
       "registry": "Sounds",
       "key": "doll_music_box",
-      "provider": "Pro Sound Effects"
+      "uploadedAt": "2026-12-28"
     },
     {
       "id": 9114135682,
@@ -1167,14 +1167,14 @@
       "uploadedAt": "2026-12-04"
     },
     {
-      "id": 9117060548,
+      "id": 119205885692615,
       "kind": "sound",
-      "source": "Roblox library",
-      "license": "Pro Sound Effects via Roblox Creator Store; free for use in Roblox experiences",
-      "file": "shared/src/shared/Sounds.luau",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/extract_beep.ogg",
       "registry": "Sounds",
       "key": "extract_beep",
-      "provider": "Pro Sound Effects"
+      "uploadedAt": "2026-12-28"
     },
     {
       "id": 75504976120482,
@@ -1487,14 +1487,14 @@
       "uploadedAt": "2026-12-06"
     },
     {
-      "id": 9113260699,
+      "id": 120241384024301,
       "kind": "sound",
-      "source": "Roblox library",
-      "license": "Pro Sound Effects via Roblox Creator Store; free for use in Roblox experiences",
-      "file": "shared/src/shared/Sounds.luau",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/pickup.ogg",
       "registry": "Sounds",
       "key": "pickup",
-      "provider": "Pro Sound Effects"
+      "uploadedAt": "2026-12-28"
     },
     {
       "id": 80781709023600,
@@ -2259,6 +2259,136 @@
       "imageId": 90089577427098,
       "sha256": "d3710e50d841e5c2f4fdbd647dd611b10b64d40e7da70097dcc086ef48591c5b",
       "uploadedAt": "2026-12-07T00:20:55Z"
+    },
+    {
+      "id": 80991447853500,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/shade_swipe.ogg",
+      "registry": "Sounds",
+      "key": "shade_swipe",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 84711415372643,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_coyote_idle.ogg",
+      "registry": "Sounds",
+      "key": "mob_coyote_idle",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 76799668995804,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_husk_idle.ogg",
+      "registry": "Sounds",
+      "key": "mob_husk_idle",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 107727227039626,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_canid_hurt.ogg",
+      "registry": "Sounds",
+      "key": "mob_canid_hurt",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 116920458133546,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_canid_death.ogg",
+      "registry": "Sounds",
+      "key": "mob_canid_death",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 98584433941469,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_humanoid_hurt.ogg",
+      "registry": "Sounds",
+      "key": "mob_humanoid_hurt",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 83311557068230,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_humanoid_death.ogg",
+      "registry": "Sounds",
+      "key": "mob_humanoid_death",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 123652229531284,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_pest_hurt.ogg",
+      "registry": "Sounds",
+      "key": "mob_pest_hurt",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 100183097565316,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_pest_death.ogg",
+      "registry": "Sounds",
+      "key": "mob_pest_death",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 109048564945492,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_plant_hurt.ogg",
+      "registry": "Sounds",
+      "key": "mob_plant_hurt",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 73132102662327,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_plant_death.ogg",
+      "registry": "Sounds",
+      "key": "mob_plant_death",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 95500497072204,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_wisp_hurt.ogg",
+      "registry": "Sounds",
+      "key": "mob_wisp_hurt",
+      "uploadedAt": "2026-12-28"
+    },
+    {
+      "id": 89549801835154,
+      "kind": "sound",
+      "source": "generated",
+      "license": "CC0-1.0",
+      "file": "art/sfx/mob_wisp_death.ogg",
+      "registry": "Sounds",
+      "key": "mob_wisp_death",
+      "uploadedAt": "2026-12-28"
     }
   ]
 }

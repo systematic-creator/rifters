@@ -47,7 +47,7 @@ return {
 	sounds = {
 		idle = "mob_wisp_hum",
 		attack = "mob_wisp_pop",
-		hurt = "mob_hit",
-		death = "mob_death",
+		hurt = "mob_wisp_hurt",
+		death = "mob_wisp_death",
 	},
 }
