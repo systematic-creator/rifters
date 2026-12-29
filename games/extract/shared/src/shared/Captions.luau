@@ -3,7 +3,8 @@
 -- requires, tested offline. client/CaptionsHud.luau watches for the sounds the player already
 -- hears (the same Sounds keys; no new remote) and shows one short line at a time.
 --   * Only critical cues are captioned: a chase starting, the extract countdown and finish, a
---     trap snapping, a low flashlight battery and a door slammed by a killer.
+--     boss blink, a trap arming and snapping, a Shade flicker, a low flashlight battery and a
+--     door slammed by a killer.
 --   * Lines are short, plain and never gory. Each shows for 1.5 to 2.5 seconds; a new cue
 --     replaces the line on screen, and the same cue again only extends it.
 --   * A 3D sound is captioned only when the player could hear it (inside its roll-off).
@@ -23,6 +24,9 @@ Captions.Cues = table.freeze({
 	chase_drums = table.freeze({ text = "[Chase] Something is after you", seconds = 2.5 }),
 	extract_beep = table.freeze({ text = "[Beeping] Extracting, stay in the zone", seconds = 1.5 }),
 	extract_done = table.freeze({ text = "[Chime] Extracted", seconds = 2 }),
+	bride_blink = table.freeze({ text = "[Shimmer] Phantom Bride blink", seconds = 2 }),
+	trap_arm = table.freeze({ text = "[Click] A trap is armed nearby", seconds = 2 }),
+	shade_flicker = table.freeze({ text = "[Flicker] The Shade noticed a light", seconds = 2 }),
 	trap_snap = table.freeze({ text = "[Snap] A trap closes nearby", seconds = 2 }),
 	battery_low = table.freeze({ text = "[Click] Flashlight battery low", seconds = 2.5 }),
 	door_slam = table.freeze({ text = "[Slam] A door is forced open", seconds = 2 }),
