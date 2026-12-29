@@ -53,6 +53,7 @@ Task: OT-NNN
 - **In-game verification:** Device, Dev/live build or revision, flows tried and observed results.
 - **Not tested and why:** Name any command or in-game scenario you couldn't run, including phone checks.
   Say why (for example, no Dev place or waiting for a publish).
+- **Checks skipped:** (required) List every check you did not run, such as the phone or Xbox playtest or the rojo build, or write "none".
 
 - **Visual evidence:** For visual changes, attach the affected spawn and hub-stage shots
   (or say why capture was unavailable). Label them with revision, place, stage and
