@@ -36,6 +36,8 @@ export type Row = {
 	kind: string, -- "header" | "contract" | "empty" | "caps"
 	text: string,
 	detail: string?,
+	story: string?,
+	warning: string?,
 	key: string?,
 	faction: string?,
 	actions: { string }?,
@@ -109,7 +111,13 @@ function ContractBoard.rows(view: any, tab: string, factionId: string?, levels: 
 		end)
 		return out
 	end
-	local function withLevels(row: Row, card: any)
+	local function addCardInfo(row: Row, card: any)
+		if type(card.story) == "string" and card.story ~= "" then
+			row.story = card.story
+		end
+		if card.warn == "hunted" then
+			row.warning = "You will be hunted"
+		end
 		if levels then
 			row.rec, row.chip, row.chipColor = levels(card)
 		end
@@ -125,7 +133,7 @@ function ContractBoard.rows(view: any, tab: string, factionId: string?, levels: 
 			faction = card.faction,
 			actions = ContractBoard.actions(card),
 		})
-		withLevels(rows[#rows], card)
+		addCardInfo(rows[#rows], card)
 	end
 	if #held == 0 then
 		table.insert(rows, { kind = "empty", text = "None yet. Accept one below, then raid to finish it." })
@@ -140,7 +148,7 @@ function ContractBoard.rows(view: any, tab: string, factionId: string?, levels: 
 			faction = card.faction,
 			actions = ContractBoard.actions(card),
 		})
-		withLevels(rows[#rows], card)
+		addCardInfo(rows[#rows], card)
 	end
 	if #posted == 0 then
 		table.insert(rows, {
@@ -232,9 +240,14 @@ function ContractBoard.fill(
 			ui.minText(l, min)
 		elseif row.kind == "contract" then
 			local actions: { string } = row.actions or {}
+			-- Allow 24 px per wrapped line at the console text floor (18), with
+			-- room for word breaks across the panel. A 140-character story gets five lines.
+			local warningHeight = if row.warning then 24 else 0
+			local storyHeight = if row.story then 24 * math.ceil(#row.story / 28) else 0
+			local actionY = 52 + warningHeight + storyHeight
 			local frame = ui.make("Frame", {
 				Name = "Contract_" .. tostring(row.key),
-				Size = UDim2.new(1, -8, 0, if #actions > 0 then 52 + touch else 52),
+				Size = UDim2.new(1, -8, 0, actionY + (if #actions > 0 then touch else 0)),
 				BackgroundTransparency = 1,
 				LayoutOrder = order,
 				Parent = list,
@@ -271,6 +284,22 @@ function ContractBoard.fill(
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			})
 			ui.minText(detail, min)
+			local function wrapped(labelName: string, text: string, y: number, height: number, color: Color3)
+				local label = ui.label(frame, text, UDim2.new(1, 0, 0, height), {
+					Name = labelName,
+					Position = UDim2.fromOffset(0, y),
+					TextColor3 = color,
+					TextWrapped = true,
+					TextXAlignment = Enum.TextXAlignment.Left,
+				})
+				ui.minText(label, min)
+			end
+			if row.warning then
+				wrapped("Warning", row.warning, 48, warningHeight, ui.Colors.Warn)
+			end
+			if row.story then
+				wrapped("Story", row.story, 48 + warningHeight, storyHeight, ui.Colors.Dim)
+			end
 			local width = 1 / math.max(1, #actions)
 			for i, action in actions do
 				local key = row.key :: string
@@ -283,7 +312,7 @@ function ContractBoard.fill(
 					end
 				)
 				b.Name = "Action_" .. action
-				b.Position = UDim2.new((i - 1) * width, 0, 0, 52)
+				b.Position = UDim2.new((i - 1) * width, 0, 0, actionY)
 				ui.minText(b, min)
 				if action == "claim" or action == "accept" then
 					-- the one primary action on the row (ui-style section 3): Go fill, Ink text
