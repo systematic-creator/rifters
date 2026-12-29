@@ -83,12 +83,19 @@ function TitleNotice.textFor(title: Title): string
 end
 
 -- Notice lines for titles, capped at MaxLines so several at once stay a few lines.
+-- Past the cap the last line counts every title not named above it, so no unlock
+-- is silently dropped from the notice.
 function TitleNotice.linesFor(titles: { Title }): { string }
 	local lines: { string } = {}
-	for _, title in titles do
-		if #lines >= TitleNotice.MaxLines then
-			break
+	if #titles > TitleNotice.MaxLines then
+		local named = TitleNotice.MaxLines - 1
+		for i = 1, named do
+			table.insert(lines, TitleNotice.textFor(titles[i]))
 		end
+		table.insert(lines, `+{#titles - named} more titles unlocked`)
+		return lines
+	end
+	for _, title in titles do
 		table.insert(lines, TitleNotice.textFor(title))
 	end
 	return lines
@@ -136,45 +143,43 @@ function TitleNotice.newState(): State
 	return { skillsSeen = false, characterSeen = false, seen = {} }
 end
 
-local function linesOrNil(state: State, newly: { Title }, mode: string): { string }?
-	-- Always record what is unlocked, even while Off, so turning popups back on later
-	-- never replays a title that unlocked while muted (same rule as HubLevelCard).
-	for _, title in newly do
-		state.seen[title.id] = true
+-- Titles in `unlocked` that were not seen before, recorded as seen. Recording
+-- always happens, even while Off, so turning popups back on later never replays
+-- a title that unlocked while muted (same rule as HubLevelCard).
+local function recordNewly(state: State, unlocked: { Title }): { Title }
+	local newly: { Title } = {}
+	for _, title in unlocked do
+		if not state.seen[title.id] then
+			state.seen[title.id] = true
+			table.insert(newly, title)
+		end
 	end
+	return newly
+end
+
+local function linesOrNil(newly: { Title }, mode: string): { string }?
 	if mode == "Off" or #newly == 0 then
 		return nil
 	end
 	return TitleNotice.linesFor(newly)
 end
 
--- Records a skill-attribute read. The first read only records the skill and every-skill
--- titles already unlocked; later reads return the notice lines for newly unlocked ones.
-function TitleNotice.observeSkills(state: State, skills: any, popups: any): (State, { string }?)
+local function stepSkills(state: State, skills: any): { Title }
 	local unlocked = TitleNotice.unlockedFor(skills, nil)
 	if not state.skillsSeen then
 		state.skillsSeen = true
 		for _, title in unlocked do
 			state.seen[title.id] = true
 		end
-		return state, nil
+		return {}
 	end
-	local newly: { Title } = {}
-	for _, title in unlocked do
-		if not state.seen[title.id] then
-			table.insert(newly, title)
-		end
-	end
-	return state, linesOrNil(state, newly, TitleNotice.normalizeMode(popups))
+	return recordNewly(state, unlocked)
 end
 
--- Records a character level (a raw level or a HubState-like table). The first level only
--- records the character titles already unlocked; a missing or malformed level is ignored
--- and leaves the baseline untouched, so the first real HubState still counts as first.
-function TitleNotice.observeCharacter(state: State, character: any, popups: any): (State, { string }?)
+local function stepCharacter(state: State, character: any): { Title }
 	local level = TitleNotice.cleanCharacterLevel(character)
 	if level == nil then
-		return state, nil
+		return {}
 	end
 	local unlocked = Titles.unlocked({}, level)
 	if not state.characterSeen then
@@ -182,38 +187,37 @@ function TitleNotice.observeCharacter(state: State, character: any, popups: any)
 		for _, title in unlocked do
 			state.seen[title.id] = true
 		end
-		return state, nil
+		return {}
 	end
-	local newly: { Title } = {}
-	for _, title in unlocked do
-		if not state.seen[title.id] then
-			table.insert(newly, title)
-		end
-	end
-	return state, linesOrNil(state, newly, TitleNotice.normalizeMode(popups))
+	return recordNewly(state, unlocked)
+end
+
+-- Records a skill-attribute read. The first read only records the skill and every-skill
+-- titles already unlocked; later reads return the notice lines for newly unlocked ones.
+function TitleNotice.observeSkills(state: State, skills: any, popups: any): (State, { string }?)
+	return state, linesOrNil(stepSkills(state, skills), TitleNotice.normalizeMode(popups))
+end
+
+-- Records a character level (a raw level or a HubState-like table). The first level only
+-- records the character titles already unlocked; a missing or malformed level is ignored
+-- and leaves the baseline untouched, so the first real HubState still counts as first.
+function TitleNotice.observeCharacter(state: State, character: any, popups: any): (State, { string }?)
+	return state, linesOrNil(stepCharacter(state, character), TitleNotice.normalizeMode(popups))
 end
 
 -- Records one combined read of skills and character level: each side baselines on its own
--- first read, and the notice lines from both sides are merged and capped at MaxLines.
+-- first read, and the titles from both sides are counted together before the notice is
+-- built, so the overflow line counts every title not named above it on either side.
 function TitleNotice.observe(state: State?, skills: any, character: any, popups: any): (State, { string }?)
 	local current = state or TitleNotice.newState()
-	local _, skillLines = TitleNotice.observeSkills(current, skills, popups)
-	local _, characterLines = TitleNotice.observeCharacter(current, character, popups)
-	local lines: { string } = {}
-	if skillLines then
-		for _, line in skillLines do
-			table.insert(lines, line)
-		end
+	local newly: { Title } = {}
+	for _, title in stepSkills(current, skills) do
+		table.insert(newly, title)
 	end
-	if characterLines then
-		for _, line in characterLines do
-			if #lines >= TitleNotice.MaxLines then
-				break
-			end
-			table.insert(lines, line)
-		end
+	for _, title in stepCharacter(current, character) do
+		table.insert(newly, title)
 	end
-	return current, if #lines > 0 then lines else nil
+	return current, linesOrNil(newly, TitleNotice.normalizeMode(popups))
 end
 
 return table.freeze(TitleNotice)
