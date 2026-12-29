@@ -11,9 +11,9 @@ Zones.forPoint = HubDistricts.forPoint
 
 local offsets: { [string]: { number } } = {
 	cartoon = { 24, 8, 18 },
-	horror = { -6, 8, 12 },
+	horror = { -3, 8, 12 },
 	fantasy = { 18, 12, 4 },
-	western = { 24, 10, -6 },
+	western = { 16, 10, -2 },
 	postapoc = { 14, 8, 2 },
 	scifi = { 0, 12, 20 },
 	cyberpunk = { 16, 0, 22 },
