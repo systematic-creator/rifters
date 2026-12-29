@@ -332,6 +332,9 @@ function RiftChallengeServer.start(manifest: any, worldFolder: Instance)
 			end,
 			isLit = Flashlight.isOn,
 			damagePlayer = function(player: Player, amount: number, killerName: string)
+				if player:GetAttribute("Dodging") == true then
+					return
+				end
 				local humanoid = Zones.humanoidOf(player)
 				if Movement.active(player) and humanoid and humanoid.Health > 0 then
 					humanoid:TakeDamage(amount)

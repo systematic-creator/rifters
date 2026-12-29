@@ -890,6 +890,9 @@ function RaidManager.start(manifest: any, build: (Folder, any) -> ())
 		table.insert(patrol, p.Position)
 	end
 	local function damagePlayer(player: Player, amount: number, killerName: string)
+		if player:GetAttribute("Dodging") == true then
+			return
+		end
 		local r = raiders[player]
 		local humanoid = Zones.humanoidOf(player)
 		if r and r.state == "alive" and humanoid and humanoid.Health > 0 then
@@ -1051,6 +1054,9 @@ function RaidManager.start(manifest: any, build: (Folder, any) -> ())
 
 	-- The only path for mob damage: clamped at Config.Mobs.PlayerHealthFloor (15).
 	local function damagePlayerByMob(player: Player, amount: number, mobName: string)
+		if player:GetAttribute("Dodging") == true then
+			return
+		end
 		local r = raiders[player]
 		local humanoid = Zones.humanoidOf(player)
 		if raidActive() and r and r.state == "alive" and humanoid and humanoid.Health > 0 then
