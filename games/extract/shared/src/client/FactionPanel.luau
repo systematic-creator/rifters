@@ -277,7 +277,11 @@ local function showShop(f: any, list: ScrollingFrame)
 	})
 	Ui.chip(
 		header,
-		if f.nextTierCp then `Next rank at {f.nextTierCp} FP` else "Max rank",
+		if f.nextTierCp
+			then if type(f.cpTotal) == "number"
+				then `Next rank in {math.max(0, f.nextTierCp - f.cpTotal)} FP`
+				else `Next rank at {f.nextTierCp} FP`
+			else "Max rank",
 		UDim2.fromScale(0.49, 1),
 		{ Position = UDim2.fromScale(0.51, 0) }
 	)
@@ -585,8 +589,8 @@ function FactionPanel.render(f: any, ctx: any)
 	local next = f.nextTierCp
 	local progress = if next and next > 0 then f.cpTotal / next else 1
 	local detail = if next
-		then `{f.cpTotal} / {next} lifetime FP to next tier`
-		else `{f.cpTotal} lifetime FP · Max tier`
+		then `{f.cpTotal} / {next} lifetime FP to next rank`
+		else `{f.cpTotal} lifetime FP · Max rank`
 	label(standing, detail, 49, 17, PAD, Ui.Colors.Warn, false)
 	bar(standing, 68, progress)
 
