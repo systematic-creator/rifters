@@ -1,10 +1,10 @@
 # Rifters spec 04: Progression
 
 **Status:** Draft, awaiting owner sign-off
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 55, decisions D1 to D313
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 55, decisions D1 to D315
 **Scope:** Character level cap 100 and the XP curve above 50, mixed character XP, stat points and the prestige point-gain scaling, skill cap 100 and the skill curve after 50, Combat skill gear gating, Stealth XP, basic hits and class resources, active slots at level 1, Vanish as a skill, prestige bonuses as they touch progression, the post-extraction readout, and the class explanation with skill previews.
 
-*Sources: D38, D39, D42, D60, D64, D90, D142, D169, D170, D171, D174, D175, D190, D196, D198, D199, D200, D203, D204, D208, D243, D266, D267, D289, D297, D302, D309, D310, D313; quick fixes 2, 4 and 5; [spec 03](03-personal-realm-and-prestige.md) (approved); [research 08](../research/08-progression-levels-and-skills.md); [research 22](../research/22-universal-tag-registry.md); [research 23](../research/23-codex-bestiary-glossary-lore.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
+*Sources: D38, D39, D42, D60, D64, D90, D142, D169, D170, D171, D174, D175, D190, D196, D198, D199, D200, D203, D204, D208, D243, D266, D267, D289, D297, D302, D309, D310, D313, D314, D315; quick fixes 2, 4 and 5; [spec 03](03-personal-realm-and-prestige.md) (approved); [research 08](../research/08-progression-levels-and-skills.md); [research 22](../research/22-universal-tag-registry.md); [research 23](../research/23-codex-bestiary-glossary-lore.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
 
 ## Reading guide
 
@@ -72,17 +72,21 @@ Proposed mix, from research 08 §3, tuned so a steady successful raid still give
 - Existing characters receive the points their current level has earned on first load after the change.
 - Combined caps stay: damage +15% (+25% against mobs, D232), health +15, stamina +25%, search time −25%, cooldowns −20%.
 
-**Prestige [fixed, owner decision D310]:** stat points and opened passive slots reset with the level, and each prestige rank, up to the 5th, raises stat and skill point gain per level. Both rules are the owner's own decision, not lead defaults. The size of the increase is not decided: **+10% per rank, so +50% at rank 5, is a lead default proposal** (*lead interpretation, pending owner change*, spec 03 §10.4). Existing stat caps and power caps stay unchanged. Fractional points accumulate, so totals are deterministic. Skill points are the Rift Shards earned per level (D42).
+**Prestige [fixed, owner decision D310]:** stat points and opened passive slots reset with the level, and each prestige rank, up to the 5th, raises stat and skill point gain per level. Both rules are the owner's own decision, not lead defaults. The size is an owner decision [fixed, D315]: **+25% at rank 1** and **+100% at rank 5**. *Lead default:* **+45% at rank 2, +65% at rank 3 and +85% at rank 4**. This replaces the earlier +10% per rank lead default. The owner's reason: a big long-term incentive, and high-prestige players act as visible aspiration for others. Existing stat caps and power caps stay unchanged. Fractional points accumulate, so totals are deterministic. Skill points are the Rift Shards earned per level (D42).
 
-| Rank | 2-point class, total at 100 | 3-point class, total at 100 | Skill points at 100 |
-| --- | --- | --- | --- |
-| 0 | 198 | 297 | 99 |
-| 1 | 217 | 326 | 108 |
-| 3 | 257 | 386 | 128 |
-| 5 | 297 | 445 | 148 |
+| Rank | Gain per level | 2-point class, total at 100 | 3-point class, total at 100 | Skill points at 100 |
+| --- | --- | --- | --- | --- |
+| 0 | base | 198 | 297 | 99 |
+| 1 | +25% (D315) | 247 | 371 | 123 |
+| 2 | +45% (lead default) | 287 | 430 | 143 |
+| 3 | +65% (lead default) | 326 | 490 | 163 |
+| 4 | +85% (lead default) | 366 | 549 | 183 |
+| 5 | +100% (D315) | 396 | 594 | 198 |
 
 - Passive slots reopen at current levels 5, 15, 25 and 35 (D175). Passives stay owned and are unequipped while their slot is closed.
-- More points reach the same caps sooner and never raise them. Whether rank 5 point totals make caps trivial is **[sim]**.
+- More points reach the same caps sooner and never raise them.
+- **Risk:** prestiged players reach the existing stat caps much faster. At rank 5 a player earns twice the points per level, so a rank 5 player reaches at level 100 what a rank 0 player of a 2-point class would need about twice the levels for, and the combined caps (damage, health, stamina, search time, cooldowns) bind earlier in the climb. The caps still hold, so the gap between a capped rank 5 player and a capped rank 0 player stays bounded, but the climb to the caps is much shorter. How early each cap is reached is **[sim]**.
+- **Visible prestige rank marker (lead default):** show the prestige rank as a small badge on the nameplate and in the hub player list, plus an optional cosmetic (for example a rank-colored nameplate trim), so other players can see the rank and high-prestige players work as visible aspiration. It is cosmetic only, gives no power, and uses no invented asset IDs. See Q7.
 
 ## 5. Skills: cap 100 and the curve
 
@@ -220,6 +224,12 @@ The spec text follows option A in each case.
 - A. No; already wielded gear stays wieldable, and the gate applies to new equips (recommended). Matches D302.
 - B. Yes; gear above the Combat level is unequipped on the next hub visit.
 
+### Q7. Should prestige rank be visible to other players?
+
+- A. Yes: a small nameplate badge showing the rank, plus an optional cosmetic trim (recommended, lead default). Makes high-prestige players visible aspiration, with no power.
+- B. Badge only, no extra cosmetic.
+- C. No visible marker; rank shows only on the player's own Character Menu.
+
 ### Q6. Sign off the progression spec?
 
 - A. Approve with these answers (recommended).
@@ -248,9 +258,10 @@ The spec text follows option A in each case.
 | D289 level cap 100 | §2 |
 | D302 converted gear stays wieldable | §6 |
 | D310 prestige point reset and scaling | §4 |
+| D315 point gain +25% at rank 1 to +100% at rank 5 | §4 |
 | D313 prestige bonuses | §11 |
 
-No conflict with D1 to D313 was found. Research 08's skill curve, which flattened after 35, gives way to D198. Its proposal to remove Combat gear requirements gives way to D199. Its base tier 5 prestige gives way to D203.
+No conflict with D1 to D315 was found. Research 08's skill curve, which flattened after 35, gives way to D198. Its proposal to remove Combat gear requirements gives way to D199. Its base tier 5 prestige gives way to D203.
 
 ## 16. Proposed listings (not posted)
 
