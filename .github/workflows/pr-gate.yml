@@ -94,13 +94,45 @@ jobs:
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python3 studio/tools/check_test_guard.py --base "$PR_BASE_SHA" --event "$GITHUB_EVENT_PATH"
-      - name: Require graph, budgets, clipping, economy sim
+      - name: Require graph, budgets, clipping
         run: |
           set -euo pipefail
-          for t in require_graph hub_budget map_budget hub_clipping economy_sim; do
+          for t in require_graph hub_budget map_budget hub_clipping; do
             echo "== $t"
             lune run "games/extract/tools/$t.luau"
           done
+      # Same classifier as studio/tools/pre_pr.sh. Only an explicit skip on a pull
+      # request skips the sim; other events and any classification error run it.
+      - name: Economy sim classification
+        id: economy
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -uo pipefail
+          run_sim=true
+          if [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then
+            base="${PR_BASE_SHA:-}"
+            if git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main; then
+              base=origin/main
+            fi
+            if [ -n "$base" ]; then
+              econ_status=0
+              econ_msg=$(python3 studio/tools/economy_sim_needed.py --base "$base" 2>&1) || econ_status=$?
+              printf '%s\n' "$econ_msg"
+              if [ "$econ_status" = 10 ]; then
+                run_sim=false
+              fi
+            else
+              echo "economy sim: base unavailable; running it"
+            fi
+          else
+            echo "economy sim: not a pull request; running it"
+          fi
+          echo "run_sim=$run_sim" >> "$GITHUB_OUTPUT"
+      - name: Economy sim
+        if: steps.economy.outputs.run_sim != 'false'
+        run: lune run games/extract/tools/economy_sim.luau
       - name: Python tool tests
         run: python3 -m unittest discover -s studio/tools -p 'test_*.py'
       - name: rojo build every place
