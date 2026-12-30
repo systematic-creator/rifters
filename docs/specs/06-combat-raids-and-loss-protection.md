@@ -1,0 +1,255 @@
+# Rifters spec 06: Combat, raids and loss protection
+
+**Status:** Approved provisionally by lead under owner overnight authority 2026-12-29; owner reviews in the morning
+**Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§19](#19-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §21.
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 58, decisions D1 to D342
+**Scope:** Rift Escalation overtime and collapse, extraction at collapse, the loss rules and loss protection (Safe Pocket, free Camp Kit, beginner loadout protection), damage and ambush limits, class strikes against elites, Vanish, dodge, boss tiers and knockdowns, boss difficulty judged by playtests, forced boss lures and the hunted objective, the shared mob limit, the first new enemies (the Warden and the Rust Junction mobs), Rift Challenges beside rare events, personal container loot, region tier enemy scaling, and the later free squad revive.
+
+*Sources: D18, D30, D35, D63, D67, D69, D70, D72, D78, D85, D86, D88, D89, D90, D98, D107, D108, D127, D130, D142, D143, D166, D168, D169, D170, D171, D175, D186, D187, D188, D189, D190, D221, D232, D233, D234, D235, D242, D243, D244, D245, D246, D247, D259, D264, D300, D303, D309, D318, D319, D323, D324, D325, D326, D327, D330, D332, D335, D336; [spec 03](03-personal-realm-and-prestige.md) (approved); [spec 04](04-progression.md) (approved); [spec 05](05-loot-gear-and-economy.md) (provisional); [research 02](../research/02-core-loop-and-raid-pacing.md); [research 03](../research/03-combat-classes-and-stealth.md); [research 04](../research/04-mobs-bosses-and-threats.md); [research 15](../research/15-social-party-and-pvp.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
+
+## Reading guide
+
+- **What changes for players:** overtime after the raid timer is a short 6-minute gamble, a player already extracting still gets out when the Rift collapses, the approved Safe Pocket, free Camp Kit and beginner loadout protection are built, fighting mobs and ambushing pay a little more, class strikes can hurt elites, bosses find players by exploration instead of forced lures, and Rust Junction gets its own region boss.
+- **Numbers:** every amount below is a proposal unless marked **[fixed]**. Amounts marked **[sim]** must be checked by the economy or encounter simulation before release (D297).
+- **Lead decision under owner authority** marks an answer the lead applied under D327. It stands until the owner changes it.
+- Code paths are relative to `games/extract/`. `shared/` means `shared/src/shared/`.
+- No asset IDs are introduced.
+
+## 1. Goals and scope
+
+**In scope:** the items in the scope line above.
+
+**Out of scope:** mixed character XP, skill curves, the Combat gear gate, class resources and the Vanish slot placement (spec 04, approved; Vanish is built by its G8 listing), gear drops, personal container roll rules and region tier reward tables (spec 05, provisional), rare event content and quest bosses (spec 8), the extraction readout (spec 9), control bindings and layouts (spec 10), and paid items of any kind (spec 11). Rifters launches as **co-op PvE** [fixed, D187]; nothing here adds player-versus-player damage.
+
+## 2. Raid clock, Rift Escalation and collapse
+
+- The standard raid stays **10 to 12 minutes** per map (D143). When the standard timer ends, the raid does not end: the Rift **escalates** (D169).
+- **Escalation overtime lasts 6 minutes with 3 tiers** [fixed, D188], adopted after testing. It replaces the 15 minutes and 5 tiers in code (`shared/RiftEscalation.luau`: `MaxTier = 5`, `CollapseSeconds = 900`).
+- Tier timing (research 02): tier 1 when the standard timer ends, tier 2 after 2 minutes, tier 3 after 4 minutes, collapse after 6 minutes. Each tier still adds **2 enemy levels** to newly spawned enemies and shifts drops toward rarer items. Speed, telegraphs and the knockdown loop never change.
+- The longest raid is about **18 minutes** on Lantern's Rest and **17 minutes** on Rust Lands, down from about 27 and 26.
+- **Warnings:** at 2 minutes and 1 minute before the standard timer ends; a countdown to collapse stays on screen through overtime, with warnings at 60 s and 30 s before collapse.
+- The deploy screen says: "Standard raid: 12 minutes. Optional Rift Escalation: up to 6 more minutes." (the map's own standard length is used).
+- Escalation loot stays inside the economy caps **[sim]**. Rift Challenges keep their current timing and still stop appearing before the end of the standard timer.
+- One raid timer per map: the Forest Cabin region's `raidSeconds` of 600 s follows the map's 720 s, and the 900 s fallback in `Config.luau` becomes 720 s (research 02, quick fix 36).
+
+## 3. Extraction at collapse
+
+- **An extraction countdown that has already started still finishes when the Rift collapses** [fixed, D189]. The player extracts normally and banks everything carried.
+- A countdown that has not started by collapse does not start. Players still inside who are not extracting are lost to collapse, subject to the loss rules in §4.
+- Exits keep their current locks: 60 s for all exits, 150 s for the home rift, 15 s after use, and all locks lift in the last 120 s. The extraction countdown stays 10 s on registered maps.
+
+## 4. Loss rules and loss protection
+
+Full loss stays the default outside the approved protections (D63). No paid insurance and no paid revives.
+
+| Event | Levels 1 to 4 (current level) | Level 5 and up |
+| --- | --- | --- |
+| Successful extraction | Everything carried is banked | Everything carried is banked |
+| Death | Loadout brought in and the Safe Pocket item return; found loot is lost (D90) | Safe Pocket item only (D88) |
+| Disconnect or Rift collapse | Loadout brought in and the Safe Pocket item return; found loot is lost [fixed, D190] | Safe Pocket item only |
+| Leaving mid-raid | Safe Pocket item only (D127); see below | Safe Pocket item only |
+| Server shutdown | Current items returned (D18) | Current items returned (D18) |
+| Server crash | Last checkpoint, saved every 30 s (D18) | Last checkpoint (D18) |
+| Failed teleport | Loadout returned (D18) | Loadout returned (D18) |
+
+- **Beginner loadout protection** covers **levels 1 to 4** and ends at level 5 (D90). It also covers **disconnects and Rift collapse** [fixed, D190]. Loot found in the raid is still lost.
+- **Current level [fixed, D309]:** protection is judged by the **current character level**, so a prestiged player **regains beginner loadout protection at levels 1 to 4**. The owner accepted this.
+- An item that is both in the loadout and in the Safe Pocket returns once, never twice.
+- *Lead decision under owner authority (D337):* voluntary leaving mid-raid is **not** covered by beginner loadout protection, because D190 names disconnects and collapse only. Disconnect and voluntary leaving otherwise share one loss rule, and there is no safe quit and no reconnect window.
+- The deploy screen shows a small **Protected** badge while protection applies, and a toast says when it ends (D90). The deploy screen shows which items are protected; the loss screen shows what was lost and what was kept.
+- Each loss outcome is saved in the same profile write as the protected items and is idempotent, so a retry cannot duplicate items.
+
+### 4.1 Safe Pocket
+
+- A **1-slot Safe Pocket** keeps **one item** through death, MIA and leaving mid-raid [fixed, D63, D88, D127], for **everyone, always** (D78).
+- It takes **any item except legendaries and quest items** (D88). The player can **swap its item mid-raid**.
+- *Lead decision under owner authority (D338):* the pocket holds **one stack that occupies one inventory slot**, with the quantity shown. It is checkpointed after every swap.
+- The Safe Pocket is free and stays free (Bible 14).
+
+### 4.2 Free Camp Kit
+
+- **Every raid comes with a free Camp Kit** [fixed, D63], for everyone, always (D78). It holds a **crowbar, 2 bandages, 1 battery and 1 Zip Soda** (D89).
+- The player claims one free kit at the stash whenever there is **no weapon in the loadout** (D89). Kit items are worth 0 and cannot be sold or salvaged; they can be stored in the stash but never in the vault (D107).
+- Camp Kit items never count toward quest deliveries or loot-value XP, and give no Credits or FP.
+- The tutorial raid keeps the loot found and the Camp Kit (D117).
+
+## 5. Damage, ambush and power caps
+
+- **The combined damage cap is raised against mobs only** [fixed, D232]. *Lead interpretation in D232:* **+25% against mobs**; bosses, quest bosses and region bosses stay at **+15%**, and the damage-taken cap (−10% from bosses) is unchanged. Elites are a boss tier (D67), so elites keep +15%.
+- **Ambush damage has a separate limit of up to 1.75x**, outside the combined damage cap [fixed, D233]. Current values stay: mob ×1.5 (Wayfarer ×1.75), boss ×1.2 (Wayfarer ×1.3), never above 1.75.
+- Order of operations: weapon damage, combined bonuses (with the mob or boss cap), then crit or ambush, then the final weapon ceiling (110 a hit, under 899 per weapon, D51). If a crit and an ambush both apply, only the ambush multiplier is used (research 03).
+- Other combined caps stay: max health +15, stamina +25%, sprint speed +0, search time −25%, cooldowns −20%. Prestige combat bonuses (+1% per pick, 2% total, D313) count inside the caps.
+- Small combat bonuses never change boss speed, telegraphs or the knockdown loop.
+
+## 6. Class strikes, spells and elites
+
+- **Class strikes can hit elites, but not higher bosses** [fixed, D242]. **Class strikes, including spells, can hit elites** [fixed, D303].
+- D86's ban on damage spells against bosses still applies to **bosses, quest bosses and region bosses** (D303).
+- Today class strikes hit mobs only (`shared/ClassKits.luau`). Strikes on elites deal their normal strike damage and stun, count inside the caps in §5, and never skip a knockdown.
+- Basic hits build class resources as spec 04 §8 sets (D318).
+
+## 7. Vanish, dodge and stealth
+
+- **Vanish becomes a replaceable skill** that takes a skill slot, instead of a separate control [fixed, D243]. It sits in **active slot 3 by default**, replacing the third signature skill, can be swapped back, and can go in slots 1 to 3, not the Movement slot 4 [fixed, D319]. Spec 04 §10 holds the details, and its G8 listing builds it.
+- Vanish keeps its current rules: 2.5 s, 30 s cooldown; mobs forget the player for 4 s; a boss chase breaks for 2 s. Vanish ends when the player attacks or uses a damaging skill.
+- Dodge invulnerability is built (dodge i-frames block boss and mob hits); hazards still hurt.
+- Stealth stays optional for every class (D170). Stealth XP follows spec 04 §7.
+
+## 8. Boss tiers, knockdowns and squad health
+
+- Code still runs the flat loop for every boss: 3 knockouts of 20 s, final death on the fourth, respawn after 300 s (`shared/KillerKnockout.luau`). The approved tier rules replace it:
+  - **Elites** fall on the 1st knockdown at 750 base health or less, on the 2nd at 751 or more, and never revive (D69, D108). Elites come back after 5 minutes (D70, D142).
+  - **Bosses** revive once, **quest bosses** twice, **region bosses** three times (D69). They stay dead for the rest of the raid (D70, D142).
+  - **Bosses, quest bosses and region bosses** gain **+25% health per extra squad member** (D85): 1.00 / 1.25 / 1.50 / 1.75. Elites and mobs do not. Squad size is counted at deployment and never shrinks when a player leaves.
+- Knockout payouts in Credits and FP change with knockdown counts, so the economy simulation runs before release **[sim]**, and payout caps stay.
+- Quest bosses come later, as optional side-line finales (D259).
+
+## 9. Boss difficulty
+
+- **The numeric boss-difficulty target is dropped** [fixed, D234]: a maxed player no longer has to lose at least 90% of straight fights.
+- *Lead interpretation in D234:* boss difficulty is judged by **playtests on phone and Xbox**. Bosses still stay dangerous.
+- Research 03's time-to-kill ranges (elite 15 to 25 s, boss 30 to 45 s, region boss 80 to 120 s) are playtest guides only, not pass or fail targets.
+
+## 10. Forced boss lures and the hunted objective
+
+- **Forced boss lures are removed** and encounters rely on exploration [fixed, D244]. This replaces D35's timed lure.
+- *Lead decision under owner authority (D339):* the opt-in **"survive while hunted"** objective stays. It starts only for a squad that holds that contract, keeps its current limits (at most 3 windows of 45 s, at least 60 s apart, none in the last 90 s, at most 35% of the raid), and draws the boss to the contract holder only. It is not a forced lure, because the player chose the contract.
+- Bosses still hear noise and see players as today, so exploration encounters stay tense.
+- Blood Moon's rule that makes boss lures about 20% more often has no forced lures to act on; see §14.
+
+## 11. Mobs and the shared mob limit
+
+- **Each map has one shared mob limit** for ambient and challenge mobs [fixed, D235]. Ambient, leader followers and challenge mobs all count against the map's current alive cap (Lantern's Rest 14, Rust Lands 10). Challenge mobs no longer use a separate limit of 6.
+- Mobs stay weak by rule (D30): at most 3 attack one player, and mobs never take a player below 15 health.
+- *Lead decision under owner authority (D340):* the **15-health floor stays for all mobs**, including during escalation and in higher region tiers. Bosses remain the lethal threat.
+- When a leader elite falls, its followers scatter for 10 s, then behave as normal mobs (D98). Followers count against the shared limit.
+- Challenge elites that are copied mobs get distinct temporary names, then are replaced by related creatures (D124).
+
+## 12. First new enemies: the Warden and the Rust Junction mobs
+
+- **Build the Warden and the Rust Junction mobs first** [fixed, D245].
+- The **Warden** (`warden`) is the region boss of Rust Lands region 1, formerly Rust Junction (D130). The live map does not place it yet.
+- The Rust Junction mobs are the planned Rust Lands mobs **Scrapper, Rustback and Scrap Hound** (`mobs.md`), which are not in code. Each is a new creature related to existing ones where it applies (D124), built from primitives, with no gore.
+- The Warden follows the region boss rules in §8 and guards no new legendary beyond D71 and D105.
+
+## 13. Rift Challenges and rare events
+
+- **One Rift Challenge may appear alongside a rare event** [fixed, D246]. This replaces research 13's proposal that rare events replace that raid's Rift Challenges.
+- At most one Rift Challenge runs at a time, and challenge mobs count against the shared mob limit (§11).
+- Rare events and hidden quests otherwise belong to spec 8.
+
+## 14. Blood Moon and Rift Surge
+
+- The pure Blood Moon and Rift Surge rules are merged (PR #59, `shared/RaidEvents.luau`), but **they are not yet live in raids**: no raid, loot, spawn or HUD wiring calls them.
+- When they are wired later (spec 8), they follow D246 (§13), the shared mob limit (§11) and the removal of forced boss lures (§10). The tutorial has no rare events or challenges.
+- Blood Moon and Rift Surge show no blood or gore and stay 13+.
+
+## 15. Squads, personal loot and revives
+
+- **Each squad member gets personal loot** from containers [fixed, D247]: their own roll, searched separately (D330). Spec 05 §7 and its L4 listing build it.
+- Any squadmate can pick up items a player drops (D221), except bound and premium items (D300).
+- **One free squad revive will be tested later** [fixed, D264]. **Revives are never sold.**
+- *Lead decision under owner authority (D341):* the later test uses research 15's free **Help Up**: a downed player becomes a small light marker for 15 s; a teammate holds Use within 8 studs for 3 s; the helped player returns with 40% health; once per player per raid; solo players and the last standing player follow current death rules; mobs ignore downed players; no XP, Credits or FP for helping. Nothing is built for revives now.
+
+## 16. Region tiers and enemy scaling
+
+- Future higher-tier regions have **higher spawn level caps** and **higher-tier enemies** [fixed, D323]. Region tier is an extra layer of level scaling on top of level.
+- **Gating [fixed, D324]:** a soft warning with a recommended level and prestige rank; no hard locks.
+- **Mixed squads [fixed, D325]:** enemies are **fixed by the region tier, with no squad scaling**. This is separate from D85's boss health by squad size, which counts players, not their level or prestige.
+- Spec 05 §11 (D332) sets the tier table: enemy levels roll inside the tier's band, and from tier 5 enemies gain +5% health and +3% damage per tier above 4. Spec 05's L8 listing builds it; this spec adds no new tier numbers.
+- Prestige keeps skills (D326).
+
+## 17. Saves
+
+- Safe Pocket contents, Camp Kit claims and protection state add small optional profile fields. Any migration is versioned and reviewed by the lead.
+- Escalation, collapse, mob limits and boss tiers are raid state and need no save change.
+
+## 18. Phone and Xbox
+
+- Escalation tier, collapse countdown and warnings use text and shape, not color alone, and respect large text and reduced motion (D262).
+- The phone raid layout keeps its eight action buttons (D222). Removing the separate Vanish control frees its input only after the slot version ships (spec 04 §10).
+- Boss difficulty is judged on phone and Xbox (§9).
+
+## 19. Open questions, with the answers applied
+
+Under D327 the lead applied the recommended option (A) to each question. The owner can overturn any answer in the morning.
+
+### Q1. Should beginner loadout protection cover voluntary leaving mid-raid?
+
+- A. No: it covers death, disconnects and Rift collapse only, as D90 and D190 say; leaving keeps only the Safe Pocket item (recommended, applied, D337).
+- B. Yes: levels 1 to 4 also get their loadout back after leaving mid-raid.
+- C. Yes, but only once per day.
+
+### Q2. How should the Safe Pocket treat stacks?
+
+- A. One stack that occupies one inventory slot, with the quantity shown (recommended, applied, D338).
+- B. One single item only; stacks are not allowed.
+- C. One stack of at most 5.
+
+### Q3. How does "survive while hunted" work after forced boss lures are removed?
+
+- A. Keep the opt-in hunted contract, with its current window limits, drawing the boss to the contract holder only (recommended, applied, D339).
+- B. Remove hunted contracts too.
+- C. Keep hunted contracts, but the boss only wanders toward the holder's area without targeting them.
+
+### Q4. Can mobs kill players?
+
+- A. Keep the 15-health floor for all mobs, including escalation and higher region tiers (recommended, applied, D340).
+- B. Allow mobs to kill during escalation only.
+- C. Allow mobs to kill in higher region tiers.
+
+### Q5. What should the later free squad revive test use?
+
+- A. Research 15's free Help Up: 15 s downed, a 3 s hold by a teammate, return with 40% health, once per player per raid, never sold (recommended, applied, D341).
+- B. A revive item found in raids, used by a teammate.
+- C. Design the test later, with no draft now.
+
+## 20. Cross-check
+
+| Decision | Where handled |
+| --- | --- |
+| D186 loss protection and clearer raids built in parallel | Status, §21 |
+| D187 co-op PvE | §1 |
+| D188 escalation 6 minutes, 3 tiers | §2 |
+| D189 extraction countdown finishes on collapse | §3 |
+| D190, D90, D309 beginner protection, current level | §4 |
+| D63, D78, D88, D107, D127 Safe Pocket and Camp Kit | §4.1, §4.2 |
+| D18 checkpoints | §4 |
+| D232 damage cap raised against mobs only | §5 |
+| D233 separate ambush limit up to 1.75x | §5 |
+| D242, D303 class strikes, including spells, hit elites only | §6 |
+| D243, D319 Vanish replaceable, slot 3 by default | §7 |
+| D69, D70, D85, D108, D142 boss tiers | §8 |
+| D234 no numeric boss target | §9 |
+| D244 no forced boss lures; hunted objective | §10 |
+| D235 shared mob limit; D30 mob rules | §11 |
+| D245 Warden and Rust Junction mobs first | §12 |
+| D246 one challenge alongside a rare event | §13 |
+| D247, D330 personal container loot; D221, D300 drops | §15 |
+| D264 one free revive tested later | §15 |
+| D323, D324, D325, D332 region tiers | §16 |
+| D335, D336 skill curve flattened after 50 | Not combat; recorded with this PR in spec 04 |
+
+No conflict with D1 to D336 was found. Research 02's proposal to keep current loss on disconnects for levels 1 to 4 gives way to D190. Research 03's proposal to keep the 90% boss target gives way to D234. Research 13's rule that rare events replace Rift Challenges gives way to D246.
+
+## 21. Build listings
+
+Each is Size S or M. Posted after this spec under D327, staged by dependency. The held listings OT-402 (boss tiers part 1), OT-403 (Safe Pocket part 1) and OT-404 (Camp Kit part 1) are reopened as the pure-rule parts.
+
+| # | Listing | Size | Scope | Depends on | Auto-merge |
+| --- | --- | --- | --- | --- | --- |
+| R1 | Boss tiers, part 1: pure tier rules (OT-402, reopened) | M | §8. | Spec 6 provisional | yes (pure module) |
+| R2 | Safe Pocket, part 1: pure rules (OT-403, reopened) | S | §4.1. | Spec 6 provisional | yes (pure module) |
+| R3 | Camp Kit, part 1: pure rules (OT-404, reopened) | S | §4.2. | Spec 6 provisional | yes (pure module) |
+| R4 | Escalation overtime 6 minutes, 3 tiers, and extraction at collapse | M | §2, §3. | Spec 6 provisional | no (raids) |
+| R5 | Safe Pocket, part 2: raid and save wiring | M | §4.1. | R2 | no (saves) |
+| R6 | Camp Kit, part 2: stash claim and camp-item rules | M | §4.2. | R3 | no (saves, economy) |
+| R7 | Beginner loadout protection for levels 1 to 4 | M | §4. | R5 | no (saves) |
+| R8 | Damage cap against mobs and separate ambush limit | M | §5. | Spec 6 provisional | no (combat) |
+| R9 | Class strikes, including spells, hit elites | S | §6. | R8 | no (combat) |
+| R10 | Boss tiers, part 2: live knockdowns, respawns and squad health | M | §8. | R1 | no (combat, economy) |
+| R11 | Remove forced boss lures, keep opt-in hunted contracts | M | §10. | Spec 6 provisional | no (combat) |
+| R12 | One shared mob limit per map, and one challenge beside a rare event | M | §11, §13. | Spec 6 provisional | no (combat) |
+| R13 | Warden and Rust Junction mobs | M | §12. | R10 | no (combat, maps) |
+
+Checks skipped: economy and encounter simulation; phone and Xbox playtests.
