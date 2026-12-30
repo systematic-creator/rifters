@@ -1,0 +1,122 @@
+[
+ {
+  "key": "mdl_mat_stone",
+  "label": "Stone",
+  "class": "material",
+  "tris": 60,
+  "budget": 300,
+  "parts": {
+   "mdl_mat_stone": 60
+  }
+ },
+ {
+  "key": "mdl_mat_lumber",
+  "label": "Lumber",
+  "class": "material",
+  "tris": 144,
+  "budget": 300,
+  "parts": {
+   "mdl_mat_lumber": 144
+  }
+ },
+ {
+  "key": "mdl_mat_scrap_metal",
+  "label": "Scrap Metal",
+  "class": "material",
+  "tris": 56,
+  "budget": 300,
+  "parts": {
+   "mdl_mat_scrap_metal": 56
+  }
+ },
+ {
+  "key": "mdl_mat_mech_parts",
+  "label": "Mechanical Parts",
+  "class": "material",
+  "tris": 272,
+  "budget": 300,
+  "parts": {
+   "mdl_mat_mech_parts": 272
+  }
+ },
+ {
+  "key": "mdl_mat_cloth",
+  "label": "Cloth",
+  "class": "material",
+  "tris": 48,
+  "budget": 300,
+  "parts": {
+   "mdl_mat_cloth": 48
+  }
+ },
+ {
+  "key": "mdl_mat_leather",
+  "label": "Leather",
+  "class": "material",
+  "tris": 124,
+  "budget": 300,
+  "parts": {
+   "mdl_mat_leather": 124
+  }
+ },
+ {
+  "key": "mdl_wpn_machete",
+  "label": "Machete",
+  "class": "weapon",
+  "tris": 84,
+  "budget": 300,
+  "parts": {
+   "mdl_wpn_machete": 84
+  }
+ },
+ {
+  "key": "mdl_wpn_fire_axe",
+  "label": "Fire axe",
+  "class": "weapon",
+  "tris": 80,
+  "budget": 300,
+  "parts": {
+   "mdl_wpn_fire_axe": 80
+  }
+ },
+ {
+  "key": "mdl_prop_stash_chest",
+  "label": "Stash chest",
+  "class": "prop",
+  "tris": 168,
+  "budget": 300,
+  "parts": {
+   "mdl_prop_stash_chest": 168
+  }
+ },
+ {
+  "key": "mdl_prop_craft_bench",
+  "label": "Craft bench",
+  "class": "prop",
+  "tris": 196,
+  "budget": 300,
+  "parts": {
+   "mdl_prop_craft_bench": 196
+  }
+ },
+ {
+  "key": "mdl_prop_trophy_pedestal",
+  "label": "Trophy pedestal",
+  "class": "prop",
+  "tris": 76,
+  "budget": 300,
+  "parts": {
+   "mdl_prop_trophy_pedestal": 76
+  }
+ },
+ {
+  "key": "mdl_prop_resource_generator",
+  "label": "Resource generator",
+  "class": "prop",
+  "tris": 172,
+  "budget": 300,
+  "parts": {
+   "mdl_prop_resource_generator": 172
+  }
+ }
+]
