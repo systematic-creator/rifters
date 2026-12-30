@@ -4,12 +4,13 @@
 #           (allowed paths from the listing on the private ops board), PR body template, spec names
 #           (ot-NNN / lead / fix, unique), a test for fixes, no secrets or personal emails.
 #           Decides whether code changed and whether the PR is auto-merge eligible.
-#   checks  every existing check (only when non-.md files changed): stylua, selene,
-#           typecheck, asset record, Lune tests + test guard, require graph, budgets,
-#           economy sim, python tool tests, rojo build of every place.
+#   checks  every existing check, split into parallel jobs (only when non-.md files changed):
+#           lint and format, typecheck, Lune tests + test guard, require graph/budgets/clipping,
+#           economy sim, rojo build of every place. Same commands and pass/fail conditions as before.
 #   label   adds or removes "automerge-ok" (D155). The lead turns on auto-merge with the
 #           owner's token so the push to main still publishes to Dev.
-#   pr-gate the one required check: green only when rules and checks are green.
+#   pr-gate the one required check: green only when rules and every check job are green.
+#             A docs-only PR skips the check jobs, and skipped counts as green there, as before.
 name: pr-gate
 
 on:
@@ -69,8 +70,65 @@ jobs:
           PR_GATE_PROTECTED: ${{ runner.temp }}/gate/protected.txt
         run: python3 "$RUNNER_TEMP/gate/pr_gate.py" --event "$GITHUB_EVENT_PATH" --base origin/main --head HEAD --board origin/ops-board
 
-  checks:
-    name: All checks
+  lint:
+    name: Lint and format
+    needs: rules
+    if: needs.rules.outputs.code_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cache Rokit tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
+          key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: stylua --check
+        run: stylua --check games packages studio
+      - name: selene
+        run: selene games packages
+      - name: Asset provenance
+        run: lune run studio/tools/check_asset_record.luau
+      - name: Python tool tests
+        run: python3 -m unittest discover -s studio/tools -p 'test_*.py'
+
+  typecheck:
+    name: Typecheck
+    needs: rules
+    if: needs.rules.outputs.code_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cache Rokit tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
+          key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
+      - name: Cache luau-lsp type definitions
+        uses: actions/cache@v4
+        with:
+          path: .cache/luau-lsp
+          key: luau-lsp-defs-${{ runner.os }}-${{ hashFiles('rokit.toml', 'studio/tools/typecheck.sh') }}
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: luau-lsp typecheck
+        run: studio/tools/typecheck.sh
+
+  tests:
+    name: Lune tests
     needs: rules
     if: needs.rules.outputs.code_changed == 'true'
     runs-on: ubuntu-24.04
@@ -81,28 +139,93 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Cache Rokit tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
+          key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
       - uses: CompeyDev/setup-rokit@v0.2.1
-      - name: stylua --check
-        run: stylua --check games packages studio
-      - name: selene
-        run: selene games packages
-      - name: luau-lsp typecheck
-        run: studio/tools/typecheck.sh
-      - name: Asset provenance
-        run: lune run studio/tools/check_asset_record.luau
       - name: Lune tests and test guard
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python3 studio/tools/check_test_guard.py --base "$PR_BASE_SHA" --event "$GITHUB_EVENT_PATH"
-      - name: Require graph, budgets, clipping, economy sim
+
+  tools:
+    name: Require graph, budgets, clipping
+    needs: rules
+    if: needs.rules.outputs.code_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cache Rokit tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
+          key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: Require graph, budgets, clipping
         run: |
           set -euo pipefail
-          for t in require_graph hub_budget map_budget hub_clipping economy_sim; do
+          for t in require_graph hub_budget map_budget hub_clipping; do
             echo "== $t"
             lune run "games/extract/tools/$t.luau"
           done
-      - name: Python tool tests
-        run: python3 -m unittest discover -s studio/tools -p 'test_*.py'
+
+  economy:
+    name: Economy sim
+    needs: rules
+    if: needs.rules.outputs.code_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cache Rokit tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
+          key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: Economy sim
+        run: |
+          set -euo pipefail
+          echo "== economy_sim"
+          lune run games/extract/tools/economy_sim.luau
+
+  build:
+    name: Rojo build
+    needs: rules
+    if: needs.rules.outputs.code_changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cache Rokit tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
+          key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
+      - uses: CompeyDev/setup-rokit@v0.2.1
       - name: rojo build every place
         run: |
           set -euo pipefail
@@ -114,7 +237,7 @@ jobs:
 
   label:
     name: Auto-merge label
-    needs: [rules, checks]
+    needs: [rules, lint, typecheck, tests, tools, economy, build]
     if: >-
       always() &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -129,7 +252,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          OK: ${{ needs.rules.result == 'success' && (needs.checks.result == 'success' || needs.checks.result == 'skipped') && needs.rules.outputs.automerge == 'true' }}
+          OK: >-
+            ${{
+              needs.rules.result == 'success' &&
+              (needs.lint.result == 'success' || needs.lint.result == 'skipped') &&
+              (needs.typecheck.result == 'success' || needs.typecheck.result == 'skipped') &&
+              (needs.tests.result == 'success' || needs.tests.result == 'skipped') &&
+              (needs.tools.result == 'success' || needs.tools.result == 'skipped') &&
+              (needs.economy.result == 'success' || needs.economy.result == 'skipped') &&
+              (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+              needs.rules.outputs.automerge == 'true'
+            }}
         run: |
           set -uo pipefail
           gh label create automerge-ok -R "$REPO" --color 0E8A16 --description "Passed the gate; no design, numbers, Bible or economy files (D155)" 2>/dev/null || true
@@ -141,15 +274,30 @@ jobs:
 
   pr-gate:
     name: pr-gate
-    needs: [rules, checks]
+    needs: [rules, lint, typecheck, tests, tools, economy, build]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - env:
           RULES: ${{ needs.rules.result }}
-          CHECKS: ${{ needs.checks.result }}
+          LINT: ${{ needs.lint.result }}
+          TYPECHECK: ${{ needs.typecheck.result }}
+          TESTS: ${{ needs.tests.result }}
+          TOOLS: ${{ needs.tools.result }}
+          ECONOMY: ${{ needs.economy.result }}
+          BUILD: ${{ needs.build.result }}
         run: |
-          echo "rules=$RULES checks=$CHECKS"
+          echo "rules=$RULES lint=$LINT typecheck=$TYPECHECK tests=$TESTS tools=$TOOLS economy=$ECONOMY build=$BUILD"
           [ "$RULES" = "success" ] || { echo "Gate rules failed: see the Gate rules job summary."; exit 1; }
-          case "$CHECKS" in success|skipped) echo "pr-gate passed";; *) echo "Checks failed: see the All checks job."; exit 1;; esac
+          failed=0
+          for pair in "lint:$LINT" "typecheck:$TYPECHECK" "tests:$TESTS" "tools:$TOOLS" "economy:$ECONOMY" "build:$BUILD"; do
+            name=${pair%%:*}
+            result=${pair#*:}
+            case "$result" in
+              success|skipped) ;;
+              *) echo "$name did not pass ($result)."; failed=1 ;;
+            esac
+          done
+          [ "$failed" = 0 ] || { echo "Checks failed: see the check jobs."; exit 1; }
+          echo "pr-gate passed"
