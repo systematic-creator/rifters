@@ -54,18 +54,16 @@ Keyboard keys for skills: **Q, R, Z, X** (owner approved, D62, section 2.4). Tou
 
 ### 2.2 Hints
 
-While LB is held, the hint column swaps to the four skills with their glyphs and cooldowns (for example "A Lantern Ward"). On release it goes back to the raid hints. **Locked slots (D62)** show dimmed with their unlock level (for example "B Slot 3: level 15"), so the layer teaches the pacing. Releasing LB without a face button casts nothing.
+While LB is held, the hint column swaps to the four skills with their glyphs and cooldowns (for example "A Lantern Ward"). On release it goes back to the raid hints. All active slots are open from level 1 (D175). Releasing LB without a face button casts nothing.
 
-### 2.3 When active slots unlock (D62, owner approved Dec 16)
+### 2.3 When active slots unlock (D175, replacing D62)
 
-| Active slot | Opens at level | Lines up with |
+| Active slot | Opens at level | Holds |
 |---|---|---|
-| 1 | 1 | the start |
-| 2 | 5 | passive slot 1 |
-| 3 | 15 | passive slot 2 and tree tier II |
-| 4 | 25 | passive slot 3 |
+| 1 to 3 | 1 | the class's signature skills |
+| 4 | 1 | Movement, on the Dodge input; Dodge by default |
 
-Locked slots cannot be equipped. Each new slot shows a short hint for the current input ("Hold LB for skills", "Hold Skills for more"). The earlier draft (slots 3 and 4 at levels 20 and 30) was rejected by the owner.
+Passive slots open at levels 5, 15, 25 and 35. The first raid shows a short hint for the current input ("Hold LB for skills", "Hold Skills for more"). D62's earlier unlock levels 1, 5, 15 and 25 no longer apply.
 
 ### 2.4 Keyboard (D62, owner approved Dec 16)
 
@@ -82,7 +80,7 @@ None of these clashes with the existing keyboard binds (E hit and use, Left Shif
 
 - **One Skills button** joins the raid touch cluster as a 7th `InputMode.layout` name, so it follows the tested staircase around Roblox's jump button and the left-handed left-edge grid. It is a custom button in the HUD, not a ContextActionService button, so it can draw the fan, cooldowns and opacity. It shows only on touch (`Device`, from `UserInputService.PreferredInput`).
 - **Tap = slot 1.**
-- **Hold about 0.25 s = fan.** Slots 2, 3 and 4 fan out up and left of the Skills button. Slide to a slot (it highlights) and lift to cast. Lifting on the Skills button itself, or sliding away, cancels. Only unlocked slots appear. Before level 5 the button is a plain tap.
+- **Hold about 0.25 s = fan.** Slots 2, 3 and 4 fan out up and left of the Skills button. Slide to a slot (it highlights) and lift to cast. Lifting on the Skills button itself, or sliding away, cancels.
 - **Cooldowns:** each fan slot shows a dark sweep and the seconds left. The Skills button shows slot 1's cooldown plus a thin ring with one tick per ready slot among 2 to 4.
 - **Contextual Use:** the touch **Use** button shows only while a proximity prompt is near (prompts can be tapped directly on touch).
 - **Button count in a raid:** 7 normally (jump, Hit, Run, Light, Drop, Bag, Skills), 8 while a prompt is near, and up to 3 more only while the fan is held open. **Hub:** unchanged, no Skills button (skills are raid-only).
@@ -98,7 +96,7 @@ From D62:
 2. **Contextual Use** button on touch (`ProximityPromptService.PromptShown` / `PromptHidden`; toggle `Visible` only, so other buttons do not move).
 3. **Button opacity** setting (40 to 100 %) in `Settings.luau` sanitize limits, the settings panel and the touch buttons.
 4. **Q / R / Z / X** binds for slots 1 to 4 on keyboard.
-5. **Dimmed locked slots** with their unlock level on the hold-LB hint layer, and the slot unlock levels 1, 5, 15, 25 in the planned class rules.
+5. All four active slots are available from level 1, with slot 4 as Movement on the Dodge input (D175 replaced the unlock levels 1, 5, 15, 25).
 6. One `UseSkill` remote with the slot number; the server checks the slot is unlocked, equipped and off cooldown (`progression.md` section 6).
 
 ## 3. Class pick panel

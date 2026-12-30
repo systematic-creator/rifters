@@ -54,7 +54,7 @@ Validated by `shared/src/shared/ManifestSchema.luau` at server start and in the 
 | `author`, `version` | strings | e.g. `"0.1.0"` |
 | `size` | `{ x, z }`, 64-2048 studs each | everything must sit inside ±size/2 (+16) around the origin |
 | `playerCap` | 1-8 | squad size cap for this map (hub squads are at most 4) |
-| `raidSeconds` | 120-3600 | raid timer; at 0 everyone left is MIA and loses their loot |
+| `raidSeconds` | 120-3600 | base raid timer for the whole map (600-720 under D143); at 0 Rift Escalation starts (D169), and anyone left at the later collapse is MIA and loses their loot |
 | `extractSeconds` | 3-60, optional | default stand time in an extract zone |
 | `lighting` | a `LightingPresets` name | `night_fog`, `overcast`, `dusk`, `daylight` |
 | `ambience` | list of `Sounds` names, optional | looping beds, e.g. `{ "town_ambience", "wind" }` |
@@ -180,7 +180,7 @@ regions = {
 		size = { 400, 400 }, -- footprint x, z (64-2048); origin +- size/2 stays inside the manifest size
 		neighbors = {}, -- other region ids of this map, listed both ways
 		entry = "EX_RegionEntry:slasher_town", -- optional; a one-region map uses its EX_RaidSpawn markers
-		raidSeconds = 720, -- optional, 120-3600; the timer when the raid starts here
+		raidSeconds = 720, -- optional; not read today: the map-level raidSeconds is the one timer
 		budget = { parts = 4000 }, -- optional; may only LOWER the region caps below
 		unlock = { kind = "open" }, -- or { kind = "date", utc = "2027-01-15" } or { kind = "community", metric = "extractions", target = 50000 }
 		killers = { ... }, mobs = { ... }, -- optional, same rules as the map-level fields

@@ -561,7 +561,7 @@ Owner direction t77u. Designs: [`loot_layers.md`](loot_layers.md), [`base_plots.
 | Salvage | Yield trader value at most 60 % of the item's value; at most 50 % of any Credit price for shop items; bound and FP items cannot be salvaged. Credits per day not above the baseline. | No buy-and-salvage loop; salvage is for building, not selling. |
 | Base generators | At most 300 Credits and 40 components per day per profile, activity-gated (2 h of fuel per extraction, 8 h bank and hopper). Generator Credits **replace** freelance-job Credit payouts. Total Credits per day within +3 % of the baseline for every archetype. | Generators must never out-earn raiding (a day of generators is about a third of one raid). |
 | Base building | A basic template costs about 45,000 Credits and 900 components; storage upgrades about 30,500 Credits in total. | The largest sink in the game; benchmark B6 (sinks at least 25 % of income) moves from about 5 % toward 30 %. |
-| Stash and equipment caps | Stash weight 400 to 1,600, equipment 8 to 24 slots; overflow sold at trader value after 72 h. | The anti-hoarding lever. |
+| Stash and equipment caps | Stash weight 400 to 1,600, equipment 8 to 24 slots; overflow kept until the player chooses what to do with it (Bible 3.11). | The anti-hoarding lever. |
 | Crafting | Crafted items are bound (no trader value). | Crafting is never a Credit faucet. |
 | Levels, stats, skills | Search speed and carry-weight bonuses are capped (-25 % search, +6 weight); the sim includes them. | Loot per raid rises only a little. |
 | Factions | FP sources, rates and rank thresholds unchanged; templates and prestige grant no FP. | Owner rule: faction progression stays slow. |

@@ -1,6 +1,9 @@
 # Classes: roster, growth, trees, affinity and the genre matrix
 
-> **Status:** design only (approved by the owner Dec 13 to 16, 2026; the roster and skill names are drafts). **Code today:** none (planned `Classes.luau`, `StatRules.luau`, a `progress` profile block). **Decisions:** D39 to D45, D65. **Checked against:** Bible rev 15, main e21d7b7.
+> **Rev 50 update (2026-12-29):** eight classes launch (D129). Class kits, resource pools, trees and the Movement slot follow D169, D171 and D175 in [Bible 3.19](../../../docs/bible/03-9-research-crafting-classes.md), which wins over older text here.
+
+
+> **Status:** partly built (approved by the owner Dec 13 to 16, 2026). **Code today:** `ClassKits.luau`, `ClassProfile.luau`, `ClassResources.luau`, `ClassSkills.luau`, `GenreMatrix.luau` and the `progress` profile block; class trees, Rift Shards and class change are not built. **Decisions:** D39 to D45, D65, D129, D169 to D171, D175. **Checked against:** Bible rev 50.
 > Levels, XP, stat effects and combined caps are in [`progression.md`](progression.md). Controls are in [`controls.md`](controls.md).
 
 ## 1. Picking a class
@@ -52,7 +55,7 @@ Every class is 13+, alcohol-free and gore-free. **Slapstick only in cartoon; fan
 | V | 85 | 6 |
 
 - Each tier has a pool: 2 general actives, 2 class actives, 2 general passives, 2 class passives, 3 upgrades (ranks 1 to 3; rank n costs base x n).
-- **Slots: 4 active and 4 passive** (D45 raised actives from 2 to 4 with the hold-LB menu, [`controls.md`](controls.md)). Passive slots open at levels 5, 15, 25 and 35. **Active slots open at levels 1, 5, 15 and 25** (owner approved Dec 16, D62; [`controls.md`](controls.md) section 2.3).
+- **Slots: 4 active and 4 passive** (D45 raised actives from 2 to 4 with the hold-LB menu, [`controls.md`](controls.md)). Passive slots open at levels 5, 15, 25 and 35. **Active slots 1 to 3 start filled at level 1 and slot 4 is the Movement slot** (D175, replacing D62's unlock levels 1, 5, 15 and 25).
 - **Rift Shards** pay for tree ranks: 1 per level, plus rare quest and event rewards (draft about 15). A full tree costs about 416, so a maxed player buys about 28 % of one tree; a tool test fails if that share leaves 25 to 35 %. "Rift points" stays the name for map exits.
 - **Skill potency** uses stat weights: `W = sum(weight x rating)`, `potency = base x (0.85 + 0.03 x W)`, then the combined caps. Magic stays utility (wards, marks, light); no damage spells against killers.
 - **Base-template skills (C13, settled by D104):** unlocking a base-template skill (Ward, Bounce Back, Jury-Rig, Steady Light, Trail Grit) adds it to the player's general pool for free.

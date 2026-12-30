@@ -2,13 +2,13 @@
 
 ## 14. Premium purchases (Robux)
 
-**Rev 48, owner decisions, 2026-12-29.** These decisions lift the old "no monetization; later cosmetics only" rule (D7) for Rifters only. Research behind them: [premium purchase strategy](../research/monetization.md) and [premium purchase technology and economy integration](../research/monetization-tech.md). Those reports are proposals; where a report and this chunk disagree, this chunk wins.
+**D181 (rev 48), owner decisions, 2026-12-29.** These decisions lift the old "no monetization; later cosmetics only" rule (D7) for Rifters only. Research behind them: [premium purchase strategy](../research/monetization.md) and [premium purchase technology and economy integration](../research/monetization-tech.md). Those reports are proposals; where a report and this chunk disagree, this chunk wins.
 
 ### Rules
 
 - **Allowed, within limits.** Optional Robux premium purchases are allowed under **non-unbalancing PvE rules**. Never pay-to-win. **No paid random items or loot boxes**: every offer shows fixed contents or a fixed effect before purchase. No selling Credits, FP, revives, insurance or levels. No trading, gifting or Robux transfers between players.
 - **Launch order.** **Cosmetics first.** **Premium kits later**, after cosmetics: fixed loadouts built from existing weapons, lasting **1 to 2 raids or until the weapon breaks**, with **no repair, sale or salvage**. Premium kits are not built or listed until cosmetics have shipped and the owner asks for them.
-- **Boosters.** **XP and resource boosters only. No FP boosters**, because faction progression stays slow. Resource boosters give a **fixed amount of bound Cloth**, never random items and never genre items, essences or quest items. Bonus Cloth cannot be sold, delivered for quests, turned into sellable items or FP, or offered as Convergence tribute. XP boosters affect character XP only, never skill XP, FP or Rift Shards.
+- **Boosters.** **XP and resource boosters only. No FP boosters**, because faction progression stays slow. Resource boosters give a **fixed amount of bound Cloth**, never random items and never genre items, essences or quest items. Because builds cost matching materials (D183), show the recipes that use Cloth before purchase. Bonus Cloth cannot be sold, delivered for quests, turned into sellable items or FP, or offered as Convergence tribute. XP boosters affect character XP only, never skill XP, FP or Rift Shards.
 - **Booster timers** count down **only during active raids**. They pause in the hub, during teleports and while offline.
 - **Free stays free.** The free **Camp Kit** and the free **Safe Pocket** stay free and available to everyone, unchanged.
 - **Switched off until approved.** Every product stays **disabled behind a config flag** until **sys_owner** approves it. A merge to \`main\` publishes to Dev, so merging purchase code must never turn sales on.
@@ -19,6 +19,7 @@
 - One shared \`ProcessReceipt\` handler runs in **every** hub and map server. A place with no handler would acknowledge receipts without granting them.
 - Each purchase is delivered into a separate **purchase inbox**, saved in the **same profile write** as its receipt, so a full stash never loses a purchase and a repeated receipt never grants twice.
 - Premium items, bound bonus Cloth and booster timers live in **separate premium storage** inside the profile, apart from normal item counts, so premium items cannot be sold, salvaged or merged into normal stacks.
+- **Rollback:** before any sale, every rollback target must preserve premium data, and sales stay disabled during a rollback (`docs/release.md`).
 - Tests fake receipts with a Studio-free harness; no test needs a real purchase.
 
 ### Conflicts with older docs

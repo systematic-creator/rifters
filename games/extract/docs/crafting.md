@@ -1,10 +1,13 @@
 # Crafting: modular materials, quality and affixes
 
-> **Status:** design only (approved by the owner Dec 13 to 15, 2026). **Code today:** none (planned `Materials.luau`, `QualityScale.luau`, `CraftRules.luau`; `Recipes.luau` named in base_plots.md does not exist yet). **Decisions:** D48, D49, D50. **Checked against:** Bible rev 15, main e21d7b7.
+> **Rev 50 update (2026-12-29):** D174 (unified crafting) replaces parts of this page. The Researcher handles blueprint and affix discovery: players turn in salvaged gear, schematics or rare drops to unlock Weapon, Armor and Relic recipes and higher-tier affix pools. The Hub Blacksmith, and later the Base Forge, is the single station for salvaging, crafting and upgrading that gear. See [Bible 3.18](../../../docs/bible/03-9-research-crafting-classes.md). Builds cost matching materials (D183).
+
+
+> **Status:** design only (approved by the owner Dec 13 to 15, 2026). **Code today:** the Hub Blacksmith (`Blacksmith.luau`, `BlacksmithRules.luau`); modular crafting is not built (planned `Materials.luau`, `QualityScale.luau`, `CraftRules.luau`; `Recipes.luau` named in base_plots.md does not exist yet). **Decisions:** D48, D49, D50. **Checked against:** Bible rev 15, main e21d7b7.
 
 ## 1. Scope
 
-- **Phase 1 is melee weapons only**, crafted at a **temporary hub workbench** 4 studs from the Researcher's tent ([`hub.md`](hub.md)). Base-plot stations take over when plots ship ([`base_plots.md`](base_plots.md) section 7).
+- **Gear is crafted at the Hub Blacksmith** (D174, replacing the melee-only phase 1 at a temporary hub workbench; [`hub.md`](hub.md)). Base-plot stations take over when plots ship ([`base_plots.md`](base_plots.md) section 7).
 - You need a **blueprint** (from research, [`research.md`](research.md)) and materials for each of its slots.
 - **No rarity cap on crafted gear** (D48). The old line "crafted weapons are base rarity with no affixes above uncommon (D33)" is removed; D33 never said it.
 - Crafted gear is **bound with no trader value** until after the economy sim. Broken crafted gear salvages for 50 % ([`gear.md`](gear.md) section 4).
@@ -41,7 +44,7 @@ The seed makes the result repeatable, so the bench previews the range before you
 ## 4. Craft time, queue and where you craft
 
 - Craft time is 30 s to 5 minutes. Craft **queue slots** (1, then 2 after a workbench upgrade) are separate from the 1 to 3 **research slots**.
-- **Where you craft (owner, Dec 16, D61; audit C15 resolved):** crafting is allowed **at the hub** (phase 1: the temporary workbench by the Researcher's tent) and **at a player's personal base once a tied crafter (crafting station) has been built there** ([`base_plots.md`](base_plots.md) section 7). Research still runs offline by `doneAt`; crafting time keeps the base_plots rule unless the owner changes it.
+- **Where you craft (owner, Dec 16, D61; audit C15 resolved):** crafting is allowed **at the hub** (the Hub Blacksmith, D174) and **at a player's personal base once a tied crafter (crafting station) has been built there** ([`base_plots.md`](base_plots.md) section 7). Research still runs offline by `doneAt`; crafting time keeps the base_plots rule unless the owner changes it.
 
 ## 5. Checks before it ships
 
