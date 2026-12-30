@@ -16,6 +16,8 @@ local DEFAULT_CONFIG = {
 	TributeRarity = "rare",
 	HoldTheLine = 8,
 	RewardCp = 150,
+	UnlockRank = 4,
+	UnlockFactions = 3,
 }
 
 local function cfg(config: any, key: string): any
@@ -45,6 +47,105 @@ function Evolution.default(): any
 	}
 end
 
+local function amount(v: any): number
+	if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge or v < 0 then
+		return 0
+	end
+	return v
+end
+
+local function isHiddenFaction(faction: any): boolean
+	return faction.hidden == true or faction.status == "hidden" or faction.id == "fusion"
+end
+
+local function tierOf(faction: any, cpTotal: number): number
+	if type(faction) ~= "table" or type(faction.tiers) ~= "table" then
+		return 1
+	end
+	local tier = 1
+	for i, t in faction.tiers do
+		if type(t) == "table" and type(t.cp) == "number" and cpTotal >= t.cp then
+			tier = i
+		end
+	end
+	return tier
+end
+
+local function lifetimeOf(profile: any, id: string): number
+	if type(profile) ~= "table" or type(profile.factions) ~= "table" then
+		return 0
+	end
+	local standing = profile.factions[id]
+	return if type(standing) == "table" then amount(standing.cpTotal) else 0
+end
+
+local function isAshfallId(id: any): boolean
+	return id == "western" or id == "postapoc"
+end
+
+-- D382/D211: how many visible factions this player's own lifetime FP puts at the unlock
+-- rank. The Ashfall Union (western + postapoc) counts once on its combined lifetime FP;
+-- hidden factions never count.
+function Evolution.qualifyingCount(profile: any, factions: { any }, config: any): number
+	if type(factions) ~= "table" then
+		return 0
+	end
+	local rank = cfg(config, "UnlockRank")
+	local count = 0
+	local ashfallCounted = false
+	local ashfallTotal = lifetimeOf(profile, "western") + lifetimeOf(profile, "postapoc")
+	for _, faction in factions do
+		if type(faction) ~= "table" or isHiddenFaction(faction) then
+			continue
+		end
+		if isAshfallId(faction.id) then
+			if ashfallCounted then
+				continue
+			end
+			ashfallCounted = true
+			if tierOf(faction, ashfallTotal) >= rank then
+				count += 1
+			end
+		elseif tierOf(faction, lifetimeOf(profile, faction.id)) >= rank then
+			count += 1
+		end
+	end
+	return count
+end
+
+function Evolution.unlockReady(profile: any, factions: { any }, config: any): boolean
+	return Evolution.qualifyingCount(profile, factions, config) >= cfg(config, "UnlockFactions")
+end
+
+-- Visible factions this player has not yet put at the unlock rank (Ashfall listed once,
+-- under the first of its ids present).
+function Evolution.missingFactions(profile: any, factions: { any }, config: any): { string }
+	local out = {}
+	if type(factions) ~= "table" then
+		return out
+	end
+	local rank = cfg(config, "UnlockRank")
+	local ashfallCounted = false
+	local ashfallTotal = lifetimeOf(profile, "western") + lifetimeOf(profile, "postapoc")
+	for _, faction in factions do
+		if type(faction) ~= "table" or isHiddenFaction(faction) or type(faction.id) ~= "string" then
+			continue
+		end
+		if isAshfallId(faction.id) then
+			if ashfallCounted then
+				continue
+			end
+			ashfallCounted = true
+			if tierOf(faction, ashfallTotal) < rank then
+				table.insert(out, faction.id)
+			end
+		elseif tierOf(faction, lifetimeOf(profile, faction.id)) < rank then
+			table.insert(out, faction.id)
+		end
+	end
+	return out
+end
+
 function Evolution.minRitualPlayers(config: any, gameId: number): number
 	if gameId == cfg(config, "DevGameId") then
 		return cfg(config, "DevMinRitualPlayers")
@@ -52,7 +153,7 @@ function Evolution.minRitualPlayers(config: any, gameId: number): number
 	return cfg(config, "MinRitualPlayers")
 end
 
-function Evolution.view(profile: any, mapList: { any }, config: any): any
+function Evolution.view(profile: any, mapList: { any }, config: any, factions: { any }?): any
 	local e = evolutionOf(profile)
 	local fronts = e.chapters.three_fronts
 	local complete = 0
@@ -91,6 +192,10 @@ function Evolution.view(profile: any, mapList: { any }, config: any): any
 			and complete >= #mapList
 			and e.chapters.hold_the_line >= targetLine
 			and e.chapters.tribute == true,
+		ready = if factions then Evolution.unlockReady(profile, factions, config) else nil,
+		qualifying = if factions then Evolution.qualifyingCount(profile, factions, config) else nil,
+		qualifyingNeeded = if factions then cfg(config, "UnlockFactions") else nil,
+		missingFactions = if factions then Evolution.missingFactions(profile, factions, config) else nil,
 	}
 end
 
