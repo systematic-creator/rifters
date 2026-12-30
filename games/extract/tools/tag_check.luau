@@ -1,9 +1,9 @@
 --!strict
 -- Offline validator for the tag registry (spec 01 section 5.2).
--- Runs the checks that apply before assignments exist: format,
--- references, structure, swaps, sources, undead and privacy, plus the
--- ledger comparison. Coverage and carrier checks arrive with the
--- assignment jobs and do not fail on unassigned content yet.
+-- Runs format, references, structure, swaps, sources, undead and privacy,
+-- plus the ledger comparison. Coverage is enforced for items, gear bases
+-- and Personal Realm builds (OT-455); enemies, regions and quests join with
+-- their assignment job, and carrier checks once every type is assigned.
 -- CLI (from the repo root): lune run games/extract/tools/tag_check.luau
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -13,17 +13,49 @@ local GAME = "games/extract"
 local SHARED = GAME .. "/shared/src/shared/"
 local SERVER = GAME .. "/shared/src/server/"
 
-local function loadModule(path: string): any
+local function loadModule(path: string, env: { [string]: any }?): any
 	local src = fs.readFile(path)
-	return luau.load(src, { debugName = path })()
+	return luau.load(src, { debugName = path, environment = env })()
+end
+
+-- A module that requires siblings by script.Parent name, with those siblings supplied.
+local function loadWith(path: string, deps: { [string]: any }): any
+	local names: { [string]: string } = {}
+	for name in deps do
+		names[name] = name
+	end
+	return loadModule(path, {
+		script = { Parent = names },
+		require = function(name: string): any
+			return deps[name] or error(`{path} requires an unknown module {tostring(name)}`)
+		end,
+	})
 end
 
 local TagData = loadModule(SHARED .. "TagData.luau")
 local TagRegistry = loadModule(SHARED .. "TagRegistry.luau")
 local InternalTagData = loadModule(SERVER .. "InternalTagData.luau")
 
+-- Catalogs for the covered types: every ItemDb item, the gear bases and the
+-- builds keyed <action>:<id> from BaseRules.Upgrades (spec 01 section 3.1).
+local ItemDb = loadModule(SHARED .. "ItemDb.luau")
+local GearSlots = loadWith(SHARED .. "GearSlots.luau", { GearAffixes = loadModule(SHARED .. "GearAffixes.luau") })
+local BaseRules = loadWith(SHARED .. "BaseRules.luau", { PlotState = loadModule(SHARED .. "PlotState.luau") })
+local builds: { [string]: any } = {}
+for _, upgrade in BaseRules.Upgrades do
+	builds[`{upgrade.action}:{upgrade.id}`] = upgrade
+end
+local gearBases: { [string]: any } = {}
+for _, bases in GearSlots.Bases do
+	for _, base in bases do
+		gearBases[base.id] = base
+	end
+end
+local catalogs = { item = ItemDb.ById, gear = gearBases, build = builds }
+
 local problems: { string } = {}
-for _, problem in TagRegistry.validate(TagData, nil, { internalData = InternalTagData }) do
+local options = { internalData = InternalTagData, checkCoverage = true }
+for _, problem in TagRegistry.validate(TagData, catalogs, options) do
 	table.insert(problems, problem)
 end
 
@@ -87,6 +119,14 @@ local internalCount = 0
 for _ in InternalTagData.tags do
 	internalCount += 1
 end
+local function count(map: { [string]: any }): number
+	local n = 0
+	for _ in map do
+		n += 1
+	end
+	return n
+end
 print(`tag_check: ok ({publicCount} public tags, {internalCount} internal tags, {#ledgerLines} ledger lines)`)
-print("tag_check: coverage and carrier checks are ready but not enforced until assignments land")
+print(`tag_check: coverage ok ({count(ItemDb.ById)} items, {count(gearBases)} gear bases, {count(builds)} builds)`)
+print("tag_check: enemy, region and quest coverage and carrier checks are not enforced yet")
 process.exit(0)
