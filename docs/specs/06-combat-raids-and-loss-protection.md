@@ -228,7 +228,7 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 | D247, D330 personal container loot; D221, D300 drops | §15 |
 | D264 one free revive tested later | §15 |
 | D323, D324, D325, D332 region tiers | §16 |
-| D335, D336 skill curve flattened after 50 | Not combat; recorded with this PR in spec 04 |
+| D335 skill curve flattened; D336 numbers (replaced by the smooth curve, D343) | Not combat; recorded with this PR in spec 04 |
 
 No conflict with D1 to D336 was found. Research 02's proposal to keep current loss on disconnects for levels 1 to 4 gives way to D190. Research 03's proposal to keep the 90% boss target gives way to D234. Research 13's rule that rare events replace Rift Challenges gives way to D246.
 

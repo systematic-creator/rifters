@@ -3,7 +3,7 @@
 **Status:** Approved by owner 2026-12-29
 **Approved:** 2026-12-29, 7:21 PM AKST, with the answers to Q1 to Q7 below (spec 4 sign-off card). Build listings follow the split in §16.
 **Date:** 2026-12-29 · **Checked against:** Game Bible rev 56, decisions D1 to D327
-**Scope:** Character level cap 100 and the XP curve above 50, mixed character XP, stat points and the prestige point-gain scaling, skill cap 100 and the skill curve after 50, Combat skill gear gating, Stealth XP, basic hits and class resources, active slots at level 1, Vanish as a skill, prestige bonuses as they touch progression, the post-extraction readout, and the class explanation with skill previews.
+**Scope:** Character level cap 100 and the XP curve above 50, mixed character XP, stat points and the prestige point-gain scaling, skill cap 100 and the smooth skill curve, Combat skill gear gating, Stealth XP, basic hits and class resources, active slots at level 1, Vanish as a skill, prestige bonuses as they touch progression, the post-extraction readout, and the class explanation with skill previews.
 
 *Sources: D38, D39, D42, D60, D64, D90, D142, D169, D170, D171, D174, D175, D190, D196, D198, D199, D200, D203, D204, D208, D243, D266, D267, D289, D297, D302, D309, D310, D313, D314, D315; quick fixes 2, 4 and 5; [spec 03](03-personal-realm-and-prestige.md) (approved); [research 08](../research/08-progression-levels-and-skills.md); [research 22](../research/22-universal-tag-registry.md); [research 23](../research/23-codex-bestiary-glossary-lore.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
 
@@ -99,25 +99,26 @@ Mix, tuned so a steady successful raid still gives about **1,280 XP** **[sim]**.
 ## 5. Skills: cap 100 and the curve
 
 - All six skills (`combat`, `salvaging`, `foraging`, `smithing`, `alchemy`, `stealth`) have cap **100** [fixed, D196]. Epic stays at 60 and Legendary at 85 (D174).
-- The curve **stays as it is through level 50** and **flattens only after level 50** [fixed, D198]. Through 50, the cost from L to L+1 stays `floor((L + 300 × 2^(L/7)) / 4)`.
-- **After 50 [fixed, D335, owner 7:42 PM AKST]: flattened.** The owner replaced D317's half-growth curve. Before any region tier bonus, **Combat 85 takes about 180 steady days** and **Combat 100 about 365 steady days**, at about 900 skill XP per steady day. *Lead default (D336):* the cost from L to L+1, for L ≥ 50, is **`floor(286 × 1.08927^(L − 50))`**, a gently rising cost of about 8.9% per level that starts far below the 9,612 cost from 49 to 50. The first step, 50 to 51, costs 286; 84 to 85 costs 5,235; 99 to 100 costs 18,880. **[sim]** for pacing.
+- All six skills share **one smooth curve across all skill levels**, and the cost per level **never decreases** [*lead default, D343, replacing D336*]. The cost from L to L+1 is **`floor(159.33 × 1.0475^(L − 1))`**, a gently rising cost of about 4.75% per level. The first step, 1 to 2, costs 159; 49 to 50 costs 1,478; 50 to 51 costs 1,548; 84 to 85 costs 7,500; 99 to 100 costs 15,045. **[sim]** for pacing.
+- **Why the curve changed below 50:** D198 said the curve stays as it is through level 50 and flattens only after 50, and D335 recorded "levels 1 to 50 stay unchanged". Keeping the old curve through 50 made the cost drop from 9,612 (49 to 50) to 286 (50 to 51) under D336, a cliff. The owner's own words were "flatten the curve", with the targets in D335. One smooth curve removes the cliff. This changes levels below 50, so saved skill XP is converted (below).
+- **Targets [fixed, D335, owner 7:42 PM AKST]: flattened.** Before any region tier bonus, **Combat 85 takes about 180 steady days** and **Combat 100 about 365 steady days**, at about 900 skill XP per steady day. The early gear gates stay sensible: Combat 15 (Uncommon) in a few days, Combat 35 (Rare) within about a month.
 
-| Skill level | Cumulative XP, D317 half-growth curve (replaced) | Current cumulative XP (D335, D336) | Steady days at 900 XP/day | Casual days at 450 XP/day |
+| Skill level | Cumulative XP, old curve and D336 (replaced) | Cumulative XP, smooth curve (D343) | Steady days at 900 XP/day | Casual days at 450 XP/day |
 | --- | --- | --- | --- | --- |
-| 15 | 2,406 | 2,406 | 2.7 | 5.3 |
-| 35 | 22,394 | 22,394 | 24.9 | 49.8 |
-| 50 | 101,314 | 101,314 | 112.6 | 225.1 |
-| 60 | 229,721 | 105,639 | 117.4 | 234.8 |
-| 85 | 1,054,276 | 161,978 | 180.0 | 360.0 |
-| 100 | 2,362,728 | 328,462 | 365.0 | 729.9 |
+| 15 | 2,406 | 3,061 | 3.4 | 6.8 |
+| 35 | 22,394 | 12,879 | 14.3 | 28.6 |
+| 50 | 101,314 | 29,217 | 32.5 | 64.9 |
+| 60 | 105,639 | 48,460 | 53.8 | 107.7 |
+| 85 | 161,978 | 162,007 | 180.0 | 360.0 |
+| 100 | 328,462 | 328,380 | 364.9 | 729.7 |
 
-Math: levels 1 to 50 are unchanged, so level 50 stays at 101,314 XP. The targets need 180 × 900 = 162,000 XP at 85 and 365 × 900 = 328,500 XP at 100, so the 34 steps from 50 to 85 add about 60,686 XP and the 15 steps from 85 to 100 add about 166,500 XP. A flat cost cannot meet both targets, because it would need about 1,785 per step up to 85 but about 11,100 per step from 85 to 100. A linear rise cannot either: solving it gives a negative starting cost. The gently rising geometric cost above fits both: it gives 161,978 XP at 85 (180.0 steady days) and 328,462 XP at 100 (365.0 steady days).
+Math: the targets need 180 × 900 = 162,000 XP at 85 and 365 × 900 = 328,500 XP at 100. With the old curve kept through 50, level 50 alone costs 101,314 XP, so the 35 steps from 50 to 85 could add only about 60,700 XP while the 15 steps from 85 to 100 had to add about 166,500 XP. No curve that keeps levels 1 to 50 unchanged can do that without the cost dropping at 50. A single geometric curve fitted to both targets gives 162,007 XP at 85 (180.0 steady days) and 328,380 XP at 100 (364.9 steady days), and its cost rises at every level.
 
-For comparison, the draft's option A (9,612 + 20 × (L − 50)) gave 449,634 XP and about 499.6 steady days at 85, and 606,414 XP and about 673.8 days at 100. Option B (flat 9,612) gave about 486.4 and 646.6 days. D317 gave about 1,171.4 and 2,625.3 steady days.
+For comparison, D336 gave 101,314 XP at 50 and 105,639 at 60, with the cliff at 50. D317 gave about 1,171.4 steady days at 85 and 2,625.3 at 100.
 
-- Saved skill XP needs no conversion, because nothing changes through 50 and no player can be above 50 today.
+- **Saved skill XP is converted so no skill loses a level.** Because the new curve is cheaper below 50, keeping saved XP unchanged would raise skill levels. Instead, on the first load after the change, each skill keeps its current level and its progress fraction toward the next level: new XP = new total for that level + fraction × new cost of the next level, rounded down. The conversion is versioned, runs once, and is reviewed by the lead. A skill at the old cap of 50 stays at 50 with the same progress fraction.
 - Skill XP is saved when earned and is not lost on death. Prestige keeps skills and skill XP (spec 03 §10.2). Prestige skill XP bonuses add +3% per pick, up to +15% (D313).
-- Note: the earlier concern about D317 (about 1,171 steady days to Combat 85) is resolved by D335. With the flattened curve, **Combat 85 (Legendary gear) takes about 180 steady days and Combat 100 about 365 steady days** at 900 skill XP a day in one skill; casual play at 450 a day takes about twice that. These day counts assume the **current regions** and are **upper bounds** (D323): future higher-tier regions should pay more skill XP, which would shorten the climb. The cost drops from 9,612 (49 to 50) to 286 (50 to 51), so skill levels just after 50 come quickly.
+- Note: with the smooth curve, **Combat 85 (Legendary gear) takes about 180 steady days and Combat 100 about 365 steady days** at 900 skill XP a day in one skill; casual play at 450 a day takes about twice that. Combat 60 (Epic gear) takes about 54 steady days, under the 3 to 4 months the lead aimed for. These day counts assume the **current regions** and are **upper bounds** (D323): future higher-tier regions should pay more skill XP, which would shorten the climb.
 
 ### 5.1 Skill XP awards (research 08 §6, proposals)
 
@@ -221,7 +222,7 @@ The owner answered on 2026-12-29 at 7:21 PM AKST: Q1 B, Q2 C, Q3 A, Q4 A, Q5 B, 
 
 - A. Cost from L to L+1 is 9,612 + 20 × (L − 50) (recommended). No jump at 50; Legendary at 85 is about 450,000 XP.
 - B. Flat cost of 9,612 per level after 50. Legendary at 85 is about 438,000 XP.
-- C. Keep rising, but at half the old growth. Legendary stays far slower. **Chosen at sign-off (D317); replaced 2026-12-29 7:42 PM AKST by the owner's flattened curve (D335, D336).** Cost from L to L+1 is floor(9,612 × g^(L − 49)), g ≈ 1.05204. Combat 85 is 1,054,276 XP, about 1,171 steady days; Combat 100 is 2,362,728 XP, about 2,625 steady days.
+- C. Keep rising, but at half the old growth. Legendary stays far slower. **Chosen at sign-off (D317); replaced 2026-12-29 7:42 PM AKST by the owner's flattened curve (D335, lead numbers D336, replaced by the smooth curve D343).** Cost from L to L+1 is floor(9,612 × g^(L − 49)), g ≈ 1.05204. Combat 85 is 1,054,276 XP, about 1,171 steady days; Combat 100 is 2,362,728 XP, about 2,625 steady days.
 
 ### Q3. How much class resource should a basic hit give?
 
@@ -265,7 +266,7 @@ The owner answered on 2026-12-29 at 7:21 PM AKST: Q1 B, Q2 C, Q3 A, Q4 A, Q5 B, 
 | D174 Epic 60, Legendary 85 | §5, §6 |
 | D175 slots at level 1 | §9 |
 | D196 skill cap 100 | §5 |
-| D198 curve flattens only after 50 | §5 |
+| D198 curve flattens only after 50 (its below-50 clause gives way to the smooth curve, D343) | §5 |
 | D199 Combat gates gear | §6 |
 | D200 mixed character XP | §3 |
 | D208 readout from server results | §12 |
@@ -278,7 +279,9 @@ The owner answered on 2026-12-29 at 7:21 PM AKST: Q1 B, Q2 C, Q3 A, Q4 A, Q5 B, 
 | D313 prestige bonuses | §11 |
 | D316 mixed XP weights raid actions more | §3 |
 | D317 skill curve after 50 at half the old growth (replaced by D335) | §5 |
-| D335, D336 flattened skill curve after 50 | §5 |
+| D335 flattened skill curve targets | §5 |
+| D336 flattened skill curve numbers (replaced by D343) | §5 |
+| D343 smooth skill curve across all levels | §5 |
 | D318 basic hits: 4 per hit, 3 hits per charge | §8 |
 | D319 Vanish defaults to slot 3 | §10 |
 | D320 Combat gate unequips gear already wielded | §6 |
@@ -301,7 +304,7 @@ Each is Size M. The owner approved this split at sign-off.
 | G1 | Level cap 100 with the prestige update | M | §2 curve extension and banked XP. | Spec 03 P4 | no (saves) |
 | G2 | Mixed character XP, actions weighted more | M | §3 sources and server result lines. | G1 | no (economy) |
 | G3 | Stat points saved and spent, prestige point scaling, prestige badge and trim | M | §4. | Spec 03 P5 | no (saves, combat stats) |
-| G4 | Skill cap 100 and flattened curve after 50 (D335, D336) | M | §5. | Sign-off | no (saves) |
+| G4 | Skill cap 100 and smooth curve across all levels (D335, D343) | M | §5. | Sign-off | no (saves) |
 | G5 | Combat skill gear gate, including unequipping wielded gear above the gate | M | §6. | G4 | no (gear) |
 | G6 | Stealth XP and skill awards | M | §5.1 and §7. | G4 | no (economy) |
 | G7 | Basic hits build class resources | M | §8. | Sign-off | yes |
