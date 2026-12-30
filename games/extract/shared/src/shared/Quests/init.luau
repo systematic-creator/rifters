@@ -673,13 +673,23 @@ function Quests.claim(
 	if c.finale and line and line.claimed then
 		return false, "Already claimed.", nil
 	end
+	local r = c.reward
+	local coins, cp = r.coins or 0, r.cp or 0
+	local paidItems: { [string]: number } = {}
+	-- Check the entire reward before capCheck can reset payout counters.
+	for _, it in (r.items or {}) :: { any } do
+		if itemDb.get(it.id) and it.count > 0 then
+			local total = (paidItems[it.id] or 0) + it.count
+			if (profile.stash[it.id] or 0) + total > cap then
+				return false, "Your stash is full. Make space, then claim this contract.", nil
+			end
+			paidItems[it.id] = total
+		end
+	end
 	local ok, err = Quests.capCheck(block, c, now, config, itemDb)
 	if not ok then
 		return false, err, nil
 	end
-	local r = c.reward
-	local coins, cp = r.coins or 0, r.cp or 0
-	local paidItems: { [string]: number } = {}
 	profile.coins = (profile.coins or 0) + coins
 	if c.faction and cp > 0 then
 		profile.factions = profile.factions or {}
@@ -691,15 +701,8 @@ function Quests.claim(
 		s.cp += cp
 		s.cpTotal += cp
 	end
-	for _, it in (r.items or {}) :: { any } do
-		if itemDb.get(it.id) then
-			local have = profile.stash[it.id] or 0
-			local add = math.max(0, math.min(cap, have + it.count) - have)
-			if add > 0 then
-				profile.stash[it.id] = have + add
-				paidItems[it.id] = (paidItems[it.id] or 0) + add
-			end
-		end
+	for id, count in paidItems do
+		profile.stash[id] = (profile.stash[id] or 0) + count
 	end
 	local caps = block.caps
 	caps.dayPaid += 1
