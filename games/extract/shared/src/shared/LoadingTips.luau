@@ -64,7 +64,12 @@ local LoadingTips = { tips = tips, mapCards = mapCards }
 function LoadingTips.pick(place: string, seed: number): string
 	local eligible: { string } = {}
 	for _, tip in tips do
-		if tip.place == nil or tip.place == place or (tip.place == "raid" and place ~= "hub") then
+		if
+			tip.place == nil
+			or tip.place == place
+			or (tip.place == "raid" and place ~= "hub")
+			or (place == "slasher_town" and tip.place == "forest_cabin")
+		then
 			table.insert(eligible, tip.text)
 		end
 	end
