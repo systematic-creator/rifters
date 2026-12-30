@@ -320,10 +320,7 @@ function TagFilterModel.apply(registry: any, snapshot: any, state: State): any
 	if #state.selected == 0 then
 		return snapshot
 	end
-	local out: { [any]: any } = {}
-	for k, v in source do
-		out[k] = v
-	end
+	local out: { [any]: any } = table.clone(source)
 	local stash: { [string]: number } = {}
 	for id, n in record(source.stash) do
 		if type(id) == "string" and TagFilterModel.matches(registry, { id = id }, state) then

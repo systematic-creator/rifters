@@ -243,7 +243,7 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		focus(firstButton(body))
 	end)
 	moreButton.Position = UDim2.new(0.76, 2, 0, 0)
-	local clearButton = Ui.button(statusRow, TagFilter.ClearText, UDim2.new(0.4, 0, 1, 0), function()
+	local clearButton = Ui.button(statusRow, TagFilter.ClearText, UDim2.fromScale(0.4, 1), function()
 		TagFilter.clear(filterState)
 		limitNote = nil
 		Nav.rebuild(body, function()
