@@ -1,20 +1,22 @@
 # Rifters: the Game Bible
 
-> **Revision 49 · 2026-12-29 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
+> **Revision 50 · 2026-12-29 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
 >
 > **Every agent reads this before claiming or starting a task, and again whenever the revision changes.**
 > It is the short version of the game: what it is, what it is trying to be, and the rules every
-> task has to fit. It points at the code and the deeper docs; if this page and the code disagree, the
-> code wins and you report the page (see [Keeping this current](#0-how-to-use-and-update-this-page)).
+> task has to fit. It points at the code and the deeper docs. Owner decisions set the intended design;
+> the code shows what is built. If they disagree, report the mismatch (see [Keeping this current](#0-how-to-use-and-update-this-page)).
 
 ## Current priority (updated 2026-12-29)
 
 This section says what comes first right now. If an older plan elsewhere in the docs disagrees with it, this section wins.
 
-- **Now:** keep merging the open builder PRs.
-- **Next:** the purchase foundation listings **OT-414 to OT-420** (OT-417, the receipt handler, is High). Every product stays disabled until sys_owner approves it. See [14 premium purchases](bible/14-premium-purchases.md).
-- **Purchase order:** cosmetics come first, and premium kits come later. Boosters are XP and resource boosters only; there are no FP boosters.
-- **Held:** Wacky World is held until Rust Lands is live, and Rust Lands is blocked by PR #371.
+- **The Rifters research pass supersedes older plans.** On 2026-12-29 the owner asked for a full research pass that re-checks everything. Its reports are [`docs/research`](research/) 01 to 20, ending with the [consistency audit](research/20-cross-document-consistency-audit.md); the [resolution log](research/21-audit-resolution-log.md) records what was fixed. Where an older plan, roadmap or build order elsewhere in the docs disagrees with this section, this section wins. The reports themselves stay proposals until the owner approves them; numbered owner decisions (D1 to D184) still bind.
+- **Now:** finish merging the builder PRs that were already in progress.
+- **New feature work waits** for the owner's decisions on the audit's open questions and for signed-off specs. That includes the remaining purchase foundation work. Do not start new features from older plans.
+- **Bug fixes continue** where the code goes against a decision the owner already approved.
+- **Purchases (D181):** cosmetics come first, and premium kits come later. Boosters are XP and resource boosters only; there are no FP boosters. Every product stays disabled until sys_owner approves it. See [14 premium purchases](bible/14-premium-purchases.md).
+- **Held:** Wacky World is held until Rust Lands is live. This is a release condition: the Rust Lands map (`dust_creek`) is registered and playable on Dev, but there is no live (Prod) release yet.
 
 **How to read it (Dec 16, 2026, D57):** the Bible is split into short chunks under [`docs/bible/`](bible/). Read this page (the revision, the rules in section 0 and the map below), then **the chunks your task touches**, plus [10 content rules](bible/10-content-rules.md) and [11 tech rules](bible/11-tech-rules.md) every time. Facts about what is built live in [`games/extract/docs/status.md`](../games/extract/docs/status.md); every other doc is listed in [`games/extract/docs/INDEX.md`](../games/extract/docs/INDEX.md); terms are in [`glossary.md`](../games/extract/docs/glossary.md).
 
@@ -41,7 +43,7 @@ This section says what comes first right now. If an older plan elsewhere in the 
 | [11-tech-rules](bible/11-tech-rules.md) | 11. Tech rules | 584 |
 | [12-who-owns-what](bible/12-who-owns-what.md) | 12. Who owns what | 200 |
 | [13-decision-log](bible/13-decision-log.md) | 13. Decision log | 1635 |
-| [14-premium-purchases](bible/14-premium-purchases.md) | 14. Premium purchases (Robux), rev 48 | 761 |
+| [14-premium-purchases](bible/14-premium-purchases.md) | 14. Premium purchases (Robux), D181 | 761 |
 | [15-gaps](bible/15-gaps.md) | 15. Known gaps and open questions | 563 |
 
 ---
@@ -50,12 +52,12 @@ This section says what comes first right now. If an older plan elsewhere in the 
 
 - **Revision number:** the line at the top (`Revision N`). Link to a revision in PRs as "GAME_BIBLE rev N".
 - **Read it before you claim a task, before you open a PR, and when the revision has changed since you last read it.** The PR template has a required checkbox for this.
-- **Design-changing PRs must update this page in the same PR.** That means any PR that changes: a mechanic or a number a player feels (damage, speed, drops, prices, timers, FP, pacing); a roster entry (a killer's or mob's look, ability or map); a map's identity or layout; a rule in sections 7 to 11 (art, audio, UI, content, tech); the hub; or the core loop. Edit the matching section, add a dated line to the [decision log](bible/13-decision-log.md#13-decision-log), and **bump the revision by 1** (use the next number even if another PR bumped it first; the lead sorts out a clash at merge). Pure bug fixes, tests and refactors that change nothing a player or an agent would notice do not need a bump.
+- **Design-changing PRs must update this page in the same PR.** That means any PR that changes: a mechanic or a number a player feels (damage, speed, drops, prices, timers, FP, pacing); a roster entry (a boss's or mob's look, ability or map); a map's identity or layout; a rule in sections 7 to 11 (art, audio, UI, content, tech); the hub; or the core loop. Edit the matching section, add a dated line to the [decision log](bible/13-decision-log.md#13-decision-log), and **bump the revision by 1** (use the next number even if another PR bumped it first; the lead sorts out a clash at merge). Pure bug fixes, tests and refactors that change nothing a player or an agent would notice do not need a bump.
 - **If you are the lead and a PR changed the game without touching this page**, update it in a follow-up before the next release tag.
-- **Sources of truth, in order:** the code and tests; `games/extract/docs/DECISIONS.md` (binding decisions, D1 to D180); the topic docs under `games/extract/docs/`; this page. This page summarises. When you need exact numbers, open the linked file.
+- **Sources of truth (rev 50):** **owner decisions** in `games/extract/docs/DECISIONS.md` (binding decisions, D1 to D184) set the **intended design**; a later decision replaces an earlier one only where it changes it. **The code and tests** show **what is currently built**. When the code disagrees with an owner decision, treat it as a bug or unfinished work and report it; the code does not overrule the decision. This page summarises the approved design, and the topic docs under `games/extract/docs/` give detail. Research reports are proposals until approved. When you need exact built numbers, open the linked file.
 - **Paths:** a bare `docs/<name>.md` (other than this page), `shared/`, `places/`, `tools/` and `art/` mean `games/extract/...`; `studio/` and `AGENTS.md` are at the repo root. This page is the root-level `docs/GAME_BIBLE.md`.
 - **Never edit or reverse a decision here on your own.** Propose it in your PR; the lead (and the owner, where marked) decides.
-- **Chunks:** a design change edits the matching file under `docs/bible/`, adds a line to [the decision log](bible/13-decision-log.md) and bumps the revision **on this page**. Keep a chunk near 500 words; split it rather than let it grow.
+- **Chunks:** a design change edits the matching file under `docs/bible/`, adds a line to [the decision log](bible/13-decision-log.md) and bumps the revision **on this page**. Keep a chunk near 500 words; split it rather than let it grow. When a newer decision replaces older text, rewrite the older passage with the current rule and cite the decision instead of only appending below it.
 
 ### Refinement round 1: close-out (owner, Dec 16, 2026, D147)
 
@@ -82,7 +84,8 @@ Round 1 refined the design in eight question batches, recorded as **D86 to D147*
 - Unified tabbed Character Menu: *Rev 44 (D177, owner, Dec 22, 2026):* the separate Inventory, Loadout, Character Sheet and Skill windows become **one unified tabbed RPG Character Menu**, opened from the single **Character** HUD button and built by extending the OT-290 Character Sheet. **Four core tabs**, with room for Quests, Factions or Stash later without new HUD buttons: **Character** (attributes, combat power, class resource pool, level / XP, class summary), **Loadout** (equipped Weapon, Armor and Relic slots with stat compare and the raid quick-loadout), **Inventory** (categorized RPG bag: Gear, Consumables, Materials, Loot, with quick Equip, Use and Salvage / Bank actions) and **Skills** (D175 4 active + 4 passive slots, slot 4 locked to Movement / Dodge, plus skill and crafting progress). **Phone and Xbox first:** a touch tab bar on phone; **LB / RB** step tabs and D-pad / stick move focus on Xbox (as in the OT-242 Class Dais panel). All internal ids and DataStore keys (Stash, ProfileStore, coins, currency and item ids) stay unchanged. See [9](bible/09-ui.md#9-ui-rules) and [6](bible/06-hub.md#6-the-hub).
 - Single Central Rift Portal and party queue: *Rev 44 (D178, owner, Dec 22, 2026):* the ring of Realm rift gates around the central plaza (H7) is replaced by **one Single Central Rift Portal** at the central violet Rift pillar, which frees about 350 parts, keeps plaza sightlines open on phone and Xbox, and scales cleanly as new Realms ship. Interacting with the Central Rift opens one unified **Delve / Ready-Up Panel**: the **left side** holds Realm and map selection cards (unlocked Realms and maps selectable; locked Realms shown with their unlock requirement); the **right side** holds queue mode (**Solo**, **Duos**, **Party** up to 4), a **Party Fill** toggle (**On** / **Off**) and a 4-slot party roster with **Invite** (Hub players and friends), **Kick / Promote Leader**, a **Ready** toggle and **Mute** (mutes our in-game pings and callouts directly; points to Roblox's built-in mute for Voice and TextChat). **Solo**, **Fill Off** or a full ready party launches immediately through `TeleportService:ReserveServer` + `TeleportAsync`; **Fill On** with open seats pairs with other queued Fill On players in the same Hub first, may optionally bridge Hubs through `MemoryStoreService`, and has a 15 to 20 s **Launch Now** fallback so low-population lobbies never stall. All internal map, genre and DataStore ids stay unchanged. See [6](bible/06-hub.md#6-the-hub) and [9](bible/09-ui.md#9-ui-rules).
 - Identity and feel: plain rarity names, LitRPG popups, the game renamed Rifters and kept, logo cracked mirror with RIFTERS and six letter styles (D95, D96, D112, D121, D122, D135). *Rev 30 (D164):* with five Realms, the RIFTERS logo keeps the cracked mirror; the outer framing letters **R** and **S** take the signature **Rift / Convergence** style (hub rift-energy slate and glow), and the five inner letters **I · F · T · E · R** take one Realm each: **I** Rust Lands, **F** Sundered Realm (high fantasy), **T** Wacky World (cartoon), **E** Neon Spire (the unified Sci-Fi / Cyberpunk world; sleek neon-orbital: neon-cyan fading into orbital steel) and **R** Horror (Lantern's Rest). This is left-right symmetric on the seven-letter word RIFTERS and gives all five Realms equal weight.
-- Mob rules and design defaults confirmed (D143).
+- Mob rules and design defaults confirmed (D143). *Rev 50:* region access follows D167's personal questline unlocks; level bands are recommended ranges.
+- Materials and Personal Realm prices: *Rev 50 (D182 to D184, owner, Dec 29, 2026):* Personal Realm Phase 1 costs **30,750 Credits** in total and players buy the Stash; builds cost **materials that match what they are made of**; regions and Realms each favour certain materials and add rarer genre, region, mob and boss materials. The exact material split is pending. See [3.6](bible/03-3-containers-and-loot.md#36-loot-and-rarity) and [3.14](bible/03-6-quests-and-bases.md#314-player-bases-approved-2026-12-07).
 
 **Deliberately deferred:**
 
@@ -92,7 +95,7 @@ Round 1 refined the design in eight question batches, recorded as **D86 to D147*
 - Hub expansion (district growth, streaming radius, vendor slots): pending profiling.
 - Owner-gated checks: the Xbox control test, rating steps, and a live phone playtest.
 - Process (Dec 17, D148 to D162): process round 1 is closed; how work flows is in the internal process docs.
-- Code work at restart: the server-wide extraction counter, the Rust Lands merge in faction data, classes and hub, display names, Credits and the Rifters title, and the items in `games/extract/docs/status.md`. The repo stays paused until the owner says to resume.
+- Code work (historical restart list): the server-wide extraction counter, the Rust Lands merge in faction data, classes and hub, display names, Credits and the Rifters title. The pause has ended; what is built is in `games/extract/docs/status.md`, and what comes first is in Current priority above.
 
 ### Appendix: where things live
 
@@ -112,7 +115,7 @@ Round 1 refined the design in eight question batches, recorded as **D86 to D147*
 | Rift points (drop and exfil) | `games/extract/docs/rift_points.md`, `places/maps/README.md` |
 | Quests and contracts | `games/extract/docs/quests.md`, `docs/factions.md` section 3 (today's quests) |
 | Pure-genre maps and variants | `games/extract/docs/maps_genres.md`, `places/maps/README.md` |
-| Hub and Convergence | `docs/hub.md` (approved overhaul), `docs/hub-world.md` (archived; Convergence sections 8 and 9), `docs/hub_redesign.md` (superseded), `docs/concepts/hub/`, `places/hub/`, `shared/Evolution.luau` |
+| Hub and Convergence | `docs/hub.md` (approved overhaul), `docs/convergence.md` (Convergence rules), `docs/hub-world.md` (archived), `docs/hub_redesign.md` (superseded), `docs/concepts/hub/`, `places/hub/`, `shared/Evolution.luau` |
 | Art | `studio/docs/visual-direction.md`, `shared/VisualPresets.luau`, `LightingPresets.luau`, `tools/*_budget.luau` |
 | Audio | `docs/audio-plan.md`, `docs/audio-assets.md`, `shared/Sounds.luau`, `art/sfx/` |
 | UI | `docs/ui-style.md`, `shared/SafeArea.luau`, `Controls.luau`, `Focus.luau`, `client/Nav.luau`, `Device.luau`, `Hints.luau` |
@@ -122,4 +125,5 @@ Round 1 refined the design in eight question batches, recorded as **D86 to D147*
 | Controls | `games/extract/docs/controls.md`, `shared/Controls.luau` |
 | The hub (approved overhaul) | `games/extract/docs/hub.md`, `hub_listings_draft.md` |
 | Built or not, profile versions | `games/extract/docs/status.md` |
+| Research pass and audit | `docs/research/01` to `20` at the repo root; fixes in `docs/research/21-audit-resolution-log.md` |
 | Every doc, one line each | `games/extract/docs/INDEX.md`; terms in `glossary.md` |

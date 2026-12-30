@@ -52,3 +52,7 @@ tag also works when that run still targets the right Prod places. Do not move th
 publish the rollback to Dev. Confirm each Prod upload and smoke-test hub → raid → hub. Record the
 rollback run, restored revisions if available, and remaining issues. Republishing code does not
 undo data writes or migrations; handle any save-data recovery separately.
+
+**Premium data (rev 50):** before any Robux sale is enabled, every rollback target must
+preserve premium purchases and receipts. Never roll back to a build that would drop them.
+Disable sales during a rollback and keep them off until the owner approves turning them on.

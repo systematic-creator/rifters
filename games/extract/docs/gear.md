@@ -1,18 +1,18 @@
 # Gear: durability, repair, level caps and salvage
 
-> **Status:** design only (approved by the owner Dec 15 and Dec 16, 2026). **Code today:** `WeaponAffix.luau`, `Weapons.luau`, `Salvage.luau`, `Stash.luau` (none of this page is built). **Decisions:** D46, D49, D50, D51. **Checked against:** Bible rev 15, main e21d7b7.
+> **Status:** approved design (owner, Dec 15 and 16, 2026), mostly not built. **Code today:** `WeaponAffix.luau`, `Weapons.luau`, `Salvage.luau`, `Stash.luau`, plus the newer `GearSlots.luau`, `GearAffixes.luau` and `BlacksmithRules.luau` (D169, D174). **Decisions:** D46, D49, D50, D51, D169, D174. **Checked against:** Bible rev 50.
 > Replaces the durability rule in [`weapon-scaling.md`](weapon-scaling.md) section 3 and the durability clause of D14. Research is in [`research.md`](research.md), crafting in [`crafting.md`](crafting.md).
 
 ## 1. Durability (D46)
 
 - Every weapon instance stores **remaining durability** (hits), as today (profile v5, D33). Max durability still scales with rarity (D33 multipliers) and the Sturdy or Notched prefixes.
-- **Wear:** each swing costs 1 durability, as today. Equipment (phase 2) will lose durability from hits taken. Numbers are tuned by the sims.
+- **Wear:** in code each landed hit costs 1 durability (`Melee.luau`). This records current behaviour; the owner may change it. Equipment (phase 2) will lose durability from hits taken. Numbers are tuned by the sims.
 - **At 0 the item breaks but is not removed.** A broken item cannot be equipped or used. It stays in the stash marked broken and can be **repaired** or **salvaged** (section 4). This replaces "0 means broken and removed" (weapon-scaling.md) and "the item is used up" (the `Weapons.luau` header comment, which the code task must update).
 - **Research** costs durability only when it fails (15 to 45 % of max by tier, [`research.md`](research.md) section 3). An item with less durability than that chunk can still be researched, but if it fails it is **destroyed permanently**, after a warning the player must confirm.
 
 ## 2. Repair (D46)
 
-- Repair happens at the **workbench** (phase 1: the temporary workbench beside the Researcher's tent; later the base-plot workbench).
+- Repair belongs at the **Hub Blacksmith**, and later the Base Forge (D174 replaced the temporary workbench).
 - **Cost:** components that match the item's materials, plus a small Credit fee. The cost scales with **missing durability** and **rarity**. Repairing a **broken** item costs more (draft: **1.5x**).
 - Repair never goes above max durability. Repair time uses the Craft stat inside the existing **-30 % craft-time cap** (progression.md section 3.2).
 - Repair cost is a **sink**: `economy_sim` must model repair Credits and repair components before tuning is final (C20).
@@ -52,6 +52,8 @@ Quality offsets: terrible -3, bad -2, poor -1, average 0, decent +1, good +2, gr
 
 ## 6. New instance fields (spec before code, C9)
 
+*Status (rev 50):* these fields are still planned for catalog weapons. The newer gear pieces are saved separately in `Stash.luau` as `ownedGear` and `equipped`, with `uid`, `slot`, `base`, `rarity`, `itemLevel`, `seed`, `durability` and `affixes`. Gear drops are off (`GearSlots.DropsLive = false`).
+
 | Field | Type | Clamp in `sanitizeInstance` |
 |---|---|---|
 | `broken` | boolean | true only when durability is 0 |
@@ -65,4 +67,4 @@ Bound items already skip the "catalog rarity +2" clamp, so crafted gear (always 
 
 ## 7. Equipment beyond weapons (G12)
 
-Research applies to "any weapon or equipment", but **phase 1 is melee weapons only**. Armor and equipment, their durability and the defense affinity come in phase 2 and get their own section here first.
+D169 adds **Weapon, Armor and Relic** slots (`GearSlots.luau`, three base pieces each), and D174 puts all three at the Hub Blacksmith. The rules on this page apply to them as the two gear systems are brought together.

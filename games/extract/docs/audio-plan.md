@@ -17,7 +17,7 @@
 | `thornmother` | `chase_slasher` | `mob_thorn_creak` | `killer_lunge` |
 | `trapper` | `chase_drums` | `footsteps_chain` | `hook_swing` |
 
-- Hub buttons play `ui_click`. A pending action needs server confirmation for `quest_claimed` or `shop_purchase`. Purchases spend Credits or CP. Sales raise Credits and reduce the sold stack.
+- Hub buttons play `ui_click`. A pending action needs server confirmation for `quest_claimed` or `shop_purchase`. Purchases spend Credits or FP. Sales raise Credits and reduce the sold stack.
 - `PlayerSteps` plays `footsteps_soft` locally during grounded movement in the hub and raids, capped at volume 0.12 and 0.22 seconds per step, at least 0.4 seconds apart.
 - Ordinary doors use `door_creak`. Forced doors use `door_slam`. The Bride signals a blink with `bride_blink`, the Shade reacts to light with `shade_flicker`, and traps use `trap_arm` and `trap_snap`.
 - Player swings vary by weapon family. Mob impacts use `mob_hit`. Loot uses `pickup` and `item_drop`. Container cues are listed below.
@@ -25,7 +25,7 @@
 
 ## 2. Remaining gaps
 
-Thornmother still shares a chase sound. The Shade, Thornmother and masked slasher share `killer_lunge`. Player steps use one surface clip.
+Thornmother still shares the Masked Slasher's chase sound (`chase_slasher`) and attack sound (`killer_lunge`). The Shade now has its own attack, `shade_swipe`. Player steps use one surface clip.
 
 ## 3. Original sound brief (historical)
 
