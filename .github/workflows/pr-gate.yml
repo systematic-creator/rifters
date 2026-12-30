@@ -85,7 +85,9 @@ jobs:
       - name: Cache Rokit tools
         uses: actions/cache@v4
         with:
-          path: ~/.rokit
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
           key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
       - uses: CompeyDev/setup-rokit@v0.2.1
       - name: stylua --check
@@ -112,7 +114,9 @@ jobs:
       - name: Cache Rokit tools
         uses: actions/cache@v4
         with:
-          path: ~/.rokit
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
           key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
       - name: Cache luau-lsp type definitions
         uses: actions/cache@v4
@@ -138,7 +142,9 @@ jobs:
       - name: Cache Rokit tools
         uses: actions/cache@v4
         with:
-          path: ~/.rokit
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
           key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
       - uses: CompeyDev/setup-rokit@v0.2.1
       - name: Lune tests and test guard
@@ -161,7 +167,9 @@ jobs:
       - name: Cache Rokit tools
         uses: actions/cache@v4
         with:
-          path: ~/.rokit
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
           key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
       - uses: CompeyDev/setup-rokit@v0.2.1
       - name: Require graph, budgets, clipping
@@ -187,7 +195,9 @@ jobs:
       - name: Cache Rokit tools
         uses: actions/cache@v4
         with:
-          path: ~/.rokit
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
           key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
       - uses: CompeyDev/setup-rokit@v0.2.1
       - name: Economy sim
@@ -211,7 +221,9 @@ jobs:
       - name: Cache Rokit tools
         uses: actions/cache@v4
         with:
-          path: ~/.rokit
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
           key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml', 'aftman.toml', 'foreman.toml') }}
       - uses: CompeyDev/setup-rokit@v0.2.1
       - name: rojo build every place
