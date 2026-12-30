@@ -14,8 +14,10 @@
 -- No kit changes sprint speed (cap +0), damage taken or other combined caps (3.15).
 local ClassKits = {}
 
--- Active slots open at character levels 1, 5, 15 and 25 (D62, controls.md section 2.3).
-ClassKits.SlotLevels = table.freeze({ 1, 5, 15, 25 })
+-- All four active slots are open from character level 1 (D175, which supersedes D62's levels
+-- 1, 5, 15 and 25): slots 1 to 3 start filled with the class's kit skills and the fourth is
+-- the Movement slot. Passive slots are separate and unchanged.
+ClassKits.SlotLevels = table.freeze({ 1, 1, 1, 1 })
 ClassKits.MaxSkills = 3
 ClassKits.MinCooldown = 10
 ClassKits.MaxCooldown = 40
