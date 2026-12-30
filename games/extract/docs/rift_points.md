@@ -1,6 +1,6 @@
 # Rift points: choosing where to drop, and leaving through the same rifts
 
-> Design and phasing. **No gameplay code exists yet** (rev 10). Approved by the owner on 2026-12-07 (t86u): *"Upon starting a raid world player should be able to choose which region they drop in and which drop point on that region they want to spawn at (each map needs at least 2 drop points / "rift points" that act as both drop points and exfil)."*
+> Design and phasing. **Built:** rift points, Drop Select and last drop (`RiftRules`, `Rifts`, `DropSelect`, `LastDrop`; see [`status.md`](status.md)). Under D178 the Central Rift Portal replaces the hub gateways mentioned below. Approved by the owner on 2026-12-07 (t86u): *"Upon starting a raid world player should be able to choose which region they drop in and which drop point on that region they want to spawn at (each map needs at least 2 drop points / "rift points" that act as both drop points and exfil)."*
 > Read [`GAME_BIBLE.md`](../../../docs/GAME_BIBLE.md) sections 2, 3.17, 4 and 9 first. Related: [`maps_genres.md`](maps_genres.md) (regions, trails, unlocks), [`enemy_levels.md`](enemy_levels.md) (level bands), [`quests.md`](quests.md), [`hub_redesign.md`](hub_redesign.md) (gateways), the map contract in [`places/maps/README.md`](../places/maps/README.md) and the internal process docs.
 
 ## 1. The idea in one paragraph
@@ -103,7 +103,7 @@ Geometry and placement rules (the validation tool, section 8, checks every one):
 - **If `TeleportData` is missing** (a direct join, Studio, or a join that is not a hub launch): this player's `lastDrop[mapId]` is used if it is valid now (same checks as the opening pick); otherwise the standard default. Then it is recorded (7.1).
 - **A rejoin of an in-progress raid** (late arrival on the reserved server) uses the **raid's already-chosen rift**, not last drop and not a new pick. After landing it is recorded.
 - `RaidManager.onCharacter` places the character at its slot at that rift, replacing the random pick from every `EX_RaidSpawn`. Late arrivals during the deploy grace use the same rift; the server assigns slots in arrival order.
-- The raid timer is the entry region's `raidSeconds` (unchanged).
+- The raid timer is the **map-level** `raidSeconds`, whichever region the squad enters (rev 50).
 - The arrival hush (R12) starts at landing. See section 6.4.
 
 ## 6. Rift points as exfils

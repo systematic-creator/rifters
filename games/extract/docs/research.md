@@ -1,5 +1,8 @@
 # Research: the Researcher, slots and blueprints
 
+> **Rev 50 update (2026-12-29):** D174 (unified crafting) replaces parts of this page. The Researcher handles blueprint and affix discovery: players turn in salvaged gear, schematics or rare drops to unlock Weapon, Armor and Relic recipes and higher-tier affix pools. The Hub Blacksmith, and later the Base Forge, is the single station for salvaging, crafting and upgrading that gear. See [Bible 3.18](../../../docs/bible/03-9-research-crafting-classes.md).
+
+
 > **Status:** design only (approved by the owner Dec 13 to 15, 2026). **Code today:** none (planned `ResearchRules.luau`, a `research` profile block). **Decisions:** D47, D52, D53. **Checked against:** Bible rev 15, main e21d7b7.
 > Gear rules are in [`gear.md`](gear.md), crafting in [`crafting.md`](crafting.md), the tent's place in the hub in [`hub.md`](hub.md).
 
@@ -48,7 +51,7 @@ M3 (essence stabilizer), M4 (duplicate study) and M6 (Fusion perk) are optional 
 
 ## 4. Blueprints
 
-- **Blueprints come only from research**, one per weapon family, and are **permanent** (never consumed). The blueprint keeps the best tier researched.
+- **Blueprints are discovered through the Researcher** (D174 widened D47's research-only rule to salvaged gear, schematics and rare drops), one per weapon family, and are **permanent** (never consumed). The blueprint keeps the best tier researched.
 - Contracts and questlines **no longer give blueprints** (C14). Where base_plots.md and quests.md promised "blueprints", they now give **recipes** (station recipes for consumables and decor) or materials. See [`glossary.md`](glossary.md).
 - What can be researched: found, unbound weapon instances. Faction-bought and other bound items cannot be researched (draft). Phase 1 is melee only.
 

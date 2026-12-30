@@ -90,7 +90,7 @@ Advanced templates are **cosmetic and flavour upgrades**, not stronger: the same
 - **Stash capacity is weight, not item count.** Today the stash has a per-item cap of 9,999 and no total. The base adds a **vault** whose tier sets a capacity in weight units: **400, 700, 1,000, 1,300, 1,600**. Components and stacks count by weight.
 - **Equipment storage** (weapon instances and equipment) is a separate rack: **8, 12, 16, 20, 24 slots**.
 - **Upgrades** cost Credits and components (a sink): about 1,500, 4,000, 9,000 and 16,000 Credits for the four steps.
-- **Never delete:** if an extraction would go over the cap, the extra goes to an **overflow crate** at the plot (up to 100 weight) for 72 hours. The player sells, salvages, crafts with it or upgrades. After 72 hours whatever is left is **sold at trader value** (the player gets the Credits). A raid never fails because the stash is full.
+- **Never delete:** if an extraction would go over the cap, the extra goes to an **overflow crate** and stays there until the player chooses what to do (Bible 3.11). The player sells, salvages, crafts with it or upgrades. Nothing is sold automatically. A raid never fails because the stash is full.
 - **Migration:** when profile v8 lands, every player's vault tier is set to the smallest tier that holds their current stash (up to the top); anything still above 1,600 goes to a **read-only archive** they can sell or salvage from but never add to. Nobody loses an item.
 
 ## 7. Crafting stations and recipes
@@ -233,3 +233,9 @@ Major vendors (Sheriff Hale, Mara Dusk), faction turn-ins and social matchmaking
 
 - **OT-184** (isle and pads) and **OT-185** (plot assignment) stay valid.
 - **OT-187** (client plot renderer), **OT-188** (Frontier Homestead template) and **OT-189** (build system MVP) describe the old outdoor cabin system and need a rewrite against this section before they are built.
+
+### Phase 1 prices and materials (D182, D183, rev 50)
+
+**Personal Realm Phase 1 prices (D179).** Stash 1,500 Credits and 30 Scrap Metal; Craft station 3,000 and 60; Pocket Clearing tier 2 6,000 and 120; tier 3 12,000 and 300; six Trophy Pedestals at 500, 750, 1,000, 1,500, 2,000 and 2,500 Credits with 10 Scrap Metal each. Totals: **30,750 Credits and 570 Scrap Metal**. Players **buy the Stash** like the other stations. **The Credit prices are final.** The Scrap Metal amounts are what shipped; the replacement material split under D183 is pending owner approval.
+
+**Builds cost matching materials.** Craft stations, upgrades, decorations and other builds cost materials that match what they are made of: a wooden item does not cost Cloth or Scrap Metal. This replaces the all-Scrap-Metal costs of D182. Which materials and how many each build costs is pending owner approval.

@@ -1,6 +1,6 @@
 # Hub world: the floating island
 
-> **Archived (Dec 16, 2026, D54).** The approved hub is [`hub.md`](hub.md). The islands and bridges described here are live until the `hubLayoutV2` switch (H14), then removed. **Sections 8 and 9 (the Convergence quest and the evolved island) still hold** until H14 re-specs them, except that the ritual moves into the rift pillar (hub D4).
+> **Archived (Dec 16, 2026, D54).** The approved hub is [`hub.md`](hub.md). The islands and bridges described here are live until the `hubLayoutV2` switch (H14), then removed. The Convergence rules formerly in sections 8 and 9 now live in [`convergence.md`](convergence.md) (rev 50); the copies below are historical.
 
 Design for the hub's visual rebuild (owner request t27u, decision D29). (Built in revisions 2 to 12: terrain, void, islands, bridges, stages, evolution.) The work is split into outside-agent tasks OT-035 to OT-046 (section 11).
 
