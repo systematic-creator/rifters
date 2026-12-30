@@ -1,6 +1,6 @@
 # Contributing
 
-> **Read [`docs/GAME_BIBLE.md`](docs/GAME_BIBLE.md) before you start any task.** PRs tick "Read GAME_BIBLE (rev N)" and say how they fit the game.
+> **Read [`docs/GAME_BIBLE.md`](docs/GAME_BIBLE.md) before you start any task.** PRs tick "Read GAME_BIBLE (rev N)" and say how they fit the game. The PR gate accepts the current Bible revision on main or up to 5 revisions behind it, inclusive; it fails if the cited revision is 6 or more behind, is ahead of main, or is not ticked (D397).
 
 Current scope: one game, **Rifters** (formerly Extract)
 (`games/extract/`), built by the lead agent (ops_admin), plus **maps** built by

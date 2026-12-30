@@ -143,14 +143,43 @@ class BibleGraceTests(unittest.TestCase):
         self.assertEqual(g.check_body(body, "out", "230", 38, notes), [])
         self.assertTrue(notes and "rev 37" in notes[0])
 
-    def test_out_pr_two_revisions_behind_fails(self):
-        errs = g.check_body(BODY.replace("rev 28", "rev 36"), "out", "230", 38, [])
-        self.assertTrue(any("rev 36" in e for e in errs))
+    def cases(self):
+        return (("out", "230", BODY), ("lead", None, BODY.replace("Task: OT-230", "Task: lead")))
 
-    def test_lead_pr_gets_no_grace(self):
-        body = BODY.replace("rev 28", "rev 37").replace("Task: OT-230", "Task: lead")
-        errs = g.check_body(body, "lead", None, 38, [])
-        self.assertTrue(any("rev 37" in e for e in errs))
+    def test_exact_match_passes(self):
+        for kind, task, body in self.cases():
+            with self.subTest(kind=kind):
+                notes = []
+                self.assertEqual(g.check_body(body.replace("rev 28", "rev 38"), kind, task, 38, notes), [])
+                self.assertEqual(notes, [])
+
+    def test_five_revisions_behind_passes(self):
+        for kind, task, body in self.cases():
+            for cited in range(33, 38):
+                with self.subTest(kind=kind, cited=cited):
+                    notes = []
+                    self.assertEqual(g.check_body(body.replace("rev 28", f"rev {cited}"), kind, task, 38, notes), [])
+                    self.assertTrue(notes and f"rev {cited}" in notes[0])
+
+    def test_six_revisions_behind_fails(self):
+        for kind, task, body in self.cases():
+            with self.subTest(kind=kind):
+                errs = g.check_body(body.replace("rev 28", "rev 32"), kind, task, 38, [])
+                self.assertTrue(any("rev 32" in e and "too old" in e and "33 to 38" in e for e in errs))
+
+    def test_ahead_of_current_revision_fails(self):
+        for kind, task, body in self.cases():
+            with self.subTest(kind=kind):
+                errs = g.check_body(body.replace("rev 28", "rev 39"), kind, task, 38, [])
+                self.assertTrue(any("rev 39" in e and "ahead" in e and "33 to 38" in e for e in errs))
+
+    def test_missing_bible_tick_fails(self):
+        line = "- [x] **Read GAME_BIBLE (rev 28)**"
+        for kind, task, body in self.cases():
+            for replacement in ("", "- [ ] **Read GAME_BIBLE (rev 28)**", f"<!-- {line} -->"):
+                with self.subTest(kind=kind, replacement=replacement):
+                    errs = g.check_body(body.replace(line, replacement), kind, task, 28, [])
+                    self.assertTrue(any("tick '- [x] Read GAME_BIBLE (rev N)'" in e for e in errs))
 
     def test_current_revision_passes_without_note(self):
         notes = []

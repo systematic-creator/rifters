@@ -132,7 +132,7 @@ def path_allowed(path, globs):
     return False
 
 
-BIBLE_GRACE = 1  # outside PRs may cite the previous Bible revision (a mid-flight docs-only bump)
+BIBLE_GRACE = 5  # all PRs may cite a Bible revision up to 5 behind main (D397)
 
 
 def check_body(body, kind, task, bible_rev, notes=None):
@@ -146,14 +146,18 @@ def check_body(body, kind, task, bible_rev, notes=None):
     rev = re.search(r"(?i)-\s*\[[xX]\]\s*\**Read GAME_BIBLE\s*\(rev\s*(\d+)\)", text)
     if not rev:
         errors.append("PR body: tick '- [x] Read GAME_BIBLE (rev N)' with the revision you read")
-    elif int(rev.group(1)) < bible_rev:
+    else:
         cited = int(rev.group(1))
-        if kind == "out" and bible_rev >= 2 and cited == bible_rev - BIBLE_GRACE:
+        oldest = max(1, bible_rev - BIBLE_GRACE) if bible_rev >= 1 else bible_rev
+        if oldest <= cited < bible_rev:
             if notes is not None:
                 notes.append(f"PR body: you read Bible rev {cited}, and main is now at rev {bible_rev}; accepted "
-                             "(one revision of grace for outside PRs), but read the latest revision before your next claim")
-        else:
-            errors.append(f"PR body: you read Bible rev {cited}, but main is at rev {bible_rev}; read it again")
+                             f"(up to {BIBLE_GRACE} revisions of grace), but read the latest revision before your next claim")
+        elif cited != bible_rev:
+            reason = ("the cited revision is ahead of main" if cited > bible_rev
+                      else f"the cited revision is too old (at most {BIBLE_GRACE} revisions behind is allowed)")
+            errors.append(f"PR body: you read Bible rev {cited}, but main is at rev {bible_rev}; {reason}; "
+                          f"read the current Bible and cite a revision from {oldest} to {bible_rev} inclusive")
     fit = re.search(r"(?ims)^#{2,3}\s*How this fits the game\s*$(.*?)(?=^#{1,3}\s|\Z)", text)
     if not fit or len(fit.group(1).strip()) < 20:
         errors.append("PR body: fill in '## How this fits the game' (2 to 4 lines)")
