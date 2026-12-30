@@ -36,6 +36,7 @@
   - Never sell Credits, FP, revives, insurance, character/skill levels, research speed-ups (D53), or faction progression.
   - **No randomized paid items or loot boxes** unless the owner explicitly decides otherwise: every paid offer shows its exact fixed contents or fixed effect before checkout.
   - No player trading, gifting or Robux transfers.
+  - *Addendum (2026-12-30, D402, rev 69):* player trading is limited to the hub Trade Post under Bible 3.7: banked material barter and Credit trades with a 5% fee, with gear trading off. Gifting and Robux transfers stay prohibited, premium items can never be traded, and Robux never buys tradable items or Credits.
   - The free **Camp Kit** and free **Safe Pocket** stay free and unchanged.
 - **Bound to owner** [fixed, D300]: premium cosmetics, emotes, bound Cloth and future kit gear cannot be dropped for or picked up by squadmates, and cannot be sold, salvaged or exchanged at the hub exchange (D194).
 - **13+ and alcohol-free:** all cosmetic names, emote text and shop copy stay 13+ and alcohol-free.
