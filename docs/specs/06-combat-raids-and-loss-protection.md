@@ -2,7 +2,7 @@
 
 **Status:** Approved provisionally by lead under owner overnight authority 2026-12-29; owner reviews in the morning
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§19](#19-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §21.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 58, decisions D1 to D342
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 58, decisions D1 to D342 · **Updated:** 2026-12-30, owner decisions D380 to D381 (Game Bible rev 62); the rest of this spec keeps its provisional status
 **Scope:** Rift Escalation overtime and collapse, extraction at collapse, the loss rules and loss protection (Safe Pocket, free Camp Kit, beginner loadout protection), damage and ambush limits, class strikes against elites, Vanish, dodge, boss tiers and knockdowns, boss difficulty judged by playtests, forced boss lures and the hunted objective, the shared mob limit, the first new enemies (the Warden and the Rust Junction mobs), Rift Challenges beside rare events, personal container loot, region tier enemy scaling, the later free squad revive, and container search noise, Quick Search and lures (§22).
 
 *Sources: D18, D30, D35, D63, D67, D69, D70, D72, D78, D85, D86, D88, D89, D90, D98, D107, D108, D127, D130, D142, D143, D166, D168, D169, D170, D171, D175, D186, D187, D188, D189, D190, D221, D232, D233, D234, D235, D242, D243, D244, D245, D246, D247, D259, D264, D300, D303, D309, D318, D319, D323, D324, D325, D326, D327, D330, D332, D335, D336; [spec 03](03-personal-realm-and-prestige.md) (approved); [spec 04](04-progression.md) (approved); [spec 05](05-loot-gear-and-economy.md) (provisional); [research 02](../research/02-core-loop-and-raid-pacing.md); [research 03](../research/03-combat-classes-and-stealth.md); [research 04](../research/04-mobs-bosses-and-threats.md); [research 15](../research/15-social-party-and-pvp.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
@@ -75,7 +75,7 @@ Full loss stays the default outside the approved protections (D63). No paid insu
 
 ## 5. Damage, ambush and power caps
 
-- **The combined damage cap is raised against mobs only** [fixed, D232]. *Lead interpretation in D232:* **+25% against mobs**; bosses, quest bosses and region bosses stay at **+15%**, and the damage-taken cap (−10% from bosses) is unchanged. Elites are a boss tier (D67), so elites keep +15%.
+- **Combined damage cap [fixed, D380, owner 2026-12-30]:** **+25% against regular enemies (mobs and elites)**; bosses, quest bosses and region bosses stay at **+15%**, and the damage-taken cap (−10% from bosses) is unchanged. This confirms D232's lead interpretation as an owner decision. *(Superseded by D380: D232's "mobs only" wording and the earlier line that elites keep +15% because they are a boss tier under D67; elites remain a boss tier for knockdown and respawn rules only.)*
 - **Ambush damage has a separate limit of up to 1.75x**, outside the combined damage cap [fixed, D233]. Current values stay: mob ×1.5 (Wayfarer ×1.75), boss ×1.2 (Wayfarer ×1.3), never above 1.75.
 - Order of operations: weapon damage, combined bonuses (with the mob or boss cap), then crit or ambush, then the final weapon ceiling (110 a hit, under 899 per weapon, D51). If a crit and an ambush both apply, only the ambush multiplier is used (research 03).
 - Other combined caps stay: max health +15, stamina +25%, sprint speed +0, search time −25%, cooldowns −20%. Prestige combat bonuses (+1% per pick, 2% total, D313) count inside the caps.
@@ -100,7 +100,7 @@ Full loss stays the default outside the approved protections (D63). No paid insu
 - Code still runs the flat loop for every boss: 3 knockouts of 20 s, final death on the fourth, respawn after 300 s (`shared/KillerKnockout.luau`). The approved tier rules replace it:
   - **Elites** fall on the 1st knockdown at 750 base health or less, on the 2nd at 751 or more, and never revive (D69, D108). Elites come back after 5 minutes (D70, D142).
   - **Bosses** revive once, **quest bosses** twice, **region bosses** three times (D69). They stay dead for the rest of the raid (D70, D142).
-  - **Bosses, quest bosses and region bosses** gain **+25% health per extra squad member** (D85): 1.00 / 1.25 / 1.50 / 1.75. Elites and mobs do not. Squad size is counted at deployment and never shrinks when a player leaves.
+  - **Bosses, quest bosses and region bosses** gain **+10% health per extra squad member** [fixed, D381, owner 2026-12-30]: 1.00 / 1.10 / 1.20 / 1.30. *(Superseded: D85, +25%, 1.00 / 1.25 / 1.50 / 1.75.)* Elites and mobs do not. Squad size is counted at deployment and never shrinks when a player leaves.
 - Knockout payouts in Credits and FP change with knockdown counts, so the economy simulation runs before release **[sim]**, and payout caps stay.
 - Quest bosses come later, as optional side-line finales (D259).
 
@@ -155,7 +155,7 @@ Full loss stays the default outside the approved protections (D63). No paid insu
 
 - Future higher-tier regions have **higher spawn level caps** and **higher-tier enemies** [fixed, D323]. Region tier is an extra layer of level scaling on top of level.
 - **Gating [fixed, D324]:** a soft warning with a recommended level and prestige rank; no hard locks.
-- **Mixed squads [fixed, D325]:** enemies are **fixed by the region tier, with no squad scaling**. This is separate from D85's boss health by squad size, which counts players, not their level or prestige.
+- **Mixed squads [fixed, D325]:** mobs and elites are **fixed by the region tier, with no squad scaling**. The only exception is boss, quest boss and region boss health: **+10% per extra squad member** [fixed, D381, replacing D85's +25%], which counts players, not their level or prestige.
 - Spec 05 §11 (D332) sets the tier table: enemy levels roll inside the tier's band, and from tier 5 enemies gain +5% health and +3% damage per tier above 4. Spec 05's L8 listing builds it; this spec adds no new tier numbers.
 - Prestige keeps skills (D326).
 
@@ -215,11 +215,11 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 | D190, D90, D309 beginner protection, current level | §4 |
 | D63, D78, D88, D107, D127 Safe Pocket and Camp Kit | §4.1, §4.2 |
 | D18 checkpoints | §4 |
-| D232 damage cap raised against mobs only | §5 |
+| D232, confirmed by D380: damage cap +25% against mobs and elites, +15% against bosses | §5 |
 | D233 separate ambush limit up to 1.75x | §5 |
 | D242, D303 class strikes, including spells, hit elites only | §6 |
 | D243, D319 Vanish replaceable, slot 3 by default | §7 |
-| D69, D70, D85, D108, D142 boss tiers | §8 |
+| D69, D70, D381 (supersedes D85), D108, D142 boss tiers | §8 |
 | D234 no numeric boss target | §9 |
 | D244 no forced boss lures; hunted objective | §10 |
 | D235 shared mob limit; D30 mob rules | §11 |
@@ -256,7 +256,7 @@ Checks skipped: economy and encounter simulation; phone and Xbox playtests.
 
 ## 22. Container search, noise and lures
 
-**Status:** owner-requested feature (2026-12-30, 3:51 AM AKST), added to this provisional spec. The owner approved the direction and both lure roles (D374 to D376). Every number and unspecified detail below is a **lead default** (D377 to D379) that the owner can change in the morning review. Decisions D374 to D379; Bible rev 62.
+**Status:** owner-requested feature (2026-12-30, 3:51 AM AKST), added to this provisional spec. The owner approved the direction and both lure roles (D374 to D376). Every number and unspecified detail below is a **lead default** (D377 to D379) that the owner can change in the morning review. Decisions D374 to D379; Bible rev 63.
 
 **What changes for players:** searching a container takes a short hold that depends on the container, and finishing a search makes a noise whose reach depends on the container. A **Quick Search** finishes faster but is louder. Nearby mobs that hear a loud search go to look: they walk to the noise, look around, then go back to their post. Players can throw a **Noise Lure** to pull those mobs away, and some lures and raid events make searches louder.
 
