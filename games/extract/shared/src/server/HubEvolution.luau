@@ -171,6 +171,48 @@ function HubEvolution.ritualFailed(before: number, after: number, complete: bool
 	return not complete and before > 0 and after <= 0
 end
 
+-- Pure (OT-447): the waiting notice for a ring that needs more players. When the ritual is
+-- ready and the ring holds at least one but fewer than `minPlayers` charging players, each
+-- qualifying player in it is told once. `told` remembers who was told and keeps only the
+-- players still in the ring, so a player who leaves and returns is told again; it empties
+-- when the ring empties, when the ritual charges, or when it is not ready. Never shown where
+-- one player is enough. Returns the players to tell now.
+function HubEvolution.ritualWaitNotices(
+	told: { [any]: boolean },
+	players: { any },
+	charging: number,
+	ready: boolean,
+	minPlayers: number
+): { any }
+	local out = {}
+	if not ready or minPlayers <= 1 or charging <= 0 or charging >= minPlayers then
+		table.clear(told)
+		return out
+	end
+	local inRing = {}
+	for _, player in players do
+		inRing[player] = true
+	end
+	for player in told do
+		if not inRing[player] then
+			told[player] = nil
+		end
+	end
+	for _, player in players do
+		if not told[player] then
+			told[player] = true
+			table.insert(out, player)
+		end
+	end
+	return out
+end
+
+-- Pure (OT-447): the waiting notice text for a ritual that needs `minPlayers` players.
+function HubEvolution.ritualWaitText(minPlayers: number): string
+	local count = if minPlayers == 2 then "two players" else `{minPlayers} players`
+	return `The Convergence ritual needs {count}. Waiting for someone to join.`
+end
+
 function HubEvolution.chargeCount(qualifying: number, helpers: number): number
 	return if qualifying > 0 then qualifying + helpers else 0
 end
@@ -221,6 +263,7 @@ function HubEvolution.start()
 	local lastProgress = -1
 	-- OT-097: the players who joined the current charge (weak keys: a player who leaves goes).
 	local joined: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+	local waitTold: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- OT-447
 
 	HubServer.evolutionView = HubEvolution.view
 	local function refresh(player: Player)
@@ -312,6 +355,11 @@ function HubEvolution.start()
 			state = nextState
 			for _, player in HubEvolution.ritualJoins(joined, players, label) do
 				logEvent(player, "convergence_ritual", { result = "joined" })
+			end
+			-- OT-447: tell a lone player once that the ritual needs another player
+			local minPlayers = Evolution.minRitualPlayers(config, if config then config.GameId or 0 else 0)
+			for _, player in HubEvolution.ritualWaitNotices(waitTold, players, charging, ready, minPlayers) do
+				message(player, HubEvolution.ritualWaitText(minPlayers))
 			end
 			if HubEvolution.ritualFailed(before, state.progress, complete) then
 				for player in joined do
