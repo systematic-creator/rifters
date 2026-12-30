@@ -2,7 +2,7 @@
 
 **Status:** Approved provisionally by lead under owner overnight authority (D327) 2026-12-29; owner reviews in the morning
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§18](#18-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §21.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 60, decisions D1 to D359
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 60, decisions D1 to D359 · **Updated:** 2026-12-30, owner decisions D381 and D383 (Game Bible rev 62); the rest of this spec keeps its provisional status
 **Scope:** New places (Sundered Realm and Rift Crossroads), personal region unlocks and region locks for everyone, squad region access before and after parties, carried squadmates, the new multi-route main questline, main quest claims, contracts and their rewards, mob kills in tagged quests, hidden quests, quest bosses later, guide quests and delayed hints, the tutorial, Blood Moon and Rift Surge wired into raids, region tiers, regional and Realm materials, queues and variants, the global community counter, update cadence and retention.
 
 *Sources: D22, D23, D65, D74, D79, D83, D87, D94, D100, D102, D106, D109, D110, D113, D114, D115, D117, D118, D119, D125, D138, D140, D142, D143, D146, D166, D167, D173, D178, D184, D185, D186, D208, D214, D215, D216, D217, D218, D220, D244, D246, D259, D263, D268, D269, D270, D271, D272, D273, D274, D275, D284, D291, D294, D297, D301, D323, D324, D325, D326, D327, D332, D339, D345, D347; [spec 02](02-crafting-and-materials.md) (approved); [spec 05](05-loot-gear-and-economy.md) (provisional); [spec 06](06-combat-raids-and-loss-protection.md) (provisional); [spec 07](07-factions-and-convergence.md) (provisional); [research 12](../research/12-maps-realms-and-hub.md); [research 13](../research/13-quests-contracts-and-events.md); [research 16](../research/16-onboarding.md); [research 17](../research/17-retention-and-live-ops.md); [research 24](../research/24-owner-decisions-consistency-check.md); [`games/extract/docs/quests.md`](../../games/extract/docs/quests.md) sections 4, 7 and 8; [`games/extract/docs/maps_genres.md`](../../games/extract/docs/maps_genres.md) section 2.*
@@ -42,7 +42,8 @@
 ## 4. Region unlocks and locks
 
 - **Personal unlocks** [fixed, D167]: the first region of each released Realm is open to everyone. Finishing a region's main questline unlocks the next region in that Realm for that player. Community goals never gate a region.
-- **New region locks apply to everyone, existing players included** [fixed, D214]. Forest Cabin and Rust Junction, open today, lock when the gates turn on, for every player who has not claimed the new main questline (§5). *Lead interpretation in D214:* each affected player sees a **one-time notice** explaining why, with a pointer to the new main questline.
+- **New region locks apply to everyone, existing players included** [fixed, D214, confirmed by the owner in D383, 2026-12-30]. Forest Cabin and Rust Junction, open today, lock when the gates turn on, for every player who has not claimed the new main questline (§5). Existing players keep **no grandfathered access**.
+- **One-time notice** [lead default, D383]: each affected existing player sees a short, friendly notice once, the first time they reach the hub after the locks turn on, before they choose a raid. If the locks turn on while a player is in a raid, that raid finishes normally and the notice appears on return to the hub. Suggested text: **"Region access now follows the main questline. Forest Cabin and Rust Junction now open by completing the main questline. Your items and progress are safe. Check the main questline on the quest board to open them again."** The notice works with touch, controller and mouse, is saved as seen once per player, and is only for players who already had an existing save when the locks turned on and lost access to at least one region. The locked region card keeps showing the requirement and a pointer to the main questline. No compensation, item removal or progress reset comes with this change.
 - The gates turn on only after the new main questline is live and claimable, so nobody is locked out of a region with no way to open it.
 - A `date` lock stays a release switch for unreleased content. Whisperwood's date lock becomes its release date only; access after release follows D167.
 - **Main quests unlock on claim** [fixed, D217]: the next region opens when the finale's reward is claimed, not when the last step is done. Main claims are **shown first** on the board.
@@ -59,7 +60,7 @@
 
 - **Future higher-tier regions have higher spawn level caps and higher-tier loot, materials, gear and enemies.** Region tier is an extra layer of level scaling on top of level, and late-game regions should be almost impossible to delve without a few prestige ranks [fixed, D323].
 - **Soft warning** [fixed, D324]: a higher region tier shows a soft warning with a recommended level and prestige rank. There are no hard locks by level or prestige rank. Region access still follows the personal main-questline unlock.
-- **Mixed squads** [fixed, D325]: enemies are fixed by the region tier, with no squad scaling.
+- **Mixed squads** [fixed, D325]: enemies are fixed by the region tier, with no squad scaling, except boss, quest boss and region boss health: **+10% per extra squad member** [fixed, D381].
 - The scaling numbers are in spec 05 §11 (D332): rewards rise 12% per tier, and the recommended prestige rank rises from 1 at tier 5 to 5 at tier 11. Region cards and the warning use those recommended levels and prestige ranks.
 - The warning shows the recommended level and prestige rank as text with an icon, never by color alone, and has a **Continue** choice. It appears once per launch for each region tier above the player's level band.
 - The reward taper stays off on the highest live tier (D142).
@@ -230,7 +231,7 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 
 ## 19. Concerns
 
-- **Existing players lose access to Forest Cabin and Rust Junction** when the locks turn on (D214). The one-time notice and a live main questline before the gates turn on soften this, but some returning players may be surprised.
+- **Existing players lose access to Forest Cabin and Rust Junction** when the locks turn on (D214, confirmed by the owner in D383). The one-time notice and a live main questline before the gates turn on soften this, but some returning players may be surprised.
 - **More contracts with smaller rewards** adds board clutter on phone. The caps keep income flat, but the simulation must confirm that smaller rewards do not make contracts feel pointless.
 - **Separate variant queues split a small player pool**, more so with manual-only launch. The 90-second merge offer helps, but early variants may sit empty.
 - **The global community counter needs cross-server storage** and an owner-approved target, so it cannot go live on this spec alone.
@@ -242,7 +243,7 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 | Decision | Where handled |
 | --- | --- |
 | D185 Sundered Realm and Rift Crossroads places | §3 |
-| D167 personal unlocks; D214 locks for everyone | §4 |
+| D167 personal unlocks; D214 and D383 locks for everyone | §4 |
 | D215, D291 squad access; D301 carried squadmates | §4.1 |
 | D323, D324, D325, D332 region tiers | §4.2 |
 | D216 multi-route main questline | §5 |
@@ -259,7 +260,7 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 | D274 cadence; D275 retention | §16 |
 | D327 overnight authority | Status, §18 |
 
-No conflict with D1 to D351 was found. Research 13's consolidated rewards give way to D218. Research 12's proposal to keep existing players' access to second regions gives way to D214. Research 17's four-week cadence and local celebrations give way to D274 and D272.
+No conflict with D1 to D351 was found. Research 13's consolidated rewards give way to D218. Research 12's proposal to keep existing players' access to second regions gives way to D214 and D383. Research 17's four-week cadence and local celebrations give way to D274 and D272.
 
 ## 21. Build listings
 

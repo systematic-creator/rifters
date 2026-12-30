@@ -43,7 +43,7 @@
 | 100 | 903,381 | 188.2 | 376.4 |
 
 - **Levels 51 to 100 without higher-tier maps:** region tiers 8 to 11 have no maps. Levels above 50 are earned in the existing regions, which keep paying full rewards on the highest live tier (D142) [fixed, D289 design note]. No new places are added.
-- **Future higher-tier regions [fixed, D323, owner, 7:28 PM AKST]:** later regions will have **higher spawn level caps and higher-tier loot, materials, gear and enemies**. **Region tier** is an extra layer of level scaling on top of character and enemy level. **Late-game regions should be almost impossible to delve without a few prestige ranks.** Spec 5 defines the region tiers and how loot, materials, gear and enemies scale per tier. Region tier is shown as a **soft warning with a recommended level and prestige rank, with no hard locks** [fixed, D324]. In **mixed squads, enemies are fixed by region tier, with no squad scaling** [fixed, D325].
+- **Future higher-tier regions [fixed, D323, owner, 7:28 PM AKST]:** later regions will have **higher spawn level caps and higher-tier loot, materials, gear and enemies**. **Region tier** is an extra layer of level scaling on top of character and enemy level. **Late-game regions should be almost impossible to delve without a few prestige ranks.** Spec 5 defines the region tiers and how loot, materials, gear and enemies scale per tier. Region tier is shown as a **soft warning with a recommended level and prestige rank, with no hard locks** [fixed, D324]. In **mixed squads, enemies are fixed by region tier, with no squad scaling** [fixed, D325], except boss, quest boss and region boss health, which gains +10% per extra squad member [fixed, D381].
 - XP above the cap stays banked on the profile, as today, and counts when the cap rises.
 - Prestige gates at 15, 35, 50, 70 and 100 (D203) are reachable on this curve.
 - Concern: at the steady rate, level 100 takes about 188 days before prestige bonuses. That is long, but prestige is optional (spec 03 §10.1), and the +3% XP picks (D313) shorten later runs only slightly. Pacing is **[sim]**.
@@ -78,7 +78,7 @@ Mix, tuned so a steady successful raid still gives about **1,280 XP** **[sim]**.
 
 - D39 stays: 2 or 3 stat points per level by class, 1 free and the rest placed by class weights. Rating is `10 × p / (p + 15)`. Points are saved and spent in the hub, one at a time, with a server check (research 08 §5).
 - Existing characters receive the points their current level has earned on first load after the change.
-- Combined caps stay: damage +15% (+25% against mobs, D232), health +15, stamina +25%, search time −25%, cooldowns −20%.
+- Combined caps stay: damage +15% against bosses (+25% against mobs and elites, D232 confirmed by D380), health +15, stamina +25%, search time −25%, cooldowns −20%.
 
 **Prestige [fixed, owner decision D310]:** stat points and opened passive slots reset with the level, and each prestige rank, up to the 5th, raises stat and skill point gain per level. Both rules are the owner's own decision, not lead defaults. The size is an owner decision [fixed, D315]: **+25% at rank 1** and **+100% at rank 5**. *Lead default:* **+45% at rank 2, +65% at rank 3 and +85% at rank 4**. This replaces the earlier +10% per rank lead default. The owner's reason: a big long-term incentive, and high-prestige players act as visible aspiration for others. Existing stat caps and power caps stay unchanged. Fractional points accumulate, so totals are deterministic. Skill points are the Rift Shards earned per level (D42).
 
