@@ -285,7 +285,13 @@ return function(_ExtractTestCtx)
 		local _, lights = string.gsub(melee, 'Instance.new%("PointLight"%)', "")
 		eq(lights, 1, "one light")
 		check(string.find(melee, "light.Range = stats.lightRadius", 1, true) ~= nil, "radius from stats")
-		check(string.find(melee, "Melee.unequip(player)\n\t\tonBroken(itemId)", 1, true) ~= nil, "a break unequips")
+		-- OT-443 (D46): a break keeps the weapon and unequips it without calling onBroken
+		local breakBranch = string.match(melee, "if broke then(.-)\n\telse\n\t\tpublish%(player, s%)") or ""
+		check(
+			string.find(breakBranch, "Melee.unequip(player)", 1, true) ~= nil
+				and string.find(breakBranch, "onBroken(", 1, true) == nil,
+			"a break unequips"
+		)
 		check(
 			string.find(melee, "function Melee.reset(player: Player)\n\tMelee.unequip(player)", 1, true) ~= nil,
 			"reset unequips"
