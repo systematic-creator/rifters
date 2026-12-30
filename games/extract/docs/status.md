@@ -37,7 +37,7 @@
 
 - Safe Pocket, Camp Kit and loadout protection (D63, D88 to D90).
 - Rift Crossroads tutorial map (D83, D87).
-- Boss knockdowns and respawns by tier (D69, D70; code runs the flat D31 loop), squad scaling (D85), elite leaders (D97, D98), loot by tier (D105), the Golden Railroad Spike (D101).
+- Boss knockdowns and respawns by tier (D69, D70; code runs the flat D31 loop), squad scaling (D381, supersedes D85), elite leaders (D97, D98), loot by tier (D105), the Golden Railroad Spike (D101).
 - The Warden and the post-apoc and fantasy rosters; the Husk Foreman and Oathbound Guardian.
 - Active slots at level 1 (D175), controller bindings (D45, D58), repairable broken weapons (D46), rarity level caps (D49), the permanent taper exception (D142).
 - Class trees, Rift Shards and class change; research; hidden factions; quest bosses; map variants; community goals.

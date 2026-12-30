@@ -112,7 +112,7 @@ class EconomySimCI(unittest.TestCase):
         self.assertNotIn("economy_sim", other)
         gate = text.split("\n  pr-gate:\n", 1)[1]
         self.assertIn("    name: pr-gate\n", gate)
-        self.assertIn("    needs: [rules, checks]\n", gate)
+        self.assertIn("    needs: [rules, lint, typecheck, tests, tools, economy, build]\n", gate)
         self.assertIn("    if: always()\n", gate)
 
 

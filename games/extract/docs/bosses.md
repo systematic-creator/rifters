@@ -95,7 +95,7 @@ Forest Cabin's region boss (D116): the old root the Thornlings grew from. Data: 
 
 - **Related, not copied (D124):** the Thornling's bark brown body, moss green face and amber eyes, but 9 studs tall and slow. 13+: roots and bark, no gore.
 - **Plays like this:** she stands still while watched (a tree among the pines), then comes on slowly (run 14, below the Masked Slasher's 17). Her **root slam** is a wide sweep (40 damage, 6.5 studs) with the longest telegraph of any region boss (0.9 s) and a long recovery (1.6 s). Short **root surges** (the `burst` ability, at 19, still below sprint speed) close the gap between slams.
-- **Numbers:** 1400 health (tunable), hard to stagger (stun threshold 140, 2 s stuns, 10 s immunity). Levels, squad-size health (+25 % per extra player) and the 3 revivals apply as for every region boss.
+- **Numbers:** 1400 health (tunable), hard to stagger (stun threshold 140, 2 s stuns, 10 s immunity). Levels, squad-size health (+10 % per extra player, D381; ~~+25 %~~ superseded) and the 3 revivals apply as for every region boss.
 - **Audio:** verified sounds only. Her footsteps are the Thornling's `mob_thorn_creak`; the chase and slam reuse `chase_slasher` and `killer_lunge`.
 - **Loot:** today every killer's finish grants the map's D31 final loot (`LootTables.killer_forest_cabin`), an epic or 25 % of the time a legendary. That already meets the D105 region-boss share (an epic guaranteed). The D105 shares are not wired into the game yet; the economy sim models her as a region boss (`Sim.BossTiers`).
 - **Checks:** killer_balance passes at every level. The OT-198 duels meet every target (section 8.1 of [`enemy_levels.md`](enemy_levels.md)), and forest_cabin passes map_budget.
@@ -120,7 +120,7 @@ The D105 shares replace the earlier proposal. **Checked by the economy sim (OT-2
 
 ## 6. Health and squad size (D72)
 
-- **Squad-size health scaling applies to bosses, quest bosses and region bosses only**, not to elites or mobs. The multiplier is **+25 % health per extra squad member** (D85): solo 1.00, two players 1.25, three 1.50, four 1.75.
+- **Squad-size health scaling applies to bosses, quest bosses and region bosses only**, not to elites or mobs. The multiplier is **+10 % health per extra squad member** (D381; ~~+25 %, D85~~ superseded): solo 1.00, two players 1.10, three 1.20, four 1.30.
 - **Enemy-level scaling is unchanged** (enemy_levels.md section 4): health, damage, senses and cooldowns by level; never speed or telegraphs.
 
 ## 7. Quests, contracts and factions
@@ -170,7 +170,7 @@ The copy-style source-mob pairings of D97 are **replaced** by new related creatu
 1. Player-facing strings: "{name} is down! It isn't finished.", "{name} is finished. Take what it dropped.", "{name} cut you. Run!", "Knockout reward…", the "Drive off a killer…" faction quest texts, `Tutorial.luau` and `LoadingTips.luau`. Internal ids may get aliases later; saved fields stay.
 2. Tiers in data: a tier field per archetype, knockdown counts per tier, no revival for elites, phase revivals.
 3. Respawn by tier (elites after 5 minutes; others stay dead for the raid).
-4. Squad-size health for bosses, quest bosses and region bosses (+25 % per extra player, D85).
+4. Squad-size health for bosses, quest bosses and region bosses (+10 % per extra player, D381; supersedes D85's +25 %).
 5. Loot by tier, the region-boss legendary, and the western legendary, the Golden Railroad Spike (D101).
 6. The quest boss contract type: spawns anywhere in the region and replaces the region boss for that raid (D100).
 7. Defeat credit wording and faction quest text.

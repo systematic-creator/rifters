@@ -43,7 +43,7 @@ Things this page cannot yet state as settled. If you know the answer, tell the l
   - *Resolved, D95 and D96:* LitRPG feel (D81): rarity names stay plain Common, Uncommon, Rare, Epic and Legendary in every genre; level-up and popup sizes on a phone are settled. Genre flavour stays in item names only.
   - *Resolved, D99:* Runebound Sorcerer (D82): bolt 24 damage; an 8 s mark reveals the player and the next bolt deals +15 %.
   - *Resolved, D87:* tutorial map: Rift Crossroads, with one small corner per launch genre. *Resolved, D117:* the tutorial raid scripting is confirmed.
-  - *Resolved in rev 19:* who gets the Safe Pocket and Camp Kit (D78); the tutorial raid's map (D83); post-apoc and cartoon classes at launch (D84); the squad-size health multiplier (D85, +25 %).
+  - *Resolved in rev 19:* who gets the Safe Pocket and Camp Kit (D78); the tutorial raid's map (D83); post-apoc and cartoon classes at launch (D84); the squad-size health multiplier (D381, +10 %; ~~D85, +25 %~~ superseded).
 - **Refinement round 1, batch 1 (D86 to D93, owner Dec 16):**
   - *Resolved:* fantasy launch roster (D86), tutorial map (D87), Safe Pocket eligibility (D88), Camp Kit contents (D89), loadout protection edge case (D90), elite knockdowns (D91).
   - **New launch elites (D92):** the Husk Foreman (western) and the Oathbound Guardian (fantasy) are added; their numbers are tunable drafts. *Resolved:* leaders and followers (D97, D98) and the related-creature concepts (D133, D134).
