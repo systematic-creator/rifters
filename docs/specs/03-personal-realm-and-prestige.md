@@ -200,7 +200,7 @@ Each of the first five prestiges lets the player choose **one** bonus. The same 
 | Combat: health | +1% maximum health | 2 | +2% |
 
 - Values are the owner's smaller set [fixed, D313, Q5 B], and **[sim]** where they add income.
-- **Combat cap:** all combat picks together add at most **2%** in total. Combat picks count inside the combined caps (D232 note in D204). Boss damage stays inside the +15% boss cap.
+- **Combat cap:** all combat picks together add at most **2%** in total. Combat picks count inside the combined caps (D232 note in D204). Boss damage stays inside the +15% boss cap; regular enemies (mobs and elites) use the +25% cap (D380).
 - Material yield adds fractional progress toward one extra unit, so small percentages still pay out over time. It never creates FP.
 - Credits bonuses apply to earned Credits only, not to sales, refunds or purchases.
 - Prestige bonuses stack with boosters under the booster rules in Bible 14; the simulation checks the total.
