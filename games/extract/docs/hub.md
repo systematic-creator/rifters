@@ -33,7 +33,7 @@ One camp built where five Realms meet. The rift in the centre is the **one Centr
 ## 2. Locked decisions (owner, Dec 15)
 
 - **D1** Locked-wedge vendors (Unit K-7, Vex) keep a counter at the fog line, so their shops and FP spending stay available. *Replaced (D180):* both vendors stay hidden until Neon Spire unlocks.
-- **D2** Faction growth stages 1 to 5 (highest FP present) and the Convergence evolution stay, moved into the wedges; the "every open faction at rank 4" unlock does not change. Hidden factions never count.
+- **D2** Faction growth stages 1 to 5 (highest FP present) and the Convergence evolution stay, moved into the wedges; the "every open faction at rank 4" unlock is superseded: the Convergence needs any three visible factions at rank 4 (D211), counting only each player's own FP (D382). Hidden factions never count.
 - **D3** Homestead Isle moves about 55 studs closer, and a Home button teleports to your plot (validated).
 - **D4** The Convergence ritual moves into the rift pillar; the Beacon retires.
 - **D5** The class pick is mandatory (one screen, two taps); the tutorial stays skippable; the 30-day class change rule stays. *Timing revised (owner, Dec 16, D65):* the pick comes **after a guided, semi-scripted tutorial raid**, not at first start. The tutorial raid uses a small, dedicated tutorial map (D83), Rift Crossroads, with one small corner per launch genre (D87), about 5 minutes and skippable from the start (D94).

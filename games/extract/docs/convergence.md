@@ -2,7 +2,7 @@
 
 > **Rev 52 addendum (2026-12-29):** these resolutions of the conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md) win over older text on this page, including the rev 51 notes. Full text in [DECISIONS.md](DECISIONS.md). Building waits for signed-off specs.
 >
-> - **D292 Convergence reward outside the FP cap.** The Convergence's one-time FP reward is a **one-time milestone outside the 600 FP weekly cap** (D209). *Lead interpretation, pending owner change:* the D211 check keeps D29's existing "highest FP present on the server" rule, and the weekly cap applies before the genre multiplier, as D41 does for daily caps.
+> - **D292 Convergence reward outside the FP cap.** The Convergence's one-time FP reward is a **one-time milestone outside the 600 FP weekly cap** (D209). The D211 check counts **only each player's own faction points** (owner decision **D382**, 2026-12-30); the earlier server-highest Convergence unlock is **superseded by D382**. *Lead interpretation, pending owner change:* the weekly cap applies before the genre multiplier, as D41 does for daily caps.
 
 > **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
 >
@@ -20,9 +20,11 @@
 
 ## 1. The Convergence quest
 
+> **Current unlock (owner, 2026-12-30, D382):** each player starts the Convergence only with **their own FP** at rank 4 in any three visible factions (D211). The older server-highest unlock described in this document is **superseded by D382**. Hub faction growth stages still use the highest FP present on the server.
+
 ### Unlock ("every faction meets a threshold")
 
-- **Decision (documented, D29):** the unlock check is **server-present, the same "highest on server" rule** as the stages, not persistent data. It is true when **every open faction is at stage 4 or higher** on this server *and* at least `MinOpenFactions = 5` factions are open. That means: someone present has 800+ FP in each faction (one dedicated player, or a group covering the factions). With five open factions this is about a week of play for one steady player (economy.md), sooner for a group.
+- **Superseded decision (documented, D29; superseded by D211 and D382):** the unlock check is **server-present, the same "highest on server" rule** as the stages, not persistent data. It is true when **every open faction is at stage 4 or higher** on this server *and* at least `MinOpenFactions = 5` factions are open. That means: someone present has 800+ FP in each faction (one dedicated player, or a group covering the factions). With five open factions this is about a week of play for one steady player (economy.md), sooner for a group.
 - Why not persistent: a persistent check (any player ever) would evolve a server nobody here has earned, and ignores who is actually in the hub. The same rule as the stages is easy to explain: "the island shows what the people on it have built".
 - The result is `workspace.HubWorld.ConvergenceReady`. The 7 Beacon pillars light up one by one as each faction reaches stage 4 (a stub's pillar stays dark with a "SOON" plate). When all lit, the Beacon opens.
 - **Approved faction roster (D120, D164):** six non-hidden factions across five Realms. Rust Lands has one, the Ashfall Union; Neon Spire has two, the Orbital Salvage Union and Neon Syndicate. The unlock still checks **every open faction**, not every Realm; hidden factions do not count. The old seven-faction roster above describes the legacy hub, not a new unlock threshold.
