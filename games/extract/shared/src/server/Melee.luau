@@ -176,9 +176,10 @@ local function weaponSounds(itemId: string): (string, string)
 	return "weapon_swing", "mallet_hit"
 end
 
--- `onBroken(itemId)` removes the mirrored count from the raid backpack. This module removes
--- the broken instance from raid.gear first, so the same instance cannot return on extraction.
-function Melee.swing(player: Player, onBroken: (string) -> (), message: (string) -> ()): SwingResult?
+-- A weapon that breaks stays in raid.gear at durability 0 (OT-443, D46): its backpack count
+-- is kept, so extraction carries it home for repair. `_onBroken` is no longer called; the
+-- parameter stays so callers keep their signature.
+function Melee.swing(player: Player, _onBroken: (string) -> (), message: (string) -> ()): SwingResult?
 	local s = state(player)
 	local itemId, gear = s.itemId, s.gear
 	local root = Zones.rootOf(player)
@@ -272,19 +273,10 @@ function Melee.swing(player: Player, onBroken: (string) -> (), message: (string)
 		message(`{target.name} is stunned! Run!`)
 	end
 	if broke then
-		message(`Your {itemId:gsub("_", " ")} broke.`)
-		local profile = ProfileStore.get(player)
-		local raid = profile and profile.raid
-		if raid and type(raid.gear) == "table" then
-			for i, candidate in raid.gear do
-				if type(candidate) == "table" and (candidate == gear or candidate.uid == gear.uid) then
-					table.remove(raid.gear, i)
-					break
-				end
-			end
-		end
+		-- kept at durability 0 in raid.gear: it cannot be equipped again until repaired
+		gear.durability = 0
+		message(`Your {itemId:gsub("_", " ")} broke. Repair it at the Hub Blacksmith.`)
 		Melee.unequip(player)
-		onBroken(itemId)
 	else
 		publish(player, s)
 	end

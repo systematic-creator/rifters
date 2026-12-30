@@ -737,7 +737,7 @@ function WeaponAffix.sanitizeInstance(raw: any, itemDb: any, weapons: any, confi
 		dur = 1
 	end
 	if dur <= 0 then
-		return nil -- 0 means broken and removed
+		dur = 0 -- broken: kept for repair at the Hub Blacksmith (OT-443, D46), never raised
 	end
 	if dur > st.maxDurability then
 		dur = st.maxDurability
