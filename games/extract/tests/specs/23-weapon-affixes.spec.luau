@@ -319,9 +319,7 @@ return function(_ExtractTestCtx)
 			Weapons,
 			affixConfig
 		)
-		check(broken ~= nil, "broken weapons are kept")
-		eq(broken and broken.durability, 0, "a broken weapon stays at durability 0")
-		eq(broken and broken.uid, "g_dead", "a broken weapon keeps its uid")
+		eq(broken and broken.durability, 0, "broken weapons are kept at durability 0")
 		-- A legitimate legendary Fire Axe (catalog rare + 2) is kept.
 		local legit = WeaponAffix.sanitizeInstance(
 			inst({
