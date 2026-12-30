@@ -9,7 +9,7 @@ local faction: { [string]: any } = {
 	genre = "horror",
 	status = "open", -- "open" (complete) | "stub" (booth only, "opening soon")
 	order = 1, -- booth position in the hub (1-7)
-	description = "Night watchers who keep the lanterns lit in Slasher Town. They pay for what the dark leaves behind.",
+	description = "Night watchers who keep the lanterns lit in Lantern's Rest. They pay for what the dark leaves behind.",
 	homeMap = "slasher_town",
 	npc = {
 		name = "Old Vesper",
@@ -142,7 +142,7 @@ local faction: { [string]: any } = {
 		{
 			id = "town_regular",
 			name = "Town Regular",
-			text = "Extract from Slasher Town 5 times this week.",
+			text = "Extract from Lantern's Rest 5 times this week.",
 			rotation = "weekly",
 			kind = "survive_raids",
 			maps = { "slasher_town" },
