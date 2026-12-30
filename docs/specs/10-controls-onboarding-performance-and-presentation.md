@@ -1,7 +1,7 @@
 # Rifters spec 10: Controls, onboarding, performance and presentation
 
-**Status:** Draft for owner sign-off (2026-12-30, Game Bible rev 69). Nothing in this draft is approved for building until sys_owner signs it off. Build listings are not posted yet.
-**Date:** 2026-12-30 · **Checked against:** Game Bible rev 68 on main, decisions D1 to D397, plus D398 to D407 recorded with this draft
+**Status:** Approved by the owner on 2026-12-30, 6:58 AM AKST (D408, Game Bible rev 70), with the D404 UI defaults. The owner answered O1 to O3: Quick Search gets a different PC key and a different controller button, and the phone button shows only next to a searchable container. The lead defaults are hold **Left Alt** on PC and **hold RB + X** on controller (D408).
+**Date:** 2026-12-30 · **Checked against:** Game Bible rev 68 on main, decisions D1 to D397, plus D398 to D408
 **Scope:** The final control map for PC, controller and touch, including Quick Search; the Settings menu with control and UI preferences; the shared results record and readout entry points; layout breakpoints, safe areas, text and touch minimums, contrast and markers; gamepad focus and Back; the component kit; the screen inventory and navigation for specs 1 to 9 and 11; the 18 UI issues from research 25 as fix items; onboarding presentation; UI performance budgets; and acceptance checks.
 
 *Sources: D25, D26, D32, D36, D45, D58, D62, D65, D81, D94, D96, D169, D177, D208, D219, D222, D223, D243, D248, D249, D254, D255, D260, D261, D262, D265 to D271, D280, D285, D314, D360, D377, D379, D388, D392, D398 to D404; [spec 04](04-progression.md) §12; [spec 06](06-combat-raids-and-loss-protection.md) §22; [spec 09](09-extraction-readout-and-codex.md) §3; [research 14](../research/14-controls-and-ui-phone-xbox.md); [research 16](../research/16-onboarding.md); [research 25](../research/25-ui-audit-phone-xbox-pc.md); [research 26](../research/26-reference-uis-comparable-games.md); [research 27](../research/27-cross-platform-ui-design-system.md); [research 28](../research/28-screen-inventory-specs-1-9.md).*
@@ -9,7 +9,7 @@
 ## Reading guide
 
 - **[fixed, Dnnn]** marks an owner decision. **Lead default** marks a recommended answer the owner accepted by not objecting (D404), which the owner can still change at sign-off.
-- **Open** marks an item that needs the owner's answer at sign-off. This draft does not choose for the owner.
+- **Open** marked an item that needed the owner's answer at sign-off. All are answered in D408.
 - Research 25 to 28 are proposals. They apply only where a decision adopts them.
 - Sizes are final logical screen pixels after every scale is applied, unless a line says otherwise.
 
@@ -34,9 +34,9 @@ Spec 10 ties together controls, onboarding, performance and presentation so phon
 |---|---|---|---|
 | Hit | Left click (D260) | RT | Hit button |
 | Use / Search | E, hold (D260) | X, hold | Tap and hold the prompt |
-| **Quick Search** | Hold **F** (D399) | Hold **D-pad Left** (D399) | Separate **Quick Search** touch button (D399) |
+| **Quick Search** | Hold **Left Alt** (lead default, D408) | **Hold RB + X** (lead default, D408) | Separate **Quick Search** touch button, shown only next to a searchable container in the Use button's place (D399, D408) |
 | Run | Left Shift | LT (hold); L3 also runs today | Run control |
-| Light | F today; see open item O1 | LB today; planned L3 (D58) | Light button |
+| Light | F | LB today; planned L3 (D58) | Light button |
 | Dodge | C | B in the world | Dodge button |
 | Drop | G | RS click | Drop action in the bag |
 | Bag / Character Menu | B | Y (hub: Character Menu, D261) | Character button, top right (D222) |
@@ -44,15 +44,15 @@ Spec 10 ties together controls, onboarding, performance and presentation so phon
 | Map | M | Map action | Map tap |
 | Crouch / Vanish | Left Ctrl / T | Stealth controls | Stealth buttons |
 | Camera toggle | V or wheel | D-pad Down (D223) | View button, top right (D222) |
-| Quest tracker | Tracker card | D-pad Left held today; see open item O2 | Compact card |
+| Quest tracker | Tracker card | D-pad Left held | Compact card |
 
-The Quick Search bindings replace C and D-pad Down from spec 06 §22.2 (D399).
+The Quick Search bindings replace C and D-pad Down from spec 06 §22.2 (D399), and D408 replaces D399's F and D-pad Left.
 
-### 3.2 Open binding items
+### 3.2 Binding items (resolved at sign-off, D408)
 
-- **O1. F is already the flashlight on PC.** `Controls.luau` and `RaidHud.luau` bind Light to F, and a test (`47-store-panel-overscan.spec.luau`) checks that binding. Holding F for Quick Search would clash with the flashlight. This draft does not pick another key; sys_owner decides at sign-off.
-- **O2. D-pad Left is already the raid quest tracker on controller.** `QuestTracker.luau` expands the tracker while D-pad Left is held, and LB / RB page it while held. Research 28 lists keeping that expansion. Holding D-pad Left for Quick Search would clash. This draft does not pick another button; sys_owner decides at sign-off. D-pad world actions are also an exception to Bible 9's rule that the D-pad has no world action, as D223 already allows for the camera toggle.
-- **O3. The phone Quick Search button and the eight-button layout.** D399 adds a separate Quick Search touch button, which replaces spec 06 §22.2's "no new phone action button". The cluster already has 11 registered actions for eight cells (issue 2). *Lead proposal for sign-off:* the Quick Search button appears only while the player is next to a searchable container, in the place of the Use prompt's touch button, so it does not take a permanent cell. If sys_owner wants it always visible, the layout fix for issue 2 must free a cell.
+- **O1. F is already the flashlight on PC.** `Controls.luau` and `RaidHud.luau` bind Light to F, and a test (`47-store-panel-overscan.spec.luau`) checks that binding. Holding F for Quick Search would clash with the flashlight. *Resolved (D408):* the owner keeps F as the flashlight and gives Quick Search a different key. *Lead default:* hold **Left Alt**. It is unbound in the live code, sits next to the Space bar for the left thumb, and no planned system or Settings option reserves it.
+- **O2. D-pad Left is already the raid quest tracker on controller.** `QuestTracker.luau` expands the tracker while D-pad Left is held, and LB / RB page it while held. Research 28 lists keeping that expansion. Holding D-pad Left for Quick Search would clash. *Resolved (D408):* the owner keeps D-pad Left as the quest tracker and gives Quick Search a different button. *Lead default:* **hold RB + X**, on the hold-RB utility layer (D223). RB + L3 is crouch, RB + Y is Vanish and RB + R3 is the map; RB + X is unused. X alone stays Search. D-pad Right and D-pad Up are avoided because earlier Xbox playtests showed D-pad directions clashing with console UI navigation. D-pad world actions are also an exception to Bible 9's rule that the D-pad has no world action, as D223 already allows for the camera toggle.
+- **O3. The phone Quick Search button and the eight-button layout.** D399 adds a separate Quick Search touch button, which replaces spec 06 §22.2's "no new phone action button". The cluster already has 11 registered actions for eight cells (issue 2). *Resolved (D408, owner chose A):* the Quick Search button appears only while the player is next to a searchable container, in the place of the Use prompt's touch button, so it does not take a permanent cell. If sys_owner wants it always visible, the layout fix for issue 2 must free a cell.
 
 ### 3.3 Rebinding (D403)
 
@@ -188,7 +188,7 @@ The green focus outline is 3 px on TV and 2 px elsewhere. World actions freeze w
 | Raid HUD and touch controls | Changed | Automatic | Eight buttons, Character and View top right (D222) |
 | Container search and loot | Changed | Near a container | Search and Quick Search (§3) |
 | Minimap and full map | Changed | Map action | Locked borders shown |
-| Quest tracker | Existing | Automatic | See O2 |
+| Quest tracker | Existing | Automatic | D-pad Left held (D408) |
 | Raid result and extraction readout | Changed or new | Automatic, Character Menu, Last Raid | §5 |
 | Level-up and title notices | Existing | Automatic | Inside safe areas |
 
@@ -201,7 +201,7 @@ The green focus outline is 3 px on TV and 2 px elsewhere. World actions freeze w
 | # | Severity | Issue | Fix |
 |---|---|---|---|
 | 1 | High | PC Hit still on E, shared with prompts | Left click hits, E is Use (D260) |
-| 2 | High | 11 touch actions for eight cells; Character and View not top right | Fit D222's eight buttons; see O3 for Quick Search |
+| 2 | High | 11 touch actions for eight cells; Character and View not top right | Fit D222's eight buttons; the Quick Search button shows only next to a container (D408) |
 | 3 | High | Old controller flashlight on LB and skill layer | L3 flashlight (D58), hold LB skills (D45) |
 | 4 | High | Results lack the extraction readout | Shared record and readout (§5, D398) |
 | 5 | High | HUD scaling shrinks some buttons below 44 px | Touch floors after scaling (§6.3) |
@@ -243,16 +243,17 @@ Proposed initial phone budgets from research 27, to be confirmed on a baseline d
 
 Build menus on first open, reuse rows and slots, and destroy closed heavy previews. Keep the popup caps (D96). Phone graphics default to Medium (D254).
 
-## 13. Open questions for owner sign-off
+## 13. Open questions, answered at sign-off (D408)
 
-1. **O1, Quick Search on F:** F is the PC flashlight. A (recommended): move the flashlight to another key and keep Quick Search on F. B: keep the flashlight on F and give Quick Search another key. C: keep F for both, with Quick Search only while a container prompt shows.
-2. **O2, Quick Search on D-pad Left:** D-pad Left held expands the quest tracker. A (recommended): move the tracker expansion to another input and keep Quick Search on D-pad Left. B: keep the tracker on D-pad Left and give Quick Search another button. C: Quick Search on D-pad Left only while a container prompt shows, tracker otherwise.
-3. **O3, phone Quick Search button:** A (recommended): shown only next to a searchable container, in the Use prompt's place. B: always visible, which needs a freed cell in the eight-button layout.
+1. **O1, Quick Search on F:** F is the PC flashlight. A (recommended): move the flashlight to another key and keep Quick Search on F. B: keep the flashlight on F and give Quick Search another key (owner, applied; lead default Left Alt, D408). C: keep F for both, with Quick Search only while a container prompt shows.
+2. **O2, Quick Search on D-pad Left:** D-pad Left held expands the quest tracker. A (recommended): move the tracker expansion to another input and keep Quick Search on D-pad Left. B: keep the tracker on D-pad Left and give Quick Search another button (owner, applied; lead default hold RB + X, D408). C: Quick Search on D-pad Left only while a container prompt shows, tracker otherwise.
+3. **O3, phone Quick Search button:** A (recommended): shown only next to a searchable container, in the Use prompt's place (owner, applied, D408). B: always visible, which needs a freed cell in the eight-button layout.
 4. **Lead defaults (D404):** confirm or change the opaque panels, Materials tab, merged Character Menu, phone detail view, protection marker, failure tip and in-raid Character Menu.
 
 ## 14. Concerns
 
-- **Binding clashes:** the owner's chosen Quick Search inputs are both in use (§3.2). Building Quick Search before O1 and O2 are answered would ship a clash.
+- **Binding clashes:** resolved by D408 (§3.2).
+- **Controller dependency:** hold RB is the skill layer in today's code. Hold RB + X for Quick Search works only after skills move to hold LB and the flashlight to L3 (D45, D58; issue 3), so the controller binding builds after that move. Vanish on RB + Y stays until the Vanish slot version ships (D243).
 - **Touch crowding:** adding a Quick Search button to a cluster that already overflows needs the layout fix first.
 - **Save growth:** the shared results record stores two results; keep it bounded (§5).
 - **Device checks:** no phone, Xbox or PC device test was run for this draft. Sizes are calculated, not measured.
@@ -277,6 +278,6 @@ Research 29's final encounter and research 30's example popup belong to the Dung
 
 ## 16. Build listings
 
-Not posted. Listings follow after sys_owner signs off this spec.
+Posted after the owner's sign-off (D408).
 
 Checks skipped: phone, Xbox and PC device tests; measured UI instance counts and memory; economy simulation (no economy change).
