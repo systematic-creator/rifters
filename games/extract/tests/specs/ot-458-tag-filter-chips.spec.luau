@@ -239,7 +239,7 @@ return function(ctx)
 		local server = registry.withInternal(ctx.loadModule(ctx.GAME .. "/shared/src/server/InternalTagData.luau"))
 		local fake = { "internal.noncounting", "rarity.common", "material.wood" }
 		eq(#Filter.details(server, fake), 2, "details skip internal tags")
-		eq(table.concat(Filter.cardChips(server, fake), ","), "◆ Common,Wood", "cards skip internal tags")
+		eq(table.concat(Filter.cardChips(server, fake), ","), "○ Common,Wood", "cards skip internal tags")
 		local sheet = ctx.fs.readFile(client .. "CharacterSheet.luau")
 		check(string.find(sheet, "InternalTagData") == nil, "the client never loads internal data")
 		check(string.find(sheet, "withInternal") == nil, "the client never builds the server view")
@@ -249,11 +249,11 @@ return function(ctx)
 		local tags = registry.tagsOf("item", "scrap_metal")
 		local chips = Filter.cardChips(registry, tags)
 		eq(#chips, 2, "two chips")
-		eq(chips[1], "◆ Common", "rarity first with its marker and plain name")
+		eq(chips[1], "○ Common", "rarity first with its marker and plain name")
 		eq(chips[2], "Metal", "then the material")
 		local details = Filter.details(registry, tags)
 		eq(#details, #tags, "every public tag")
-		eq(details[1], "Rarity: ◆ Common", "family and label")
+		eq(details[1], "Rarity: ○ Common", "family and label")
 		check(table.find(details, "Interchangeable: Metal") ~= nil, "swap shows in details")
 		check(table.find(details, "Realm: Rust Lands") ~= nil, "realm in details")
 		check(table.find(details, "Genre: Western") ~= nil, "genre in details")
@@ -267,6 +267,7 @@ return function(ctx)
 		local markers = {}
 		for _, m in Filter.RarityMarkers do
 			check(markers[m] == nil, "markers differ")
+			eq(utf8.len(m), 1, "one compact glyph per rarity")
 			markers[m] = true
 		end
 		eq(#Filter.cardChips(registry, {}), 0, "no tags, no chips")
@@ -397,21 +398,27 @@ return function(ctx)
 
 	test("OT-458 phone and controller layout (criterion 13)", function()
 		local sheet = ctx.fs.readFile(client .. "CharacterSheet.luau")
-		-- 44 px targets: every chip, card and button is touch tall
+		-- 44 px targets: every chip, card and button is at least touch tall
 		local UiTheme = ctx.loadModule(shared .. "UiTheme.luau")
-		check(UiTheme.Touch >= 44, "touch targets are at least 44 px")
+		local touch = UiTheme.Touch
+		check(touch >= 44, "touch targets are at least 44 px")
 		check(string.find(sheet, "UDim2.new(1 / 3, -4, 1, 0)", 1, true) ~= nil, "row chips fill the touch-tall row")
 		check(
-			string.find(sheet, 'Ui.button(body, "", UDim2.new(1, 0, 0, touch)', 1, true) ~= nil,
-			"cards are touch tall"
+			string.find(sheet, 'Ui.button(body, "", UDim2.new(1, 0, 0, fit.cardHeight)', 1, true) ~= nil,
+			"cards use the layout height"
 		)
-		-- at 1024 x 473 the panel is min(460, 473 - 16) tall; the chip rows leave room for rows
-		local touch = UiTheme.Touch
+		for _, minText in { 0, 18 } do
+			check(Filter.layout(356, minText, touch).cardHeight >= touch, "cards are at least touch tall")
+		end
+		-- at 1024 x 473 the panel is min(460, 473 - 16) tall; the two filter rows leave room for cards
 		local contentTop = 2 * touch + 6
-		local panelHeight = math.min(460, 473 - 16)
-		local listHeight = panelHeight - (contentTop + 12 + 2 * (touch + 4)) - touch - 6
-		local rows = math.floor((listHeight + 4) / (touch + 4))
-		check(rows >= 3, `at least 3 result rows fit at 1024 x 473 ({rows})`)
+		local function rowsAt(panelHeight: number, minText: number): number
+			local listHeight = panelHeight - (contentTop + 12 + 2 * (touch + 4)) - touch - 6
+			local cardHeight = Filter.layout(356, minText, touch).cardHeight
+			return math.floor((listHeight + 4) / (cardHeight + 4))
+		end
+		check(rowsAt(math.min(460, 473 - 16), 0) >= 3, `at least 3 cards fit at 1024 x 473 ({rowsAt(457, 0)})`)
+		check(rowsAt(460, 18) >= 3, `at least 3 cards fit on a TV panel ({rowsAt(460, 18)})`)
 		-- controller: B leaves More filters (a Nav entry over the list), focus returns to the button
 		check(string.find(sheet, 'Nav.open("character_filters"', 1, true) ~= nil, "More filters is a Nav entry")
 		check(string.find(sheet, 'Nav.open("character_details"', 1, true) ~= nil, "details is a Nav entry")
@@ -431,5 +438,71 @@ return function(ctx)
 		check(string.find(sheet, "TagFilter.Check ..", 1, true) ~= nil, "check mark")
 		check(string.find(sheet, '"ChipOutline"', 1, true) ~= nil, "outline")
 		eq(Filter.Check, "✓ ", "the check mark")
+	end)
+
+	test("OT-458 every caption fits its box at the real panel widths (Bible 9: never clipped)", function()
+		local UiTheme = ctx.loadModule(shared .. "UiTheme.luau")
+		local InputMode = ctx.loadModule(shared .. "InputMode.luau")
+		local touch = UiTheme.Touch
+		local pad = 2 * UiTheme.Components.PanelPadding
+		-- the estimate is conservative: "Uncommon" at 11 px is about 66 px
+		local uncommon = Filter.textWidth("Uncommon", 11)
+		check(uncommon >= 64 and uncommon <= 70, `width estimate ({uncommon})`)
+		check(Filter.fits("Precious Metal", 80, 44, 11), "wraps onto a second line")
+		check(not Filter.fits("Precious Metal", 40, 44, 11), "a word wider than the box does not fit")
+		check(not Filter.fits("one two three four five", 60, 30, 18), "too many lines do not fit")
+		-- the panels: phone at 1024 x 473 (right- and left-handed) and the 500 px TV dock
+		local panels: { { name: string, width: number, minText: number } } = {}
+		for _, left in { false, true } do
+			local rect = InputMode.panelRect({}, 1024, 473, "touch", 1, left)
+			table.insert(
+				panels,
+				{ name = `phone{if left then " left-handed" else ""}`, width = rect.w - pad, minText = 0 }
+			)
+		end
+		table.insert(panels, { name = "Xbox", width = 500 - pad, minText = InputMode.minText(true) })
+		table.insert(panels, { name = "PC", width = 500 - pad, minText = InputMode.minText(false) })
+		check(panels[1].width >= 300, `the phone panel is usable ({panels[1].width})`)
+		eq(panels[3].minText, 18, "the console text floor")
+		local choices = Filter.choices(registry, Filter.entries({ stash = everything() }))
+		check(#choices > 20, "every chip the catalog can offer")
+		local all = {}
+		for _, c in choices do
+			table.insert(all, c.tag)
+		end
+		for _, panel in panels do
+			local L = Filter.layout(panel.width, panel.minText, touch)
+			local size = L.textSize
+			local w = panel.width
+			local function fits(text: string, bw: number, bh: number, what: string)
+				check(
+					Filter.fits(text, bw, bh, size),
+					`{panel.name}: "{text}" fits {what} ({math.floor(bw)} x {bh} at {size} px)`
+				)
+			end
+			-- row 1 controls
+			local c = L.controls
+			eq(c.all + c.more + c.count + c.clear, 1, "the controls fill the row")
+			fits(Filter.Check .. Filter.AllText, c.all * w - 4, touch, "All")
+			fits(Filter.MoreText, c.more * w - 4, touch, "More filters")
+			fits(Filter.countText(999), c.count * w - 4, touch, "the count")
+			fits(Filter.ClearText, c.clear * w - 2, touch, "Clear all")
+			-- every chip, selected, in the suggested row and in More filters
+			for _, choice in choices do
+				fits(Filter.Check .. choice.label, L.chipBox.w, L.chipBox.h, "a suggested chip")
+				fits(Filter.Check .. choice.label, L.moreBox.w, L.moreBox.h, "a More filters chip")
+			end
+			-- every card chip on one line, and every item name on its card line
+			check(L.cardChipBox.h >= size * Filter.LineEm, `{panel.name}: the card strip holds a line`)
+			for _, tagId in all do
+				fits(Filter.label(registry, tagId), L.cardChipBox.w, L.cardChipBox.h, "a card chip")
+			end
+			for _, def in ItemDb.ById do
+				fits(`{def.name} x999`, w - 16, L.nameHeight, "a card name")
+			end
+			-- messages
+			fits(Filter.LimitText, w - touch - 8, touch, "the heading")
+			fits(Filter.EmptyText, w, touch, "the list")
+		end
 	end)
 end

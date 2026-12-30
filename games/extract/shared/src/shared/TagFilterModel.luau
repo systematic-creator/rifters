@@ -54,12 +54,12 @@ local DETAIL_ORDER = {
 	"role",
 	"station",
 }
--- Small rarity markers beyond colour (D280): more pips for rarer items.
+-- Small rarity markers beyond colour (D280): one distinct glyph each, so a chip stays short.
 TagFilterModel.RarityMarkers = table.freeze({
-	["rarity.common"] = "◆",
-	["rarity.uncommon"] = "◆◆",
-	["rarity.rare"] = "◆◆◆",
-	["rarity.epic"] = "◆◆◆◆",
+	["rarity.common"] = "○",
+	["rarity.uncommon"] = "◇",
+	["rarity.rare"] = "◆",
+	["rarity.epic"] = "▲",
 	["rarity.legendary"] = "★",
 })
 
@@ -490,6 +490,84 @@ function TagFilterModel.repage(pages: { any }, perPage: number): { any }
 		end
 	end
 	return out
+end
+
+-- Layout and text fit (Bible 9: never clipped, text always fits). Widths are estimated
+-- conservatively for the bold UI font: 0.75 em per letter, a full em per symbol glyph, and
+-- 1.2 em per wrapped line. Captions may wrap onto as many lines as their box holds.
+TagFilterModel.LetterEm = 0.75
+TagFilterModel.GlyphEm = 1
+TagFilterModel.LineEm = 1.2
+TagFilterModel.PhoneMinText = 11 -- the smallest size a scaled caption shrinks to off-console
+TagFilterModel.ChipPad = 8 -- Ui.chip side padding
+TagFilterModel.ChipPadY = 4 -- Ui.chip top and bottom padding
+
+-- Estimated width in pixels of `text` at `size`.
+function TagFilterModel.textWidth(text: string, size: number): number
+	local em = 0
+	for _, code in utf8.codes(text) do
+		em += if code < 128 then TagFilterModel.LetterEm else TagFilterModel.GlyphEm
+	end
+	return em * size
+end
+
+-- True when `text` wraps into the box at `size` without clipping a word or a line.
+function TagFilterModel.fits(text: string, width: number, height: number, size: number): boolean
+	local maxLines = math.floor(height / (size * TagFilterModel.LineEm))
+	if maxLines < 1 or width <= 0 then
+		return false
+	end
+	local space = TagFilterModel.textWidth(" ", size)
+	local lines, used = 1, 0
+	for word in string.gmatch(text, "%S+") do
+		local w = TagFilterModel.textWidth(word, size)
+		if w > width then
+			return false
+		end
+		if used == 0 then
+			used = w
+		elseif used + space + w <= width then
+			used += space + w
+		else
+			lines += 1
+			used = w
+		end
+	end
+	return lines <= maxLines
+end
+
+export type Layout = {
+	width: number, -- inner panel width
+	textSize: number, -- the smallest size captions shrink to
+	controls: { all: number, more: number, count: number, clear: number }, -- row 1 fractions
+	chipBox: { w: number, h: number }, -- a suggested chip (row 2, three across)
+	moreBox: { w: number, h: number }, -- a chip in More filters (two across)
+	cardHeight: number,
+	nameHeight: number,
+	cardChipBox: { w: number, h: number }, -- the text box inside a card chip (two across)
+}
+
+-- The Inventory filter layout for an inner panel `width` and the text floor (`minText`, 0 off
+-- console). Row 1: All, More filters, the count and Clear all. Row 2: up to 3 suggested chips.
+-- A result card is a name line over a strip of up to 2 chips, each half the card.
+function TagFilterModel.layout(width: number, minText: number, touch: number): Layout
+	local size = math.max(TagFilterModel.PhoneMinText, minText)
+	local strip = math.ceil(size * TagFilterModel.LineEm + 2 * TagFilterModel.ChipPadY + 2)
+	local nameHeight = math.max(strip, math.ceil(size * TagFilterModel.LineEm) + 6)
+	local cardHeight = math.max(touch, nameHeight + strip)
+	return {
+		width = width,
+		textSize = size,
+		controls = { all = 0.18, more = 0.3, count = 0.24, clear = 0.28 },
+		chipBox = { w = width / 3 - 4, h = touch },
+		moreBox = { w = width / 2 - 4, h = touch },
+		cardHeight = cardHeight,
+		nameHeight = cardHeight - strip,
+		cardChipBox = {
+			w = width / 2 - 4 - 2 * TagFilterModel.ChipPad,
+			h = strip - 2 - 2 * TagFilterModel.ChipPadY,
+		},
+	}
 end
 
 return TagFilterModel

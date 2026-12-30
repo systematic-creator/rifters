@@ -108,8 +108,11 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		Position = UDim2.fromOffset(0, contentTop + 12),
 		Size = UDim2.new(1, 0, 1, -contentTop - touch - 18),
 	})
-	-- Inventory filter chips (spec 01 section 5.6): a chip row and a count / Clear all row
-	-- above the list. Choices last for the session only and change display only.
+	-- Inventory filter chips (spec 01 section 5.6): a controls row (All, More filters, the
+	-- result count, Clear all) and a row of up to 3 suggested chips above the list. Every
+	-- caption is sized by TagFilter.layout so it wraps inside its box instead of clipping.
+	-- Choices last for the session only and change display only.
+	local controls = TagFilter.layout(0, 0, touch).controls
 	local filterState = TagFilter.new()
 	local filterMode = "list" -- "list" | "more" | "details"
 	local detailRow: string? = nil
@@ -127,12 +130,9 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		Size = UDim2.new(1, 0, 0, touch),
 		Visible = false,
 	})
-	local countLabel = Ui.label(
-		statusRow,
-		"",
-		UDim2.new(0.6, -4, 1, 0),
-		{ TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim }
-	)
+	local countLabel =
+		Ui.label(chipRow, "", UDim2.new(controls.count, -4, 1, 0), { TextWrapped = true, TextColor3 = Ui.Colors.Dim })
+	countLabel.Position = UDim2.new(controls.all + controls.more, 2, 0, 0)
 	local function layoutBody(filters: boolean)
 		chipRow.Visible = filters
 		statusRow.Visible = filters
@@ -141,8 +141,8 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		body.Size = UDim2.new(1, 0, 1, -top - touch - 6)
 	end
 	-- Selection is a check mark and an outline, never colour alone.
-	local function markChip(button: TextButton, caption: string, selected: boolean)
-		button.Text = if selected then TagFilter.Check .. caption else caption
+	local function markChip(button: TextButton, caption: string, selected: boolean, noCheck: boolean?)
+		button.Text = if selected and not noCheck then TagFilter.Check .. caption else caption
 		button.TextWrapped = true
 		local stroke = button:FindFirstChild("ChipOutline") :: UIStroke?
 		if not stroke then
@@ -173,14 +173,21 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 	local render: (step: number) -> ()
 	local limitNote: string? = nil
 
-	-- Rows that fit in the list under the chip rows, in the panel's own units.
-	local function rowsThatFit(): number
+	-- The filter layout for the panel's current inner width, in the panel's own units.
+	local function currentLayout(): TagFilter.Layout
+		local unit = heading.AbsoluteSize.Y / touch
+		local width = if unit > 0 and body.AbsoluteSize.X > 0 then body.AbsoluteSize.X / unit else 356
+		return TagFilter.layout(width, Ui.MinText, touch)
+	end
+
+	-- Result cards that fit in the list under the two filter rows.
+	local function rowsThatFit(cardHeight: number): number
 		local unit = heading.AbsoluteSize.Y / touch
 		if unit <= 0 or panel.AbsoluteSize.Y <= 0 then
-			return 4
+			return 3
 		end
 		local height = panel.AbsoluteSize.Y / unit - (contentTop + 12 + 2 * (touch + 4)) - touch - 6
-		return math.max(1, math.floor((height + 4) / (touch + 4)))
+		return math.max(1, math.floor((height + 4) / (cardHeight + 4)))
 	end
 
 	local function focus(target: GuiObject?)
@@ -206,23 +213,22 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		end)
 	end
 
-	local allButton = Ui.button(chipRow, TagFilter.AllText, UDim2.new(0.16, -4, 1, 0), function()
+	local allButton = Ui.button(chipRow, TagFilter.AllText, UDim2.new(controls.all, -4, 1, 0), function()
 		TagFilter.clear(filterState)
 		limitNote = nil
 		render(0)
 	end)
 	local suggestHolder = Ui.make("Frame", {
-		Parent = chipRow,
+		Parent = statusRow,
 		BackgroundTransparency = 1,
-		Position = UDim2.fromScale(0.16, 0),
-		Size = UDim2.fromScale(0.6, 1),
+		Size = UDim2.fromScale(1, 1),
 	})
 	local function leaveMore()
 		filterMode = "list"
 		render(0)
 		Nav.close("character_filters")
 	end
-	local moreButton = Ui.button(chipRow, TagFilter.MoreText, UDim2.new(0.24, -2, 1, 0), function()
+	local moreButton = Ui.button(chipRow, TagFilter.MoreText, UDim2.new(controls.more, -4, 1, 0), function()
 		if filterMode == "more" then
 			leaveMore()
 			return
@@ -242,15 +248,16 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		render(0)
 		focus(firstButton(body))
 	end)
-	moreButton.Position = UDim2.new(0.76, 2, 0, 0)
-	local clearButton = Ui.button(statusRow, TagFilter.ClearText, UDim2.fromScale(0.4, 1), function()
+	moreButton.Position = UDim2.new(controls.all, 2, 0, 0)
+	local clearButton = Ui.button(chipRow, TagFilter.ClearText, UDim2.new(controls.clear, -2, 1, 0), function()
 		TagFilter.clear(filterState)
 		limitNote = nil
 		Nav.rebuild(body, function()
 			render(0)
 		end)
 	end)
-	clearButton.Position = UDim2.fromScale(0.6, 0)
+	clearButton.Position = UDim2.new(controls.all + controls.more + controls.count, 2, 0, 0)
+	clearButton.TextWrapped = true
 
 	local function openDetails(name: string)
 		detailRow = name
@@ -270,11 +277,11 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 
 	local function drawChipRow(choices: { any })
 		markChip(allButton, TagFilter.AllText, #filterState.selected == 0)
-		markChip(moreButton, TagFilter.MoreText, filterMode == "more")
+		markChip(moreButton, TagFilter.MoreText, filterMode == "more", true)
 		Ui.clear(suggestHolder)
 		for i, choice in TagFilter.suggested(filterState, choices) do
 			local chip = Ui.button(suggestHolder, "", UDim2.new(1 / 3, -4, 1, 0), function()
-				toggleChip(choice.tag, chipRow)
+				toggleChip(choice.tag, statusRow)
 			end)
 			chip.Position = UDim2.new((i - 1) / 3, 2, 0, 0)
 			markChip(chip, choice.label, TagFilter.isSelected(filterState, choice.tag))
@@ -367,14 +374,16 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		local pages: { any }, progress: number?
 		local rowTags: { [string]: any } = {}
 		local choices: { any } = {}
+		local fit: TagFilter.Layout = TagFilter.layout(356, Ui.MinText, touch)
 		if filters then
 			local entries = TagFilter.entries(state)
 			choices = TagFilter.choices(reg, entries)
 			TagFilter.prune(filterState, choices)
 			local shown = TagFilter.apply(reg, state, filterState)
 			local built = Menu.build("inventory", shown)
-			countLabel.Text = limitNote or TagFilter.countText(TagFilter.resultCount(built))
-			pages = TagFilter.view(built, rowsThatFit(), #filterState.selected > 0)
+			countLabel.Text = TagFilter.countText(TagFilter.resultCount(built))
+			fit = currentLayout()
+			pages = TagFilter.view(built, rowsThatFit(fit.cardHeight), #filterState.selected > 0)
 			rowTags = TagFilter.rowTags(reg, shown, itemName)
 			drawChipRow(choices)
 		else
@@ -392,6 +401,7 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		heading.Text = if subView and filterMode == "more"
 			then TagFilter.MoreText
 			elseif subView then "Details"
+			elseif filters and limitNote then limitNote
 			else page.name
 		footer.Visible = total > 1 and not subView
 		counter.Text = `{index} / {total}`
@@ -410,21 +420,23 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 			local tags = if filters then rowTags[TagFilter.rowName(row)] else nil
 			if type(tags) == "table" then
 				local key = TagFilter.rowName(row)
-				local card = Ui.button(body, "", UDim2.new(1, 0, 0, touch), function()
+				-- A card: the name line over a strip of up to 2 chips, each half the card.
+				local card = Ui.button(body, "", UDim2.new(1, 0, 0, fit.cardHeight), function()
 					openDetails(key)
 				end)
-				card.Position = UDim2.fromOffset(0, (i - 1) * (touch + 4))
+				card.Position = UDim2.fromOffset(0, (i - 1) * (fit.cardHeight + 4))
 				card.BackgroundTransparency = 0.5
 				local name = Ui.label(
 					card,
 					row,
-					UDim2.new(0.52, -8, 1, 0),
+					UDim2.new(1, -16, 0, fit.nameHeight),
 					{ TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }
 				)
 				name.Position = UDim2.fromOffset(8, 0)
+				local stripHeight = fit.cardHeight - fit.nameHeight - 2
 				for j, caption in TagFilter.cardChips(reg, tags) do
-					local chip = Ui.chip(card, caption, UDim2.new(0.24, -4, 0.8, 0), { TextWrapped = true })
-					chip.Position = UDim2.fromScale(0.52 + (j - 1) * 0.24, 0.1)
+					local chip = Ui.chip(card, caption, UDim2.new(0.5, -4, 0, stripHeight), { TextWrapped = true })
+					chip.Position = UDim2.new((j - 1) * 0.5, 2, 0, fit.nameHeight)
 				end
 				firstResult = firstResult or card
 			elseif filters then
@@ -434,7 +446,7 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 					UDim2.new(1, 0, 0, touch),
 					{ TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }
 				)
-				label.Position = UDim2.fromOffset(0, (i - 1) * (touch + 4))
+				label.Position = UDim2.fromOffset(0, (i - 1) * (fit.cardHeight + 4))
 			else
 				local label = Ui.label(
 					body,
