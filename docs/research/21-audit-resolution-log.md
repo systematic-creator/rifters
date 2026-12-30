@@ -7,7 +7,7 @@
 - **86 of 88** lead entries settled: 66 with documentation changes and 20 that need code only.
 - **2** lead entries deferred to the owner, because the cited decisions do not settle them.
 - **36** entries await the owner.
-- **Rev 51 (2026-12-29):** the owner answered all 38 open entries in D185 to D288. Each is marked resolved below. Conflicts that remain are in [research 24](24-owner-decisions-consistency-check.md).
+- **Rev 51 (2026-12-29):** the owner answered all 38 open entries in D185 to D288. Each is marked resolved below. Conflicts that remain are in [research 24](24-owner-decisions-consistency-check.md). *(Rev 52, 2026-12-29: all 14 are resolved by D289 to D302.)*
 - New decisions: **D182** (Personal Realm Phase 1 prices), **D183** (material-matched costs), **D184** (regional and Realm materials). The Robux rules were already **D181**; the Bible log now cites that number.
 
 ## Entries

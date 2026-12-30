@@ -1,9 +1,13 @@
 # 07 — Credits economy, shops and stash: sources, sinks, prices and storage
 
+> **Rev 52 addendum (2026-12-29):** these resolutions of the conflicts in [research 24](24-owner-decisions-consistency-check.md) win over older text on this page, including the rev 51 notes. Full text in [DECISIONS.md](../../games/extract/docs/DECISIONS.md). Building waits for signed-off specs.
+>
+> - **D297 Income balanced by simulation.** *Lead interpretation, pending owner change:* all new loot, material and Credit sources and the D230 sinks are **simulated together and balanced by the economy simulation**. The lead may scale amounts inside the existing caps; D182's Credit prices stay final. Older "added rewards replace income" rules give way where a later decision adds income on top, such as D225.
+
 > **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
 >
 > - **D228 Blacksmith level upgrade cost.** Each Blacksmith item-level upgrade costs **10% of the crafting price**.
-> - **D230 Mixed Credit sinks.** Surplus Credits leave through a **mix of all options**: home builds, repairs, storage and cosmetics, plus lower Credit income and higher crafting prices. *Lead interpretation, pending owner change:* keep the income trim and price rise modest and tune all of it with the economy simulation. D182's Personal Realm Credit prices stay final.
+> - **D230 Mixed Credit sinks.** Surplus Credits leave through a **mix of all options**: home builds, repairs, storage and cosmetics, plus lower Credit income and higher crafting prices. *Lead interpretation, pending owner change:* keep the income trim and price rise modest and tune all of it with the economy simulation. D182's Personal Realm Credit prices stay final. *(2026-12-29: see D297.)*
 > - **D231 Storage upgrades need the home Stash.** **Storage upgrades require the Personal Realm Stash.**
 > - **D249 Materials tab.** Stored materials go in a **separate materials tab**.
 

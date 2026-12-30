@@ -16,3 +16,7 @@ Approved design, not built. Research: [22 tag registry](../research/22-universal
 - **D287 Glossary display.** The glossary shows **all public terms from the start**, with core terms pinned.
 - **D288 Codex rewards.** Codex completion gives **titles plus small Credits**, within the income caps and never FP.
 - **D284 Mob kills in tagged quests.** Mob kills **count toward tagged quests after the quest rework**. Until then D143 holds.
+
+**Conflict resolutions, rev 52 (2026-12-29).** These settle the conflicts left open in rev 51 and win over older text above. Full text: `games/extract/docs/DECISIONS.md`; log: [research 24](../research/24-owner-decisions-consistency-check.md).
+
+- **D297 Income balanced by simulation.** *Lead interpretation, pending owner change:* all new loot, material and Credit sources and the D230 sinks are **simulated together and balanced by the economy simulation**. The lead may scale amounts inside the existing caps; D182's Credit prices stay final. Older "added rewards replace income" rules give way where a later decision adds income on top, such as D225.
