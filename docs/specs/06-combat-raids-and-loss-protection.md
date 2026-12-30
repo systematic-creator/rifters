@@ -257,7 +257,7 @@ Checks skipped: economy and encounter simulation; phone and Xbox playtests.
 
 ## 22. Container search, noise and lures
 
-**Status:** owner-requested feature (2026-12-30, 3:51 AM AKST), added to this spec, which the owner approved on 2026-12-30 (D393). The owner approved the direction and both lure roles (D374 to D376). Every number and unspecified detail below is a **lead default** (D377 to D379) that the owner can change in the morning review. Decisions D374 to D379; Bible rev 64.
+**Status:** owner-requested feature (2026-12-30, 3:51 AM AKST), added to this spec, which the owner approved on 2026-12-30 (D393). The owner approved the direction and both lure roles (D374 to D376). Every number and unspecified detail below is a **lead default** (D377 to D379) that the owner can change in the morning review. Decisions D374 to D379; Bible rev 64. **Updated:** the owner decided that bosses and elites do react to search and lure noise, but only nearby (D394, 2026-12-30 5:00 AM AKST; Bible rev 65).
 
 **What changes for players:** searching a container takes a short hold that depends on the container, and finishing a search makes a noise whose reach depends on the container. A **Quick Search** finishes faster but is louder. Nearby mobs that hear a loud search go to look: they walk to the noise, look around, then go back to their post. Players can throw a **Noise Lure** to pull those mobs away, and some lures and raid events make searches louder.
 
@@ -310,8 +310,11 @@ The final radius is computed on the server, in this order, *lead default (D378)*
 - *Lead default (D378):* a **mob** within the final radius of a finished search, or of a thrown lure, that is not already fighting a player enters **Searching**: it walks to the noise at walk speed, looks around for **8 s**, then returns to its post or wander route.
 - A Searching mob attacks only if it **sees** a player, using its normal sight rules. Noise alone never makes a mob attack.
 - A Searching mob counts as **unaware** for ambush until it sees a player, so stealth builds can ambush it (D170, D233).
-- **Bosses, quest bosses, region bosses and elites never react to search noise or lure noise** (D244: no forced boss lures). They keep hearing footsteps, swings, doors and extraction as today (spec 06 §10). The opt-in hunted contract is unchanged (D339).
-- Limits, *lead default (D378):* at most **3 mobs** react to one noise, nearest first, matching the rule that at most 3 mobs attack one player (D30). A mob ignores new search noises for **6 s** after it starts Searching. Searching never spawns mobs, and every mob still counts against the shared mob limit (D235). A mob does not follow a noise beyond its leash (D168).
+- **Bosses, quest bosses, region bosses and elites do react to container search noise and lure noise, but only nearby** (owner, D394, reversing the earlier lead default in D378 and D379).
+- *Lead default (D394):* **Elites** react only when the noise source is within **50% of that noise's normal radius**; they then search like regular mobs (**8 s**, attacking only on sight) and count toward the existing **3-searcher cap**.
+- *Lead default (D394):* **Bosses** (including quest bosses and region bosses) react only within **50% of that noise's normal radius** and **inside their arena/leash**; they turn and investigate but **never leave their arena**, and they **do not count toward the 3-searcher cap**. Forced boss lures remain removed (D244).
+- Bosses and elites keep hearing footsteps, swings, doors and extraction as today (spec 06 §10). The opt-in hunted contract is unchanged (D339).
+- Limits, *lead default (D378):* at most **3 mobs** react to one noise, nearest first (elites count toward this cap; bosses do not, D394), matching the rule that at most 3 mobs attack one player (D30). A mob ignores new search noises for **6 s** after it starts Searching. Searching never spawns mobs, and every mob still counts against the shared mob limit (D235). A mob does not follow a noise beyond its leash (D168).
 - Today a mob that hears a noise treats it like a last-seen position and chases it (`MobBrain`). Searching replaces that chase for search and lure noise only; other noises keep today's behaviour.
 - The Searching state is a small addition to the existing 5 Hz mob director and pure brain, with no pathfinding, to stay light on phones.
 
@@ -321,7 +324,7 @@ The owner chose both roles (D376).
 
 **A. Thrown lures pull enemies away.** *Lead default (D379):*
 - The **Noise Lure** is a consumable item. Using it throws it up to **30 studs** ahead of the player, in the direction the player faces.
-- Where it lands it makes a **40-stud** noise every **1.5 s** for **6 s**. Mobs that hear it enter Searching toward the lure (§22.4). Bosses and elites ignore it.
+- Where it lands it makes a **40-stud** noise every **1.5 s** for **6 s**. Mobs that hear it enter Searching toward the lure (§22.4). Bosses and elites react only when nearby (owner, D394). *Lead default (D394):* **Thrown Noise Lures** pull elites only within that same 50% radius and never pull bosses out of their arena. A thrown Noise Lure makes a 40-stud noise, so elites react within 20 studs. Bosses react within that same distance only inside their arena/leash (§22.4).
 - A player carries at most **3** Noise Lures into a raid. Throwing uses the bag: select the lure and use it. No new button.
 
 **B. Lure items or events make search noise louder.** *Lead default (D379):*
@@ -356,11 +359,11 @@ The owner chose both roles (D376).
 | D169 Delve & Bank pacing; stealth optional | Search times stay 1.5 to 4 s, and Quick Search is optional. Concern: loud searches must not make raids drag; tune radii in playtests. |
 | D170 viable stealth | -Noise, crouch, vanish and Stealth shrink the radius; Searching mobs are unaware for ambush. |
 | D233 ambush limit | Unchanged; only decides when ambush applies. |
-| D244 no forced boss lures; D339 hunted contract | Bosses and elites ignore search and lure noise. This narrows §10's "bosses still hear noise" for these two noise kinds only. |
+| D244 no forced boss lures; D339 hunted contract; D394 nearby boss and elite reactions | Bosses and elites react to search and lure noise only nearby (D394). Forced boss lures remain removed, and bosses never leave their arena for these noises. |
 | D235 shared mob limit; D30 mob rules | No spawns; at most 3 mobs react. |
 | D247, D330 personal container loot | Each member's search makes its own noise; stacking cap applies. |
 | Spec 04 skills and stats | Search-time cap −25% applies before Quick Search halves the time. |
-| Bible 3.5 and 2 | Updated in rev 64. |
+| Bible 3.5 and 2 | Updated in rev 64; Bible 3.5 and Current priority updated for D394 in rev 65. |
 | Code note | The Jury-Rig skill in `progression.md` "finishes one container search instantly", but in code `jury_rig` is a heal. If an instant search is built later, it uses normal noise unless the player chose Quick Search. |
 
 ### 22.10 Build listings
