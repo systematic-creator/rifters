@@ -65,8 +65,8 @@ return function(_ExtractTestCtx)
 		checkGuard(rest, guardAt, damageAt, messageAt, "mob damagePlayerByMob")
 		check(rest:find("hit you.", 1, true) ~= nil, "mob hit message text unchanged")
 		check(
-			rest:find("MobRules.clampDamage(humanoid.Health, amount, Config.Mobs.PlayerHealthFloor)", 1, true) ~= nil,
-			"mob health floor clamp unchanged"
+			rest:find("MobRules.lethalDamage(humanoid.Health, amount)", 1, true) ~= nil,
+			"mob hits use the lethal damage rule (OT-553)"
 		)
 		check(rest:find("humanoid:TakeDamage(damage)", 1, true) ~= nil, "mob deals the clamped damage")
 	end)

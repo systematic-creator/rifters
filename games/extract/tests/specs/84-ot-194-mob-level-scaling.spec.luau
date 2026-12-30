@@ -117,7 +117,6 @@ return function(_ExtractTestCtx)
 			eq(top.attacks[3].damage, 20, "a base above the cap is kept, not raised")
 			near(top.attacks[3].cooldown, 2.55, "a long cooldown shortens")
 			eq(top.attacks[1].windup, 0.4, "windup stays at its floor")
-			local floor = Config.Mobs.PlayerHealthFloor
 			for _, mob in mobs do
 				for _, level in LEVELS do
 					local lm = MobRules.levelled(mob, EnemyLevel.mobScale(level))
@@ -125,9 +124,9 @@ return function(_ExtractTestCtx)
 						if type(a.damage) == "number" and a.damage > 0 then
 							local health = 100
 							for _ = 1, 200 do
-								health -= MobRules.clampDamage(health, a.damage, floor)
+								health -= MobRules.lethalDamage(health, a.damage)
 							end
-							check(health >= floor, `{mob.id} L{level}: {a.id} takes a player to {health}`)
+							check(health == 0, `{mob.id} L{level}: {a.id} can kill (OT-553), left {health}`)
 						end
 					end
 				end
