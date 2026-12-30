@@ -6,6 +6,7 @@ Task: OT-NNN
 ## Game Bible (required for every PR)
 
 - [ ] **Read GAME_BIBLE (rev ___)** ([`docs/GAME_BIBLE.md`](../docs/GAME_BIBLE.md)): I read it for the revision written here, and this PR follows its art, audio, UI, content and tech rules.
+  <!-- Accepted: the current revision on main or up to 5 revisions behind it, inclusive (D397). Write the revision you actually read. -->
 - [ ] If this PR changes the design (a mechanic or number a player feels, a roster entry, a map's identity, the hub, or a rule in sections 7 to 11), I **updated the bible, added a dated decision-log line and bumped the revision**. Otherwise: not needed.
 
 ### How this fits the game
