@@ -1,12 +1,16 @@
 # 03 — Combat, classes and stealth: kits, resources, skill trees and power caps
 
+> **Rev 52 addendum (2026-12-29):** these resolutions of the conflicts in [research 24](24-owner-decisions-consistency-check.md) win over older text on this page, including the rev 51 notes. Full text in [DECISIONS.md](../../games/extract/docs/DECISIONS.md). Building waits for signed-off specs.
+>
+> - **D299 Class strikes and the magic ban.** *Lead interpretation, pending owner change:* class strikes hit **elites only** among boss tiers (D242), and D86's ban on damage spells against bosses still holds. Because elites are a boss tier (D67), only **non-spell strikes** hit them; magic stays utility against every boss tier.
+
 > **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
 >
 > - **D219 Class pick waits for the new hub.** The required class pick (D65) **waits for the new hub** (Hub V2).
 > - **D232 Higher damage cap against mobs.** The combined damage cap is **raised against mobs only**, an exception to the caps kept by D169. *Lead interpretation, pending owner change:* +25% against mobs; bosses stay at +15% and the damage-taken cap is unchanged.
 > - **D233 Ambush limit.** Ambush damage has a **separate limit of up to 1.75x**, outside the combined damage cap. Replaces Bible 3.2's placement of ambush inside the combined caps.
 > - **D234 No numeric boss target.** The numeric boss-difficulty target (a maxed player loses at least 90% of straight fights) is **dropped**. *Lead interpretation, pending owner change:* judge boss difficulty by playtests on phone and Xbox; bosses still stay dangerous.
-> - **D242 Class strikes and elites.** Class strikes can hit **elites**, but not higher bosses. *Design note:* D86 still bars damage spells against bosses; see research 24.
+> - **D242 Class strikes and elites.** Class strikes can hit **elites**, but not higher bosses. *Design note:* D86 still bars damage spells against bosses; see research 24. *(2026-12-29: see D299.)*
 > - **D243 Vanish slot.** Vanish becomes a **replaceable skill** that takes a skill slot, instead of a separate control.
 
 **Target file:** `docs/research/03-combat-classes-and-stealth.md`

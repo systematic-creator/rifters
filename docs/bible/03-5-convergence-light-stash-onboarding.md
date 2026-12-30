@@ -10,7 +10,7 @@
 
 **Owner decisions, rev 51 (2026-12-29).** These win over older text above. Full text: `games/extract/docs/DECISIONS.md`; open conflicts: [research 24](../research/24-owner-decisions-consistency-check.md).
 
-- **D211 Convergence faction requirement.** The Convergence requires **any three factions at rank 4**, replacing every open faction. Hidden factions still never count (D52).
+- **D211 Convergence faction requirement.** The Convergence requires **any three factions at rank 4**, replacing every open faction. Hidden factions still never count (D52). *(2026-12-29: see D292.)*
 - **D258 New maps mid-Convergence.** If maps are added while a player is in Convergence chapter 1, **any maps count, up to the same number** required when they started.
 
 ### 3.10 Flashlight and batteries
@@ -53,3 +53,8 @@
 - **D269 Tutorial skippers.** Players who skip the tutorial get the **starter kit only**.
 - **D270 Delayed hints.** Later systems are taught by **delaying hints, not access**.
 - **D271 Guide quests.** Advanced hints and refreshers are delivered as **short optional guide quests** framed as "filler" quests.
+
+**Conflict resolutions, rev 52 (2026-12-29).** These settle the conflicts left open in rev 51 and win over older text above. Full text: `games/extract/docs/DECISIONS.md`; log: [research 24](../research/24-owner-decisions-consistency-check.md).
+
+- **D290 Prestige resets all Realm upgrades.** Prestige resets **all Personal Realm upgrades, the Craft and Stash stations included**, and **refunds half their cost**. Higher recipes (D197) and storage upgrades (D231) wait until those stations are rebuilt. *Lead interpretation, pending owner change:* items stored in the Stash are **never lost**; while the Stash is unbuilt they are **withdraw-only** until it is rebuilt. Decorations and themes still stay (D203). *Design note:* the prestige spec must handle beginner protection (D190), the class-change price (D103), stat points and level-gated passive slots (D175) explicitly, say whether skills, trees and region unlocks survive, and define how the half refund is counted and rounded.
+- **D292 Convergence reward outside the FP cap.** The Convergence's one-time FP reward is a **one-time milestone outside the 600 FP weekly cap** (D209). *Lead interpretation, pending owner change:* the D211 check keeps D29's existing "highest FP present on the server" rule, and the weekly cap applies before the genre multiplier, as D41 does for daily caps.

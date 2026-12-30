@@ -1,5 +1,9 @@
 # Anti-cheat: remote arguments
 
+> **Rev 52 addendum (2026-12-29):** these resolutions of the conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md) win over older text on this page, including the rev 51 notes. Full text in [DECISIONS.md](DECISIONS.md). Building waits for signed-off specs.
+>
+> - **D302 Conversion keeps saved stats.** *Lead interpretation, pending owner change:* weapon conversion (D224) **never lowers saved stats**. The D49 level clamp **applies only to new upgrades**, not to existing weapons on load. Converted items also stay wieldable by their current owners despite the D199 Combat gate.
+
 Every client → server remote in [`Net.luau`](../shared/src/shared/Net.luau) and how its handler checks the arguments (OT-028). Movement checks (speed, noclip, fly) are separate: see `AntiCheat.luau` and OT-029. Policy is D19: log and correct, never ban.
 
 ## How a request is checked

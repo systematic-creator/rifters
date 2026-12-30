@@ -86,20 +86,20 @@ Things this page cannot yet state as settled. If you know the answer, tell the l
 - **Region tiers 8 to 11** (levels 60 to 100) have no maps or regions yet (G9).
 - **The other two hidden factions** are not designed.
 - **Open design questions** (`design.md` section 18): *resolved, D143:* level gates come from region tiers (access now follows D167; bands are recommendations); friend parties after launch; raids stay 10 to 12 minutes. Places (item 2) is an owner-gated step.
-- **Open after the research pass decisions (rev 51, 2026-12-29):** 14 conflicts await the owner; options are in [research 24](../research/24-owner-decisions-consistency-check.md).
-  - **OC-01 Queued squads before parties** (D187, D220, D215, D207).
-  - **OC-02 Manual launch and split variant queues** (D263, D273).
-  - **OC-03 Neon per group** (D252).
-  - **OC-04 Refund automation** (D276).
-  - **OC-05 Prestige gates above the level cap** (D203, D60).
-  - **OC-06 What else prestige resets** (D203, D197, D231, D190, D43, D103, D175).
-  - **OC-07 Stacked income** (D225, D247, D227, D204, D201, D240, D257, D268, D288 against D230).
-  - **OC-08 Reach of the 0.1% Legendary roll** (D227, D71, D143).
-  - **OC-09 Scope of tier 1 hub crafting** (D197, D174, D180).
-  - **OC-10 Magic strikes against elites** (D242, D86).
-  - **OC-11 Bound items and drops** (D221, D34, D181).
-  - **OC-12 Carried squadmates** (D215, D167).
-  - **OC-13 Convergence check and FP cap** (D211, D209, D41).
-  - **OC-14 Gear conversion and old limits** (D224, D199, D49).
+- **Open after the research pass decisions (rev 51, 2026-12-29):** 14 conflicts await the owner; options are in [research 24](../research/24-owner-decisions-consistency-check.md). *(Resolved 2026-12-29, rev 52: D289 to D302.)*
+  - **OC-01 Queued squads before parties** (D187, D220, D215, D207). *(Resolved 2026-12-29 by D291.)*
+  - **OC-02 Manual launch and split variant queues** (D263, D273). *(Resolved 2026-12-29 by D294.)*
+  - **OC-03 Neon per group** (D252). *(Resolved 2026-12-29 by D295.)*
+  - **OC-04 Refund automation** (D276). *(Resolved 2026-12-29 by D296.)*
+  - **OC-05 Prestige gates above the level cap** (D203, D60). *(Resolved 2026-12-29 by D289.)*
+  - **OC-06 What else prestige resets** (D203, D197, D231, D190, D43, D103, D175). *(Resolved 2026-12-29 by D290.)*
+  - **OC-07 Stacked income** (D225, D247, D227, D204, D201, D240, D257, D268, D288 against D230). *(Resolved 2026-12-29 by D297.)*
+  - **OC-08 Reach of the 0.1% Legendary roll** (D227, D71, D143). *(Resolved 2026-12-29 by D293.)*
+  - **OC-09 Scope of tier 1 hub crafting** (D197, D174, D180). *(Resolved 2026-12-29 by D298.)*
+  - **OC-10 Magic strikes against elites** (D242, D86). *(Resolved 2026-12-29 by D299.)*
+  - **OC-11 Bound items and drops** (D221, D34, D181). *(Resolved 2026-12-29 by D300.)*
+  - **OC-12 Carried squadmates** (D215, D167). *(Resolved 2026-12-29 by D301.)*
+  - **OC-13 Convergence check and FP cap** (D211, D209, D41). *(Resolved 2026-12-29 by D292.)*
+  - **OC-14 Gear conversion and old limits** (D224, D199, D49). *(Resolved 2026-12-29 by D302.)*
 
 ---
