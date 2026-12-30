@@ -110,7 +110,7 @@ The Personal Realm interior part limit is **set after phone tests** [fixed, D253
 - **One general prestige**, tied to the character, replaces Realm prestige [fixed, D203].
 - Prestiges 1 to 5 open at character levels **15, 35, 50, 70 and 100** [fixed, D203]. The level cap rises from 50 to 100 with the prestige update [fixed, D289].
 - After the fifth prestige, a player may prestige again **any time from level 15** to swap one earlier bonus [fixed, D204].
-- Prestige is optional and never required for content.
+- Prestige is optional and never required for content. *(Clarified 2026-12-29, D323 and D324: late-game regions should be almost impossible to delve without a few prestige ranks, but region tier shows only a soft warning with a recommended level and prestige rank, with no hard locks, so prestige is still never a hard requirement.)*
 - **Levels 51 to 100 (lead proposal):** with D289 the cap is 100 regardless of region tiers. Higher levels are earned in the existing regions, which keep paying full rewards on the highest live tier (D142). The progression spec (spec 4) sets the XP mix; this spec only needs the gates reachable.
 
 ### 10.2 What resets and what stays
@@ -125,6 +125,8 @@ The Personal Realm interior part limit is **set after phone tests** [fixed, D253
 | | Gear, inventory, Credits, and Stash contents |
 | Stat points, including spent allocations, and opened passive slots [fixed, D310] | |
 | | Prestige count, chosen bonuses and the point-gain rank (§10.4) |
+
+**Prestige keeps skills [fixed, D326, owner, 7:33 PM AKST].** Prestige resets **character level, stat points and Personal Realm upgrades**, plus what earlier decisions already reset (opened passive slots, D310), but **never skills or skill XP**. This clarifies any earlier wording that prestige "resets everything". Because Combat skill stays, the Combat gear gate (D320) does not take gear away after a prestige.
 
 The free tier 1 clearing, cabin, Rift Anchor and return rift stay.
 

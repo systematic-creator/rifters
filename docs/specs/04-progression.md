@@ -2,7 +2,7 @@
 
 **Status:** Approved by owner 2026-12-29
 **Approved:** 2026-12-29, 7:21 PM AKST, with the answers to Q1 to Q7 below (spec 4 sign-off card). Build listings follow the split in §16.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 56, decisions D1 to D323
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 56, decisions D1 to D327
 **Scope:** Character level cap 100 and the XP curve above 50, mixed character XP, stat points and the prestige point-gain scaling, skill cap 100 and the skill curve after 50, Combat skill gear gating, Stealth XP, basic hits and class resources, active slots at level 1, Vanish as a skill, prestige bonuses as they touch progression, the post-extraction readout, and the class explanation with skill previews.
 
 *Sources: D38, D39, D42, D60, D64, D90, D142, D169, D170, D171, D174, D175, D190, D196, D198, D199, D200, D203, D204, D208, D243, D266, D267, D289, D297, D302, D309, D310, D313, D314, D315; quick fixes 2, 4 and 5; [spec 03](03-personal-realm-and-prestige.md) (approved); [research 08](../research/08-progression-levels-and-skills.md); [research 22](../research/22-universal-tag-registry.md); [research 23](../research/23-codex-bestiary-glossary-lore.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
@@ -43,7 +43,7 @@
 | 100 | 903,381 | 188.2 | 376.4 |
 
 - **Levels 51 to 100 without higher-tier maps:** region tiers 8 to 11 have no maps. Levels above 50 are earned in the existing regions, which keep paying full rewards on the highest live tier (D142) [fixed, D289 design note]. No new places are added.
-- **Future higher-tier regions [fixed, D323, owner, 7:28 PM AKST]:** later regions will have **higher spawn level caps and higher-tier loot, materials, gear and enemies**. **Region tier** is an extra layer of level scaling on top of character and enemy level. **Late-game regions should be almost impossible to delve without a few prestige ranks.** Spec 5 defines the region tiers and how loot, materials, gear and enemies scale per tier.
+- **Future higher-tier regions [fixed, D323, owner, 7:28 PM AKST]:** later regions will have **higher spawn level caps and higher-tier loot, materials, gear and enemies**. **Region tier** is an extra layer of level scaling on top of character and enemy level. **Late-game regions should be almost impossible to delve without a few prestige ranks.** Spec 5 defines the region tiers and how loot, materials, gear and enemies scale per tier. Region tier is shown as a **soft warning with a recommended level and prestige rank, with no hard locks** [fixed, D324]. In **mixed squads, enemies are fixed by region tier, with no squad scaling** [fixed, D325].
 - XP above the cap stays banked on the profile, as today, and counts when the cap rises.
 - Prestige gates at 15, 35, 50, 70 and 100 (D203) are reachable on this curve.
 - Concern: at the steady rate, level 100 takes about 188 days before prestige bonuses. That is long, but prestige is optional (spec 03 §10.1), and the +3% XP picks (D313) shorten later runs only slightly. Pacing is **[sim]**.
@@ -145,7 +145,7 @@ Awards are server-side and at most 200 XP each. No skill XP for hub exchanges or
 - **The gate also applies to gear a player already wields** [fixed, D320, Q5 B]: gear above the player's Combat level is **unequipped**. This replaces the clause in D302 that let converted items stay wieldable by their current owners; the rest of D302 (conversion never lowers saved stats, and the D49 clamp applies only to new upgrades) stays.
 - *Lead default (D321, not an owner decision):* the unequipped gear **stays in the inventory**, is **shown as locked with the required Combat level** in text, not by color alone, and is **auto-unequipped by the server** on the next hub visit or load after the gate ships, or whenever the check finds wielded gear above the player's Combat level. Nothing is deleted or sold.
 - A blocked item shows the Combat level needed, in text, not by color alone.
-- **Prestige interaction:** prestige does **not** reset skills or skill XP (spec 03 §10.2: "Skills and trees: Kept"; D203 and D290 reset character level, stat points, passive slots and Realm upgrades only; D310 resets stat points and passive slots). A prestiged player keeps their Combat level, so prestige does not by itself lock or unequip high-tier gear. Only a Combat level below the requirement does.
+- **Prestige keeps skills [fixed, D326, owner, 7:33 PM AKST]:** prestige resets character level, stat points, opened passive slots and Personal Realm upgrades, plus anything else earlier decisions already reset, but **never skills or skill XP**. A prestiged player keeps their Combat level, so **the Combat gear gate does not take gear away after a prestige**. Only a Combat level below the requirement unequips gear.
 - Smithing and Alchemy keep the same ladder for crafting and brewing (D174).
 
 ## 7. Stealth XP (quick fix 5)
@@ -282,8 +282,12 @@ The owner answered on 2026-12-29 at 7:21 PM AKST: Q1 B, Q2 C, Q3 A, Q4 A, Q5 B, 
 | D321 lead default for unequipped gear | §6 |
 | D322 nameplate prestige badge and optional trim | §4 |
 | D323 future higher-tier regions and region tier scaling | §2, §3, §5 |
+| D324 region tier soft warning, no hard locks | §2 |
+| D325 mixed squads: enemies fixed by region tier | §2 |
+| D326 prestige keeps skills | §5, §6 |
+| D327 overnight authority for specs 5 to 11 | none (process) |
 
-No conflict with D1 to D323 was found, apart from D320 replacing D302's clause that converted gear stays wieldable by its current owners. Research 08's skill curve, which flattened after 35, gives way to D198. Its proposal to remove Combat gear requirements gives way to D199. Its base tier 5 prestige gives way to D203.
+No conflict with D1 to D327 was found, apart from D320 replacing D302's clause that converted gear stays wieldable by its current owners. Research 08's skill curve, which flattened after 35, gives way to D198. Its proposal to remove Combat gear requirements gives way to D199. Its base tier 5 prestige gives way to D203.
 
 ## 16. Build listings
 
