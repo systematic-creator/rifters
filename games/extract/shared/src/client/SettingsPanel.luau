@@ -1,8 +1,8 @@
 --!strict
 -- Settings: touch button size, HUD size, left-handed buttons, vibration, controller button
 -- hints, brightness (a client exposure offset, -0.3 to +0.6 stops), and (hub) restart the tutorial. Saved in the profile through SaveSettings;
--- applied live. Opens from the gear button or the controller (D-pad Right); gamepad
--- navigable (modal, B closes and saves).
+-- applied live. Opens from the gear button or the Y menu (the hub menu, or the raid bag);
+-- it has no controller key of its own (OT-151). Gamepad navigable (modal, B closes and saves).
 local LocalizationService = game:GetService("LocalizationService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
