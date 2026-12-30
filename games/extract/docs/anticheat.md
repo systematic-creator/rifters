@@ -4,14 +4,14 @@ Every client → server remote in [`Net.luau`](../shared/src/shared/Net.luau) an
 
 ## How a request is checked
 
-1. **`Remotes.on`** (every request):
+1. **`Remotes.on`** (every request in `Net.luau`; exceptions below):
    - a per-player, per-remote rate limit; a burst of dropped calls flags `remote_flood`;
    - calls with more than 4 arguments are dropped;
    - the handler runs inside `pcall`.
 2. **`RemoteArgs`** ([`RemoteArgs.luau`](../shared/src/shared/RemoteArgs.luau), pure and Lune-tested):
    - The first statement of each handler cleans every argument.
    - A malformed call (wrong type, NaN or infinity, a fraction, out of range, bad characters, too long, or any argument to a no-argument remote) is dropped silently.
-   - It is counted with `AntiCheat.flag(player, "bad_args", remoteName)`. That increments `profile.flags.bad_args` and the `EX_Flags` attribute, and logs a warning at most once per 10 s per player.
+   - It is counted with `AntiCheat.flag(player, "bad_args", remoteName)`. That increments `profile.flags.bad_args` and the `EX_Flags` attribute, and logs a warning at most once per 10 s per player. *Known gap (rev 50):* `bad_args` is missing from `Stash.FlagKinds`, so the count is dropped on load until that is fixed.
 3. **The handler itself** checks meaning: the item, offer or faction exists, the player owns it, can afford it, is alive, the raid is running.
    - These failures are **not** flagged. A stale client (an offer removed in an update) or a race (dying while the request is in flight) is normal play.
 
@@ -33,6 +33,8 @@ The test `every client -> server remote is handled, and every handler validates 
 - every handler's first statement calls `RemoteArgs`;
 - no file binds `OnServerEvent` itself;
 - every request has a row below.
+
+**Exceptions (rev 50):** three newer hub systems bind their own rate-limited handlers outside `Remotes.on`: the Blacksmith (`HubBlacksmith.luau`), the party queue (`HubRiftPortalBoot.server.luau`) and class selection (`HubClassDais.luau`). They should move to the shared wrapper; new remotes use `Remotes.on`.
 
 ## Remotes
 

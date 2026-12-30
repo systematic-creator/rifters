@@ -1,17 +1,17 @@
 # Pure-genre maps and rift-storm variants
 
-> Design and phasing. **No gameplay code exists yet.** Approved by the owner on 2026-12-07 (t70u, t71u): each genre gets one dedicated **pure-genre map** with ever-expanding regions; special variant maps (corrupted, fusion, split, chaos) come later. t70u picked the genres: merge Slasher Town and Forest Cabin into one horror map, keep Dust Creek as western, add post-apocalyptic and cartoon; **t71u added fantasy** as a fifth.
+> Design and phasing. **Partly built (rev 50):** Lantern's Rest and Rust Lands are registered merged maps; Sundered Realm and Wacky World are built without places. Variants are not built. Approved by the owner on 2026-12-07 (t70u, t71u): each genre gets one dedicated **pure-genre map** with ever-expanding regions; special variant maps (corrupted, fusion, split, chaos) come later. t70u picked the genres: merge Slasher Town and Forest Cabin into one horror map, keep Dust Creek as western, add post-apocalyptic and cartoon; **t71u added fantasy** as a fifth.
 > Read [`GAME_BIBLE.md`](../../../docs/GAME_BIBLE.md) sections 4 (maps), 5 (roster), 6 (hub), 7 to 11 (art, audio, UI, content, tech) and the **map contract** in [`places/maps/README.md`](../places/maps/README.md) first. The quest design is in [`quests.md`](quests.md).
 
 ## 1. The five genres
 
-One genre id per map, the same as the faction id (`shared/Factions/<id>.luau`) so a genre, a faction, a map and a hub island all line up:
+Genre ids match the faction ids (`shared/Factions/<id>.luau`). One Realm map can hold more than one genre id: `western` and `postapoc` share the Rust Lands map (`dust_creek`).
 
 | Genre id | Map (working name) | Faction | Mood in one line | Lighting |
 |---|---|---|---|---|
 | `horror` | **Lantern's Rest** (Slasher Town + Forest Cabin regions; named by the owner, D119) | The Lantern Wake | Moonlit, foggy, quiet; unsettling, not gruesome | `night_fog` |
 | `western` | **Dust Creek** (a region of the merged **Rust Lands** Realm, D120) | Ashfall Union (final name, D136); Dust Creek Outfit is lore | Golden-hour ghost town, hot and uneasy | `dusk` |
-| `postapoc` | **Rust Lands** (the merged western and post-apoc Realm, D119, D120) | Ashfall Union (final name, D136); Rust Caravan is lore | Sun-bleached highway ruins and scavenger camps | new `ashen_haze` (lead adds) |
+| `postapoc` | **Rust Junction** (a region of the merged **Rust Lands** Realm, D119, D120) | Ashfall Union (final name, D136); Rust Caravan is lore | Sun-bleached highway ruins and scavenger camps | new `ashen_haze` (lead adds) |
 | `cartoon` | **Wacky World** (new) | The Toon Brigade | Bright and goofy on the surface, "wrong" underneath | `daylight` |
 | `fantasy` | **Sundered Realm** (new) | The Gilded Oath | High fantasy: a fallen realm of towering citadels, ancient magic and grand heraldry; serious and mythic, never slapstick | new `twilight_glade` (lead adds) |
 
@@ -89,7 +89,7 @@ regions = {
   { id = "slasher_town", name = "Slasher Town", genre = "horror",
     origin = { 0, 0, 0 }, size = { 400, 400 },          -- footprint, studs
     neighbors = { "forest_cabin" }, entry = "EX_RegionEntry:slasher_town",
-    raidSeconds = 720,                                   -- timer when the raid starts here
+    raidSeconds = 720,                                   -- not read; the map-level timer applies
     budget = { parts = 4000, lights = 14, transparent = 90, neon = 20 },
     unlock = { kind = "open" },                          -- see 2.3
     tier = 1, levelBand = { 1, 8 },                      -- enemy level band (enemy_levels.md); optional, tier defaults to 1
@@ -171,6 +171,8 @@ Fusion variants use the same resolver. A surge is the small taste of what storms
 
 ## 6. Migration plan: Slasher Town and Forest Cabin become one horror map
 
+**Status (rev 50):** the merge is live. `MapList` registers `slasher_town` as Lantern's Rest with both regions, and `forest_cabin` is a legacy id. The Thornmother is Forest Cabin's region boss, and the map uses one 720 s timer. The old separate place is still kept. The table below is the original plan.
+
 Principle: **nothing existing is removed until the owner has played the merged map.** Every step lands as its own reviewed PR and keeps CI green.
 
 | Step | Change | Safety |
@@ -189,7 +191,7 @@ Principle: **nothing existing is removed until the owner has played the merged m
 
 ## 7. Hub impact
 
-Replaced by the approved hub overhaul ([`hub.md`](hub.md), D54): a ring of 7 rift gates (one per genre; a gate lights when its genre has a registered map) and 7 genre wedges instead of five gateways and five torn-out islands. Sci-fi and cyberpunk are locked wedges with fog-line faction counters. *D163:* the two genres now share one post-launch Realm. *D164:* their two locked wedges become one locked high-tech wedge and their two dark gates one dark gate, for five genre wedges and five Realm gates. *D165:* the unified Realm is named **Neon Spire**. The western gate keeps its swing doors and cattle skull with no bar.
+Replaced by the approved hub overhaul ([`hub.md`](hub.md), D54): five Realm wedges (D131, D164) around **one Central Rift Portal** (D178), where locked Realms show as locked cards. Neon Spire (D163, D165) is the locked wedge, and its vendors stay hidden until it unlocks (D180).
 
 ## 8. Phases and listings
 

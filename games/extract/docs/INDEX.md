@@ -15,6 +15,7 @@
 | [classes.md](classes.md) | Classes: roster, growth, trees, affinity and the genre matrix | approved design (roster is a draft) | 1571 |
 | [clip-scan.md](clip-scan.md) | Clip scan (`tools/clip_scan.luau`) | topic doc | 1009 |
 | [containers.md](containers.md) | Loot world models and lootable containers | topic doc | 920 |
+| [convergence.md](convergence.md) | The Convergence | maintained reference (rev 50) | 1816 |
 | [controls.md](controls.md) | Controls: the one controller, keyboard and touch map | built map plus planned hold-LB menu | 1080 |
 | [crafting.md](crafting.md) | Crafting: modular materials, quality and affixes | approved design | 684 |
 | [design.md](design.md) | Rifters: design doc | long design, partly stale (older sections) | 6967 |
@@ -25,7 +26,7 @@
 | [gear.md](gear.md) | Gear: durability, repair, level caps and salvage | approved design | 977 |
 | [glossary.md](glossary.md) | Glossary | reference | 409 |
 | [hub-clipping.md](hub-clipping.md) | Hub clipping check (`tools/hub_clipping.luau`) | topic doc | 1367 |
-| [hub-world.md](hub-world.md) | Hub world: the floating island | archived (Convergence sections 8 and 9 still hold) | 7475 |
+| [hub-world.md](hub-world.md) | Hub world: the floating island | archived (Convergence rules moved to convergence.md) | 7475 |
 | [hub.md](hub.md) | Hub: the frontier camp (approved overhaul) | approved design (D54) | 1415 |
 | [hub_districts.md](hub_districts.md) | Hub District Expansion Plan (OT-220) | district appendix of hub.md | 1520 |
 | [hub_listings_draft.md](hub_listings_draft.md) | Hub overhaul: draft board listings (UNLISTED) | draft, unlisted | 1038 |
@@ -46,6 +47,6 @@
 | [rosters/cartoon.md](rosters/cartoon.md) | Wacky World: planned cartoon roster | topic doc | 1363 |
 | [rosters/fantasy.md](rosters/fantasy.md) | Sundered Realm: high-fantasy roster | topic doc | 1447 |
 | [rosters/postapoc.md](rosters/postapoc.md) | Rust Lands: planned post-apocalyptic roster | topic doc | 1385 |
-| [status.md](status.md) | Status: what is built, in flight, or design only | snapshot (to be generated) | 551 |
+| [status.md](status.md) | Status: what is built, in flight, or design only | snapshot, refreshed 2026-12-29 (to be generated) | 551 |
 | [ui-style.md](ui-style.md) | Rifters UI style guide (mobile first) | topic doc | 2816 |
 | [weapon-scaling.md](weapon-scaling.md) | Weapon scaling, levels and prefixes | topic doc | 4182 |

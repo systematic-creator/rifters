@@ -95,12 +95,9 @@ function RemoteArgs.questAction(v: any): { action: string, id: string }?
 	return { action = action, id = id }
 end
 
--- The one BaseAction argument (OT-178; docs/base_plots.md section 9): a flat table
--- { action = "salvage", id = "<itemId>" | "<gear uid>", count = n? }. The remote will carry
--- every base action later; today only "salvage" is accepted and every other action, extra
--- key, nested table, metatable, bad id or count is rejected. `count` defaults to 1 and is
--- whole, 1 to `maxCount`; a gear uid always salvages that one instance.
-RemoteArgs.BaseActions = table.freeze({ salvage = true })
+-- Salvage takes an item or gear uid and quantity. Realm requests target one style or unlock.
+RemoteArgs.BaseActions =
+	table.freeze({ salvage = true, theme = true, color = true, pocket = true, station = true, pedestal = true })
 
 function RemoteArgs.baseAction(v: any, maxCount: number): { action: string, id: string, count: number }?
 	local t = RemoteArgs.shallowTable(v, { action = "string", id = "string", count = "number" })
@@ -108,6 +105,9 @@ function RemoteArgs.baseAction(v: any, maxCount: number): { action: string, id: 
 		return nil
 	end
 	local action = RemoteArgs.enum(t.action, RemoteArgs.BaseActions)
+	if t.action ~= "salvage" and t.count ~= nil and t.count ~= 1 then
+		return nil
+	end
 	local id = RemoteArgs.id(t.id)
 	local count = if t.count == nil then 1 else RemoteArgs.count(t.count, maxCount)
 	if not action or not id or not count then

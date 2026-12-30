@@ -155,7 +155,7 @@ Example, using proposed values: a 12-minute raid with 6 minutes of a ×1.20 XP b
 ### Squad-wide boosters
 
 - The map server builds the squad from its own raid records in `server/RaidManager.luau` and `server/PartyQueue.luau`. Ignore squad benefit claims sent by clients or carried in teleport data.
-- A squad booster covers the buyer and up to **3** squadmates in the same raid. A player who joins the raid through normal party fill after it starts receives the benefit from the moment they join. A player already in the hub receives nothing until the raid starts.
+- A squad booster covers the buyer and up to **3** squadmates in the same raid. A player who joins the raid through normal party fill after it starts receives the benefit from the moment they join. A player already in the hub receives nothing until the raid starts. *(Lead note, Bible rev 50: raids are closed after launch, so no player joins mid-raid through party fill.)*
 - Each recipient may decline shared effects before deployment or in settings. A recipient's own stronger effect takes priority.
 - Only the buyer's timer decreases. If the buyer extracts, dies or disconnects, the shared effect ends for the other members when the buyer's raid ends. The buyer keeps any remaining time for later raids. Each recipient keeps the benefit already accumulated for that raid.
 - If a recipient leaves or disconnects, follow the existing loss rules; no bonus is paid for a lost raid. A recipient who extracts keeps the benefit calculated for the time they were covered.

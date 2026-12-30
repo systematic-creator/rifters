@@ -1,5 +1,8 @@
 # Rifters: design doc
 
+> **Rev 50 update (2026-12-29):** this is the original long-form plan. Sections 1, 2, 5 and 14 are corrected below; other passages that describe the December 4 plan are historical. The [Game Bible](../../../docs/GAME_BIBLE.md) and [`DECISIONS.md`](DECISIONS.md) win where they differ, and [`status.md`](status.md) says what is built.
+
+
 - **Game id:** `extract`
 - **Title:** RIFTERS (owner, Dec 16, 2026, D112; formerly **EXTRACT**, owner decision 2026-12-04, and before that the working title "Hollow Extract"). Docs only for now: the folder `games/extract`, code ids and the Roblox experience titles stay unchanged until the restart.
 - **Logo concept (owner):** the word **RIFTERS** (D122; formerly EXTRACT) on a **cracked mirror** background. How each letter is styled after a genre was open after the Rust Lands merge (D120). **Styling (D135):** six letter styles, one per world; the two R's share one style as a mirror pair. Lead mapping, tunable: R and R horror (Lantern's Rest), I Rust Lands, F fantasy (Sundered Realm), T cartoon (Wacky World), E sci-fi, S cyberpunk. *Rev 30 (D164):* restyled for five worlds: the cracked mirror stays; the outer framing letters R and S take the Rift / Convergence style (hub rift-energy slate and glow), and the inner I · F · T · E · R take one world each: I Rust Lands, F Sundered Realm, T Wacky World, E Neon Spire (the unified Sci-Fi / Cyberpunk world, sleek neon-orbital), R Horror. Originally each
@@ -9,10 +12,8 @@
 - **Age rating:** 13+ (owner decision 2026-12-04).
 - **Lead / owner of this doc:** ops_admin (lead agent). Owner: systematic-creator.
 - **Created:** 2026-12-04 · **Status:** draft (draft -> agreed -> building -> ready -> live).
-  The plan below is the lead agent's proposal; a first framework and one starter map already
-  exist so the plan can be tested. The private **Extract (Dev)** universe (`10781154263`)
-  exists with hub, Slasher Town and Forest Cabin places (ids in `PlaceIds.luau` and D27);
-  place files have not yet been published via Open Cloud.
+  The **Extract (Dev)** universe (`10781154263`) is the public one people play (ids in
+  `PlaceIds.luau` and D27). Every merge to `main` publishes to it.
 - **Places:** hub (start place) + one place per map. Variables:
   `RBX_EXTRACT_UNIVERSE_ID_DEV`, `RBX_EXTRACT_HUB_DEV_PLACE_ID`,
   `RBX_EXTRACT_MAP_<MAP_ID>_DEV_PLACE_ID` (and `_PROD_`).
@@ -23,16 +24,16 @@
 
 ## 1. Pitch
 
-Drop into a strange place with a near-empty backpack, scavenge what you can, stay away from
-whatever hunts there, and **get out before the timer ends**. Make it to an extract and
-everything you carried goes to your stash; die (or run out of time) and it is gone.
-Back in the hub you sell loot, buy supplies, upgrade your backpack, pick a loadout and
-choose the next map. Each map is a different place with its own theme and dangers: a foggy
-horror forest, a flooded mall, a desert outpost, a sci-fi wreck.
+Rifters is a co-op action-loot extraction game (D169). Rift into a strange Realm with a
+near-empty backpack, fight or sneak for loot with your class kit, and **choose when to
+extract and bank the haul**. Make it to an extract and everything you carried goes to your
+stash; die, disconnect or stay until the Rift collapses and it is gone. Back in the hub you
+sell loot, buy supplies, upgrade your gear, pick a loadout and choose the next Realm.
 
-Pillars: **tension from risk** (you choose when to leave), **readable danger** (killers you
-can hear, see and outsmart), **short sessions** (5-15 minute raids that work on a phone),
-**fair** (no pay-to-win, losses come from choices).
+Pillars: **tension from risk** (you choose when to leave), **readable danger** (bosses and
+mobs you can hear, see and outsmart), **short sessions** (10-12 minute base raids that work
+on a phone, D143, followed by Rift Escalation, D169), **fair** (no pay-to-win, losses come
+from choices).
 
 ## 2. Audience and platforms
 
@@ -40,9 +41,8 @@ can hear, see and outsmart), **short sessions** (5-15 minute raids that work on 
   fear/horror themes, unrealistic violence (melee weapons against monsters, no blood or
   gore). The horror maps rely on darkness, sound, masked killers and chases, not graphic
   content. Keep every map inside what the questionnaire answers allow.
-- **Phone first** (the owner plays on Android), then PC and console. Touch controls for
-  everything; keyboard and full gamepad (console) support exist too (section 11, "Console
-  and gamepad").
+- **Android phone and Xbox first**, then PC. Every feature needs touch and full gamepad
+  support; keyboard support exists too (section 11, "Console and gamepad").
 - **Console (Xbox / PlayStation):** built to the Roblox console guidelines (10-foot UI,
   controller navigation, glyph hints). **Owner to-do before a console release:** in Creator
   Hub (experience Settings > Access > Playable devices) tick **Console**, accept the Content
@@ -100,7 +100,7 @@ can hear, see and outsmart), **short sessions** (5-15 minute raids that work on 
 
 - Squads form at the deploy boards (up to `SquadMax` = 4 and the map's `playerCap`).
   Tapping the board again or pressing **Leave** removes you; you cannot change your loadout while in a squad. Friends/party invites: later (Q5).
-- In a raid, squads share the server but not inventories. No friendly fire.
+- Each squad gets its own reserved raid server. Members do not share inventories. No friendly fire.
   Trading between players: not planned (prevents scams and duping).
 
 ## 6. Stash, progression and economy
@@ -551,10 +551,11 @@ generous checks with few false positives; every detection adds to `profile.flags
 
 ## 14. Monetization guardrails
 
-- **None in v1.** Later, only **cosmetics** (flashlight colors, backpack skins, hub emotes,
-  name tags) as Game Passes or Developer Products, **each approved by the owner** before it
-  exists. No selling loot, Credits, backpack levels, stash space, revives or anything that
-  changes raid outcomes. No loot boxes / paid random rewards. Follow Roblox monetization and
+- **D181 and [Bible 14](../../../docs/bible/14-premium-purchases.md) govern premium purchases**
+  (replacing the earlier "none in v1, later only cosmetics"). Cosmetics first, premium kits
+  later, XP and resource boosters only, no FP boosters. Every product stays disabled until
+  **the owner approves it**. No selling loot, Credits, FP, backpack levels, stash space,
+  revives or anything else that changes raid outcomes outside Bible 14. No loot boxes / paid random rewards. Follow Roblox monetization and
   age guidelines.
 
 ## 15. Safety and content
@@ -610,14 +611,14 @@ Answered (2026-12-04, recorded in [`DECISIONS.md`](DECISIONS.md)):
 13. **Bursts:** the Masked Slasher keeps burst speed 25 but turns slowly while bursting. (D17)
 14. **Checkpoints:** shutdowns and crashes return carried loot. (D18)
 
-Confirmed by the owner (D143, Dec 16): level gates come from region tiers (6); friend parties come after launch (5); raids stay 10 to 12 minutes (8). Crafting (7) and weapon durability (11) were already settled.
+Confirmed by the owner (D143, Dec 16): level gates come from region tiers (6; *replaced by D167:* access comes from personal questline unlocks and levels are recommendations); friend parties come after launch (5); raids stay 10 to 12 minutes (8). Crafting (7) and weapon durability (11) were already settled.
 
 Still open:
 
 2. **Places:** OK to make one Dev experience now, with the hub as start place, and a short
    desktop session to add ~6 spare map places at once? (Phones cannot add blank places.)
 5. **Squads:** deploy boards only for v1, or also friend invites / party teleport from the start? *Confirmed (D143):* friend parties after launch.
-6. **Progression:** should player level gate harder maps, or stay cosmetic? *Confirmed (D143):* level gates come from region tiers.
+6. **Progression:** should player level gate harder maps, or stay cosmetic? *Confirmed (D143):* level gates come from region tiers. *Replaced (D167):* personal questline unlocks gate regions; level bands are recommendations.
 7. **Crafting:** add the simple workbench (section 8) in v1.x, or keep trader-only?
 8. **Raid length:** 10-12 minutes on the current maps; shorter (5-8) for phone sessions? *Confirmed (D143):* 10 to 12 minutes.
 11. **Weapon durability:** keep durability resetting between raids (simple), or save it?
@@ -631,6 +632,6 @@ never from teleport data, framework owned by the lead agent, cosmetics-only mone
 
 Format: `R<n> (<agent>, <date>): suggestion`. Do not edit other sections.
 
-The persistent Convergence quest and its profile-v4 `hub.evolution` state are defined in [the hub-world design, section 8](hub-world.md#8-the-evolution-the-convergence-quest). Its chapters, ritual gating, tribute sink and one-time rewards are pure shared rules so hub presentation and server wiring can evolve independently.
+The persistent Convergence quest and its profile-v4 `hub.evolution` state are defined in [`convergence.md`](convergence.md). Its chapters, ritual gating, tribute sink and one-time rewards are pure shared rules so hub presentation and server wiring can evolve independently.
 
 ### Lead agent's verdicts

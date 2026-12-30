@@ -1,6 +1,9 @@
 # Quests: contracts, objectives and questlines
 
-> Design and phasing. **No gameplay code exists yet.** Approved by the owner on 2026-12-07 (t70u): "active quests/questlines (factions and otherwise) with actual objectives (capture, survive [automatically hunted], eliminate, defend, etc.) and rewards (gear, equipment, money, contribution, etc.) ... rare events or rare quests".
+> **Rev 50 update (2026-12-29):** main questlines unlock regions (D167) and carry no faction-rank requirement. Mob kills give no quest credit at launch (D143), so launch objectives use capture, scavenge or other approved steps; boss objectives are separate. Region-specific steps count only in that region.
+
+
+> Design and phasing. **Partly built (rev 50):** the contract board, quest data for five genres and six objective modules exist, but no raid runtime starts the objectives or commits contract progress at extraction yet, and no main questlines are assigned. See [`status.md`](status.md). Approved by the owner on 2026-12-07 (t70u): "active quests/questlines (factions and otherwise) with actual objectives (capture, survive [automatically hunted], eliminate, defend, etc.) and rewards (gear, equipment, money, contribution, etc.) ... rare events or rare quests".
 > Read [`GAME_BIBLE.md`](../../../docs/GAME_BIBLE.md) sections 3.3 (bosses, formerly killers, and Pressure), 3.7 (economy), 3.8 (factions) and 3.9 (the Convergence) first. Today's quests are the faction dailies and weeklies in [`factions.md`](factions.md) section 3; this design **extends** them, it does not replace the Convergence quest.
 
 ## 1. What the player sees
@@ -59,7 +62,7 @@ A hunted contract uses `KillerPressure`'s lure, but **locked to the contract hol
   - Straying farther than `MinRoamRadius` x 1.5 from every other raider ends it without credit. A solo holder is never a straggler.
   - No window starts while a killer is already hunting (`KillerPressure.HuntBusy`).
 - **Progress:** as for every contract, progress is committed only when the holder extracts, so dying after a window still loses it. A daily asking for 2 windows may be finished over two raids.
-- **Contracts:** only the test-only `hunted_fixture` pool exists, so no hunted contract is offered or paid yet. A live one comes with its own listing and an `economy_sim` run. `SurviveHunted.start` is wired into the raid boot by the lead, like the eliminate and capture objectives.
+- **Contracts:** non-test questlines in `Shared/Quests/contracts/` now use this objective, beside the `hunted_fixture` test pool. It pays nothing in raids until objectives are wired into the raid runtime; check rewards with `economy_sim`.
 
 ### 2.4 Defend, escort, scavenge (phases 2 and 3)
 
@@ -81,7 +84,7 @@ A hunted contract uses `KillerPressure`'s lure, but **locked to the contract hol
   - At 0 health the defense fails for this raid: no progress, and the contract stays active.
 - **Success:** after the third wave, one `defend_held` event is reported for the holders. As with every contract, it is shared with each squad member who holds the contract and banked only when they extract. A lost raid banks nothing.
 - **Wiring (the lead's, in the raid boot):** call `Defend.start({ mapId, site, raiders, isActive, mobs })` once, after the raid's `MobDirector`. `site` is the `EX_QuestDefend` marker and `mobs` is the context passed to `MobDirector.start`.
-- **Contracts:** only the test-only `defend_fixture` pool exists, so no defend contract is offered or paid yet. A live one comes with a listing that places the site marker and runs `economy_sim`.
+- **Contracts:** non-test questlines in `Shared/Quests/contracts/` now use this objective, beside the `defend_fixture` test pool. It pays nothing in raids until objectives are wired into the raid runtime; check rewards with `economy_sim`.
 
 - **Escort:** a slow ward NPC (walks at 10, below player walk speed 12) follows the nearest holder with `MobSteering`; if it is left behind more than 40 studs it waits. It cannot die in phase 3 (it hides and the quest fails softly) to avoid frustration.
 
@@ -102,7 +105,7 @@ A hunted contract uses `KillerPressure`'s lure, but **locked to the contract hol
   - After 90 s of waiting (for example when every holder is downed or gone) it hides, and the escort fails softly for this raid: no progress, and the contract stays active.
 - **Success:** the ward within 10 studs of a goal reports one `escort_delivered` event for the holders. As with every contract, it is banked only when a holder extracts.
 - **Wiring (the lead's, in the raid boot):** call `Escort.start({ mapId, start, finish, extracts, raiders, isActive })` once.
-- **Contracts:** only the test-only `escort_fixture` pool exists. A live one comes with a listing that places the markers and runs `economy_sim`.
+- **Contracts:** non-test questlines in `Shared/Quests/contracts/` now use this objective, beside the `escort_fixture` test pool. It pays nothing in raids until objectives are wired into the raid runtime; check rewards with `economy_sim`.
 - **Scavenge:** N of a marked item type from containers in the raid; items are real, rolled by the server, and the contract counts them at extraction (like `extract_items`).
 
 **Scavenge implemented (OT-166).** The rules are in `Shared/Quests/init.luau` (`Quests.Scavenge`, `soldItems`, `scavengeProblems`, `scavengeProgress`, `newFinds`, `scavengeTake`, `scavengeGive`, `scavengeLeave`), and the raid side is `Server/QuestObjectives/Scavenge.luau`.
@@ -127,7 +130,7 @@ A hunted contract uses `KillerPressure`'s lure, but **locked to the contract hol
   - `onGiven` after a drop or a use;
   - `onExtract(player, carried)` before `QuestService.onExtract`;
   - `onLost(player, carried)` on any other end.
-- **Contracts:** only the test-only `scavenge_fixture` pool exists, so none is offered or paid yet. A live one comes with its own listing and an `economy_sim` run.
+- **Contracts:** non-test questlines in `Shared/Quests/contracts/` now use this objective, beside the `scavenge_fixture` test pool. It pays nothing in raids until objectives are wired into the raid runtime; check rewards with `economy_sim`.
 
 ## 3. Contract data
 
@@ -149,7 +152,7 @@ Pure data in `shared/src/shared/Quests/` (one file per quest pool, like `Faction
 ## 4. Rewards and the economy
 
 - **Reward kinds:** Credits, faction points (FP), existing **gear and equipment** (items from `ItemDb`; never new items inside a quest PR), consumables, and for questline finales a **bound unique reward**: a cosmetic beam (the `Cosmetics` system) or an existing bound item. New unique items or cosmetics are separate, owner-approved listings. Nothing is bought with Robux; quests never sell power.
-- **Semi-random rewards (D110):** rewards for quests and contracts, and rewards generally, are semi-random and shown as a range line, for example "Reward: 200C, 10 Scrap, 1 Common-Rare item" ("Scrap" means the existing Scrap Metal, `scrap_metal`; D123). Structure: a **fixed Credits range**, a **material range**, and an **item roll with a rarity band**. Pools are keyed by **quest type x genre x rarity**. *Confirmed (D118):* about 150 to 250C, 5 to 15 of one material, and 1 item in a Common to Rare band is the **reward template for all quest types**, scaled per pool by quest type, genre and rarity. The numbers stay tunable drafts. A quest boss contract pays its pool reward plus 1 Rift Shard (D109). Boss loot by tier (D105) is separate. "Scrap" most likely means the existing `scrap_metal` (Scrap Metal); to be confirmed. The caps and swap rule below still apply, and the economy sim checks the drafts at restart.
+- **Semi-random rewards (D110):** rewards for quests and contracts, and rewards generally, are semi-random and shown as a range line, for example "Reward: 200C, 10 Scrap, 1 Common-Rare item" ("Scrap" means the existing Scrap Metal, `scrap_metal`; D123). Structure: a **fixed Credits range**, a **material range**, and an **item roll with a rarity band**. Pools are keyed by **quest type x genre x rarity**. *Confirmed (D118):* about 150 to 250C, 5 to 15 of one material, and 1 item in a Common to Rare band is the **reward template for all quest types**, scaled per pool by quest type, genre and rarity. The numbers stay tunable drafts. A quest boss contract pays its pool reward plus 1 Rift Shard (D109). Boss loot by tier (D105) is separate. "Scrap" means the existing `scrap_metal` (Scrap Metal); settled by D123. The caps and swap rule below still apply, and the economy sim checks the drafts at restart.
 - **Rewards replace income, not add to it.** Contracts launch as a **swap**: each open faction's quest rotation gives up slots to contracts of **equal or lower** total value (daily 3 becomes 2 plus 1 contract; weekly 2 becomes 1 plus 1 contract), and freelance jobs pay out of a fixed budget instead of a new faucet. The economy sim (`tools/economy_sim.luau`) gets a contracts model and **must show** for every archetype (cautious, steady, greedy) in the PR:
   - total Credit income per day within +3 percent of the baseline in `docs/economy.md` (about 4,800 Credits per day for a steady player at OT-061);
   - total FP per day per faction **not above** the baseline; and **no tier reached earlier than today** (the current pace, the top tier in about 7 to 26 days depending on the faction, is the fastest acceptable; the owner wants faction progression slow);
@@ -201,7 +204,7 @@ Fantasy, Rust Caravan and the Toon Brigade lines wait for their pure genre map (
 
 ### 7.2 Rolling an event
 
-- **When:** once, at raid start on the raid server, right after the time of day is settled (OT-213 pick, then the OT-265 quest override). Late joiners see the event that is already running.
+- **When:** once, at raid start on the raid server, right after the time of day is settled (OT-213 pick, then the OT-265 quest override). Raids are closed after launch (section 6); a member arriving within the deploy grace sees the event that is already running.
 - **Seed:** `TimeOfDay.seedFrom(game.JobId, os.time())` with a fixed salt (for example `bxor(seed, 0x5EED0E7E)`), so the event roll is independent of the time-of-day roll and testable offline.
 - **Order:** Blood Moon first, then Rift Surge. The first that rolls wins; otherwise no event.
 - **Eligibility:** a map with no `genre` (the hub, test places) never rolls. A map may opt out per manifest with `events = false` (for tutorial regions).
@@ -385,7 +388,7 @@ profile.quests = {
 | 2 | Survive hunted, defend, scavenge; freelance jobs; first full questlines; rare events (Blood Moon, Rift Surge) and hidden quests (spec: section 7, OT-168) | later listings, after phase 1 is on `main` |
 | 3 | Escort; questlines for the post-apoc, cartoon and fantasy factions as their maps open; a rare-quest content pass | later |
 
-**Phase 1 status (OT-137 framework).** In place: the rules in `Shared/Quests/init.luau` (a folder module, since Rojo cannot hold a `Quests.luau` and a `Quests/` folder side by side), the data pools in `Shared/Quests/contracts/` (only the test-only `example` pool so far), `Config.Quests`, profile v7 (`Stash.cleanQuests`), `QuestService` (server), `QuestClient` (the one sender of `QuestAction`), the `QuestAction` and `QuestState` remotes, and the economy sim's contracts model. Not yet live: `QuestService.start` is called by the board (OT-138); the faction rotation swap (`Quests.swappedRotation`) is applied to `Faction.luau` in the same change that first makes contracts claimable, so income never drops before contracts can replace it; the five analytics events wait for a listing that may edit the analytics catalogue test's file list (that test requires every catalogue event to be logged from `RaidManager`, `HubServer` or `Onboarding`).
+**Phase 1 status (OT-137 framework).** In place: the rules in `Shared/Quests/init.luau` (a folder module, since Rojo cannot hold a `Quests.luau` and a `Quests/` folder side by side), the data pools in `Shared/Quests/contracts/` (pools for five genres plus test pools), `Config.Quests`, profile v7 (`Stash.cleanQuests`), `QuestService` (server), `QuestClient` (the one sender of `QuestAction`), the `QuestAction` and `QuestState` remotes, and the economy sim's contracts model. *Update (rev 50):* the board (OT-138) is live. Still open: wiring objectives into raids and the live rotation swap. Original note: the faction rotation swap (`Quests.swappedRotation`) is applied to `Faction.luau` in the same change that first makes contracts claimable, so income never drops before contracts can replace it; the five analytics events wait for a listing that may edit the analytics catalogue test's file list (that test requires every catalogue event to be logged from `RaidManager`, `HubServer` or `Onboarding`).
 
 **Contract prices (from the sim, `Sim.contractPrices`).** Credits: at most the replaced slot's average reward times the share of those slots players claim today. FP: at most what removing a faction's slots costs it per week, all of it on the **daily** contract (a weekly FP lump on day one reaches tiers early even when the week's total is lower; weekly contracts pay Credits, and gear within `WeekGear`). Pools in OT-139 and OT-140 price their contracts at or below the table the sim prints, and the sim run in their PRs must still show Credits within +3 percent, no faction's FP per day above the baseline, and no tier earlier.
 
