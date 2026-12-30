@@ -1,7 +1,7 @@
 # Rifters spec 04: Progression
 
 **Status:** Approved by owner 2026-12-29
-**Approved:** 2026-12-29, 7:21 PM AKST, with the answers to Q1 to Q7 below (spec 4 sign-off card). Build listings follow the split in §16.
+**Approved:** 2026-12-29, 7:21 PM AKST, with the answers to Q1 to Q7 below (spec 4 sign-off card). Build listings follow the split in `16.
 **Date:** 2026-12-29 · **Checked against:** Game Bible rev 56, decisions D1 to D327
 **Scope:** Character level cap 100 and the XP curve above 50, mixed character XP, stat points and the prestige point-gain scaling, skill cap 100 and the skill curve after 50, Combat skill gear gating, Stealth XP, basic hits and class resources, active slots at level 1, Vanish as a skill, prestige bonuses as they touch progression, the post-extraction readout, and the class explanation with skill previews.
 
@@ -12,7 +12,7 @@
 - **What changes for players:** levels go to 100 with the prestige update, character XP rewards both loot and raid actions, skills go to 100, Combat skill decides which gear can be wielded, and a readout after extraction shows what the raid earned.
 - **Numbers:** every amount below is a proposal unless marked **[fixed]**. Amounts marked **[sim]** must be checked by the economy simulation or a pacing simulation before release (D297).
 - **Lead proposal** or **lead default** marks a rule no decision settles. The owner can still change it.
-- The owner signed off on 2026-12-29 at 7:21 PM AKST. The seven questions in [§14](#14-open-questions) were answered at sign-off.
+- The owner signed off on 2026-12-29 at 7:21 PM AKST. The seven questions in [`14](#14-open-questions) were answered at sign-off.
 
 ## 0. How to read this spec
 
@@ -46,8 +46,8 @@
 - **Future higher-tier regions [fixed, D323, owner, 7:28 PM AKST]:** later regions will have **higher spawn level caps and higher-tier loot, materials, gear and enemies**. **Region tier** is an extra layer of level scaling on top of character and enemy level. **Late-game regions should be almost impossible to delve without a few prestige ranks.** Spec 5 defines the region tiers and how loot, materials, gear and enemies scale per tier. Region tier is shown as a **soft warning with a recommended level and prestige rank, with no hard locks** [fixed, D324]. In **mixed squads, enemies are fixed by region tier, with no squad scaling** [fixed, D325].
 - XP above the cap stays banked on the profile, as today, and counts when the cap rises.
 - Prestige gates at 15, 35, 50, 70 and 100 (D203) are reachable on this curve.
-- Concern: at the steady rate, level 100 takes about 188 days before prestige bonuses. That is long, but prestige is optional (spec 03 §10.1), and the +3% XP picks (D313) shorten later runs only slightly. Pacing is **[sim]**.
-- **Upper bounds (D323):** the day estimates in this table, and the mixed XP amounts in §3, assume the **current regions**. Future higher-tier regions should pay more XP, materials and loot, so these estimates are **upper bounds** on the time needed once those regions exist. How much faster later regions pay is set with spec 5 and checked by simulation.
+- Concern: at the steady rate, level 100 takes about 188 days before prestige bonuses. That is long, but prestige is optional (spec 03 `10.1), and the +3% XP picks (D313) shorten later runs only slightly. Pacing is **[sim]**.
+- **Upper bounds (D323):** the day estimates in this table, and the mixed XP amounts in `3, assume the **current regions**. Future higher-tier regions should pay more XP, materials and loot, so these estimates are **upper bounds** on the time needed once those regions exist. How much faster later regions pay is set with spec 5 and checked by simulation.
 
 ## 3. Mixed character XP
 
@@ -65,18 +65,18 @@ Mix, tuned so a steady successful raid still gives about **1,280 XP** **[sim]**.
 | **Total** | | **about 1,280** | 100% |
 
 - The earlier draft gave loot 60% of its value (about 768) and actions about 512 (extraction 200, 12 per search, 24 per fight or sneak). The signed-off mix swaps those shares: loot drops to about 512 and actions rise to about 768, with each action award 1.5 times the draft.
-- Because the total per steady raid stays about 1,280, the curve-time math in §2 is unchanged: about 4,800 XP a day steady (3.75 raids) and 2,400 casual, so level 50 is about 40.5 steady days and level 100 about 188.2.
+- Because the total per steady raid stays about 1,280, the curve-time math in `2 is unchanged: about 4,800 XP a day steady (3.75 raids) and 2,400 casual, so level 50 is about 40.5 steady days and level 100 about 188.2.
 - A raid with no actions earns only its loot share, so extracting with loot but without searching, fighting or sneaking pays less than before. A raid rich in actions but light on loot pays more. The extraction award still needs at least one search or eligible action, so idling to extraction earns nothing from it.
 
 - Count only loot found during the raid. Camp Kit items are worth 0 (D89). Items brought from the stash, premium items and refunds do not count.
 - The reward taper and the genre multiplier (D41, D59) apply to the whole raid amount under their existing rules. The highest live tier pays full rewards (D142).
 - Prestige character XP bonuses add +3% per pick, up to +15% (D313), after the other multipliers.
 - Non-raid XP (contracts 100, first extraction per region 300, crafts and builds 10) stays planned and inside the weekly 25% limit (research 08). It is not part of this build.
-- Each source is written by the server into the raid result, for the readout (§12).
+- Each source is written by the server into the raid result, for the readout (`12).
 
 ## 4. Stat points and prestige point-gain scaling
 
-- D39 stays: 2 or 3 stat points per level by class, 1 free and the rest placed by class weights. Rating is `10 × p / (p + 15)`. Points are saved and spent in the hub, one at a time, with a server check (research 08 §5).
+- D39 stays: 2 or 3 stat points per level by class, 1 free and the rest placed by class weights. Rating is `10 × p / (p + 15)`. Points are saved and spent in the hub, one at a time, with a server check (research 08 `5).
 - Existing characters receive the points their current level has earned on first load after the change.
 - Combined caps stay: damage +15% (+25% against mobs, D232), health +15, stamina +25%, search time −25%, cooldowns −20%.
 
@@ -100,24 +100,26 @@ Mix, tuned so a steady successful raid still gives about **1,280 XP** **[sim]**.
 
 - All six skills (`combat`, `salvaging`, `foraging`, `smithing`, `alchemy`, `stealth`) have cap **100** [fixed, D196]. Epic stays at 60 and Legendary at 85 (D174).
 - The curve **stays as it is through level 50** and **flattens only after level 50** [fixed, D198]. Through 50, the cost from L to L+1 stays `floor((L + 300 × 2^(L/7)) / 4)`.
-- **After 50 [fixed, D317, Q2 C]: half the old growth rate.** The old curve grows by about 10.4% per level (`2^(1/7)`). After 50 the cost keeps rising, but by about 5.2% per level: the cost from L to L+1, for L ≥ 50, is **`floor(9,612 × g^(L − 49))`**, where 9,612 is the cost from 49 to 50 and **g = 1 + (2^(1/7) − 1) / 2 ≈ 1.05204**. The first step, 50 to 51, costs 10,112; 84 to 85 costs 56,755; 99 to 100 costs 121,485. **[sim]** for pacing.
+- **After 50 [fixed, D335, owner 7:42 PM AKST]: flattened.** The owner replaced D317's half-growth curve. Before any region tier bonus, **Combat 85 takes about 180 steady days** and **Combat 100 about 365 steady days**, at about 900 skill XP per steady day. *Lead default (D336):* the cost from L to L+1, for L ≥ 50, is **`floor(286 × 1.08927^(L − 50))`**, a gently rising cost of about 8.9% per level that starts far below the 9,612 cost from 49 to 50. The first step, 50 to 51, costs 286; 84 to 85 costs 5,235; 99 to 100 costs 18,880. **[sim]** for pacing.
 
-| Skill level | Cumulative XP, unchanged extension | Signed-off cumulative XP (D317) | Steady days at 900 XP/day | Casual days at 450 XP/day |
+| Skill level | Cumulative XP, D317 half-growth curve (replaced) | Current cumulative XP (D335, D336) | Steady days at 900 XP/day | Casual days at 450 XP/day |
 | --- | --- | --- | --- | --- |
 | 15 | 2,406 | 2,406 | 2.7 | 5.3 |
 | 35 | 22,394 | 22,394 | 24.9 | 49.8 |
 | 50 | 101,314 | 101,314 | 112.6 | 225.1 |
-| 60 | 273,718 | 229,721 | 255.2 | 510.5 |
-| 85 | 3,258,562 | 1,054,276 | 1,171.4 | 2,342.8 |
-| 100 | 14,391,123 | 2,362,728 | 2,625.3 | 5,250.5 |
+| 60 | 229,721 | 105,639 | 117.4 | 234.8 |
+| 85 | 1,054,276 | 161,978 | 180.0 | 360.0 |
+| 100 | 2,362,728 | 328,462 | 365.0 | 729.9 |
 
-For comparison, the draft's option A (9,612 + 20 × (L − 50)) gave 449,634 XP and about 499.6 steady days at 85, and 606,414 XP and about 673.8 days at 100. Option B (flat 9,612) gave about 486.4 and 646.6 days.
+Math: levels 1 to 50 are unchanged, so level 50 stays at 101,314 XP. The targets need 180 × 900 = 162,000 XP at 85 and 365 × 900 = 328,500 XP at 100, so the 34 steps from 50 to 85 add about 60,686 XP and the 15 steps from 85 to 100 add about 166,500 XP. A flat cost cannot meet both targets, because it would need about 1,785 per step up to 85 but about 11,100 per step from 85 to 100. A linear rise cannot either: solving it gives a negative starting cost. The gently rising geometric cost above fits both: it gives 161,978 XP at 85 (180.0 steady days) and 328,462 XP at 100 (365.0 steady days).
+
+For comparison, the draft's option A (9,612 + 20 × (L − 50)) gave 449,634 XP and about 499.6 steady days at 85, and 606,414 XP and about 673.8 days at 100. Option B (flat 9,612) gave about 486.4 and 646.6 days. D317 gave about 1,171.4 and 2,625.3 steady days.
 
 - Saved skill XP needs no conversion, because nothing changes through 50 and no player can be above 50 today.
-- Skill XP is saved when earned and is not lost on death. Prestige keeps skills and skill XP (spec 03 §10.2). Prestige skill XP bonuses add +3% per pick, up to +15% (D313).
-- Concern: the owner chose option C, which the draft described as "Legendary stays far slower". At 900 skill XP a day in one skill, **Combat 85 (Legendary gear) takes about 1,171 steady days (about 3.2 years)**, and **Combat 100 about 2,625 steady days (about 7.2 years)**; casual play at 450 a day takes about twice that. This is more than twice the roughly 500 days the lead flagged as too slow for option A, and far from research 08's expectation of weeks. Prestige skill XP bonuses (up to +15%, D313) shorten it only slightly. These day counts also assume the **current regions** and are **upper bounds** (D323): future higher-tier regions should pay more skill XP along with more XP, materials and loot, which would shorten the climb. The owner may want to revisit this before G4 ships; until then the signed-off curve stands.
+- Skill XP is saved when earned and is not lost on death. Prestige keeps skills and skill XP (spec 03 `10.2). Prestige skill XP bonuses add +3% per pick, up to +15% (D313).
+- Note: the earlier concern about D317 (about 1,171 steady days to Combat 85) is resolved by D335. With the flattened curve, **Combat 85 (Legendary gear) takes about 180 steady days and Combat 100 about 365 steady days** at 900 skill XP a day in one skill; casual play at 450 a day takes about twice that. These day counts assume the **current regions** and are **upper bounds** (D323): future higher-tier regions should pay more skill XP, which would shorten the climb. The cost drops from 9,612 (49 to 50) to 286 (50 to 51), so skill levels just after 50 come quickly.
 
-### 5.1 Skill XP awards (research 08 §6, proposals)
+### 5.1 Skill XP awards (research 08 `6, proposals)
 
 | Skill | Award |
 | --- | --- |
@@ -126,7 +128,7 @@ For comparison, the draft's option A (9,612 + 20 × (L − 50)) gave 449,634 XP 
 | Foraging | 30 XP per natural gathering spot searched; 10 XP per extracted unit of Lumber, Stone, Leather, Chemicals or Moonleaf Resin, at most 80 per raid |
 | Smithing | 60 / 80 / 100 / 130 / 160 XP for crafting Common to Legendary; 40 per upgrade; 20 per repair |
 | Alchemy | 30 / 40 / 50 / 70 / 90 XP for brewing Common to Legendary |
-| Stealth | §7 |
+| Stealth | `7 |
 
 Awards are server-side and at most 200 XP each. No skill XP for hub exchanges or for dismantling items the player crafted, brewed or bought.
 
@@ -181,13 +183,13 @@ D171 says hitting enemies builds class resources, but pools gain only from skill
 
 ## 11. Prestige bonuses that touch progression
 
-From spec 03 §11 (D313): character XP and skill XP bonuses are +3% per pick, up to +15%. They apply to the amounts in §3 and §5 and are shown as their own line in the readout. Combat picks stay inside the combined caps.
+From spec 03 `11 (D313): character XP and skill XP bonuses are +3% per pick, up to +15%. They apply to the amounts in `3 and `5 and are shown as their own line in the readout. Combat picks stay inside the combined caps.
 
 ## 12. Post-extraction readout (D208)
 
 After extraction, a readout shows **XP by source and amount, extracted loot, quest progress, and FP and skill gains** [fixed, D208].
 
-1. **Source of truth:** the server writes a raid result when the raid ends: outcome, XP per source (§3), prestige bonus XP, extracted items with values, quest and contract progress, FP by faction, and skill XP by skill with level-ups. The client reads only that saved result. Teleport data is never trusted for value.
+1. **Source of truth:** the server writes a raid result when the raid ends: outcome, XP per source (`3), prestige bonus XP, extracted items with values, quest and contract progress, FP by faction, and skill XP by skill with level-ups. The client reads only that saved result. Teleport data is never trusted for value.
 2. **Order on screen:** outcome; character XP total with one line per source; level progress; extracted loot; quest progress; FP; skill gains.
 3. **Failure:** on death or disconnect the readout shows what was lost and any skill XP kept, with no character XP.
 4. **Missing result:** if the result is not saved yet, the readout waits briefly, then shows "Results unavailable" and never invents values.
@@ -209,7 +211,7 @@ The owner answered on 2026-12-29 at 7:21 PM AKST: Q1 B, Q2 C, Q3 A, Q4 A, Q5 B, 
 
 **Sign-off record:** the owner approved this spec with these answers (D316 to D322).
 
-### Q1. Should the mixed XP amounts in §3 be the starting point?
+### Q1. Should the mixed XP amounts in `3 be the starting point?
 
 - A. Yes: 60% of loot value, 200 for extraction, 12 per search, 24 per fight or sneak, about 1,280 XP per steady raid (recommended). Keeps today's pace; tuned by simulation.
 - B. Weight actions more: 40% of loot value, with larger search and fight awards. **Chosen (D316).** Loot gives 40% of its value (about 512); extraction 300, 18 per search (about 252) and 36 per fight or sneak (about 216); actions about 768, total about 1,280.
@@ -219,7 +221,7 @@ The owner answered on 2026-12-29 at 7:21 PM AKST: Q1 B, Q2 C, Q3 A, Q4 A, Q5 B, 
 
 - A. Cost from L to L+1 is 9,612 + 20 × (L − 50) (recommended). No jump at 50; Legendary at 85 is about 450,000 XP.
 - B. Flat cost of 9,612 per level after 50. Legendary at 85 is about 438,000 XP.
-- C. Keep rising, but at half the old growth. Legendary stays far slower. **Chosen (D317).** Cost from L to L+1 is floor(9,612 × g^(L − 49)), g ≈ 1.05204. Combat 85 is 1,054,276 XP, about 1,171 steady days; Combat 100 is 2,362,728 XP, about 2,625 steady days.
+- C. Keep rising, but at half the old growth. Legendary stays far slower. **Chosen at sign-off (D317); replaced 2026-12-29 7:42 PM AKST by the owner's flattened curve (D335, D336).** Cost from L to L+1 is floor(9,612 × g^(L − 49)), g ≈ 1.05204. Combat 85 is 1,054,276 XP, about 1,171 steady days; Combat 100 is 2,362,728 XP, about 2,625 steady days.
 
 ### Q3. How much class resource should a basic hit give?
 
@@ -254,37 +256,38 @@ The owner answered on 2026-12-29 at 7:21 PM AKST: Q1 B, Q2 C, Q3 A, Q4 A, Q5 B, 
 
 | Decision | Where handled |
 | --- | --- |
-| D38 XP curve | §2 |
-| D39 stat points | §4 |
-| D42 Rift Shards per level | §4 |
-| D142 full rewards on highest live tier | §2, §3 |
-| D170 Stealth | §7 |
-| D171 class resources | §8 |
-| D174 Epic 60, Legendary 85 | §5, §6 |
-| D175 slots at level 1 | §9 |
-| D196 skill cap 100 | §5 |
-| D198 curve flattens only after 50 | §5 |
-| D199 Combat gates gear | §6 |
-| D200 mixed character XP | §3 |
-| D208 readout from server results | §12 |
-| D243 Vanish slot | §10 |
-| D266, D267 class explanation and previews | §13 |
-| D289 level cap 100 | §2 |
-| D302 conversion keeps saved stats; its wieldable clause is replaced by D320 | §6 |
-| D310 prestige point reset and scaling | §4 |
-| D315 point gain +25% at rank 1 to +100% at rank 5 | §4 |
-| D313 prestige bonuses | §11 |
-| D316 mixed XP weights raid actions more | §3 |
-| D317 skill curve after 50 at half the old growth | §5 |
-| D318 basic hits: 4 per hit, 3 hits per charge | §8 |
-| D319 Vanish defaults to slot 3 | §10 |
-| D320 Combat gate unequips gear already wielded | §6 |
-| D321 lead default for unequipped gear | §6 |
-| D322 nameplate prestige badge and optional trim | §4 |
-| D323 future higher-tier regions and region tier scaling | §2, §3, §5 |
-| D324 region tier soft warning, no hard locks | §2 |
-| D325 mixed squads: enemies fixed by region tier | §2 |
-| D326 prestige keeps skills | §5, §6 |
+| D38 XP curve | `2 |
+| D39 stat points | `4 |
+| D42 Rift Shards per level | `4 |
+| D142 full rewards on highest live tier | `2, `3 |
+| D170 Stealth | `7 |
+| D171 class resources | `8 |
+| D174 Epic 60, Legendary 85 | `5, `6 |
+| D175 slots at level 1 | `9 |
+| D196 skill cap 100 | `5 |
+| D198 curve flattens only after 50 | `5 |
+| D199 Combat gates gear | `6 |
+| D200 mixed character XP | `3 |
+| D208 readout from server results | `12 |
+| D243 Vanish slot | `10 |
+| D266, D267 class explanation and previews | `13 |
+| D289 level cap 100 | `2 |
+| D302 conversion keeps saved stats; its wieldable clause is replaced by D320 | `6 |
+| D310 prestige point reset and scaling | `4 |
+| D315 point gain +25% at rank 1 to +100% at rank 5 | `4 |
+| D313 prestige bonuses | `11 |
+| D316 mixed XP weights raid actions more | `3 |
+| D317 skill curve after 50 at half the old growth (replaced by D335) | `5 |
+| D335, D336 flattened skill curve after 50 | `5 |
+| D318 basic hits: 4 per hit, 3 hits per charge | `8 |
+| D319 Vanish defaults to slot 3 | `10 |
+| D320 Combat gate unequips gear already wielded | `6 |
+| D321 lead default for unequipped gear | `6 |
+| D322 nameplate prestige badge and optional trim | `4 |
+| D323 future higher-tier regions and region tier scaling | `2, `3, `5 |
+| D324 region tier soft warning, no hard locks | `2 |
+| D325 mixed squads: enemies fixed by region tier | `2 |
+| D326 prestige keeps skills | `5, `6 |
 | D327 overnight authority for specs 5 to 11 | none (process) |
 
 No conflict with D1 to D327 was found, apart from D320 replacing D302's clause that converted gear stays wieldable by its current owners. Research 08's skill curve, which flattened after 35, gives way to D198. Its proposal to remove Combat gear requirements gives way to D199. Its base tier 5 prestige gives way to D203.
@@ -295,15 +298,15 @@ Each is Size M. The owner approved this split at sign-off.
 
 | # | Listing | Size | Scope | Depends on | Auto-merge |
 | --- | --- | --- | --- | --- | --- |
-| G1 | Level cap 100 with the prestige update | M | §2 curve extension and banked XP. | Spec 03 P4 | no (saves) |
-| G2 | Mixed character XP, actions weighted more | M | §3 sources and server result lines. | G1 | no (economy) |
-| G3 | Stat points saved and spent, prestige point scaling, prestige badge and trim | M | §4. | Spec 03 P5 | no (saves, combat stats) |
-| G4 | Skill cap 100 and curve after 50 at half the old growth | M | §5. | Sign-off | no (saves) |
-| G5 | Combat skill gear gate, including unequipping wielded gear above the gate | M | §6. | G4 | no (gear) |
-| G6 | Stealth XP and skill awards | M | §5.1 and §7. | G4 | no (economy) |
-| G7 | Basic hits build class resources | M | §8. | Sign-off | yes |
-| G8 | Active slots at level 1 and Vanish slot, Vanish in slot 3 by default | M | §9 and §10. | Sign-off | no (controls) |
-| G9 | Post-extraction readout | M | §12. | G2 | yes (UI only) |
-| G10 | Class explanation toggle and skill preview fallback | M | §13. | Sign-off | yes (UI only) |
+| G1 | Level cap 100 with the prestige update | M | `2 curve extension and banked XP. | Spec 03 P4 | no (saves) |
+| G2 | Mixed character XP, actions weighted more | M | `3 sources and server result lines. | G1 | no (economy) |
+| G3 | Stat points saved and spent, prestige point scaling, prestige badge and trim | M | `4. | Spec 03 P5 | no (saves, combat stats) |
+| G4 | Skill cap 100 and flattened curve after 50 (D335, D336) | M | `5. | Sign-off | no (saves) |
+| G5 | Combat skill gear gate, including unequipping wielded gear above the gate | M | `6. | G4 | no (gear) |
+| G6 | Stealth XP and skill awards | M | `5.1 and `7. | G4 | no (economy) |
+| G7 | Basic hits build class resources | M | `8. | Sign-off | yes |
+| G8 | Active slots at level 1 and Vanish slot, Vanish in slot 3 by default | M | `9 and `10. | Sign-off | no (controls) |
+| G9 | Post-extraction readout | M | `12. | G2 | yes (UI only) |
+| G10 | Class explanation toggle and skill preview fallback | M | `13. | Sign-off | yes (UI only) |
 
 Checks skipped: economy and pacing simulation; phone and Xbox playtests.
