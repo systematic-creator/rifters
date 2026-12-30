@@ -26,6 +26,9 @@ return {
 		enemy = {
 			training_dummy = { tags = { "internal.noncounting" } },
 		},
-		item = {},
+		item = {
+			-- spec 01 section 3.3: quest items never reach the exchange.
+			quest_item = { tags = { "internal.no_exchange" } },
+		},
 	},
 }

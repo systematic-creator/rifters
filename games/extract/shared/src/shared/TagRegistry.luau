@@ -359,7 +359,7 @@ local function buildInternal(data: any, catalogs: any, allowInternal: boolean): 
 			end
 		end
 	end
-	local entries, _supplied = normalizeCatalogs(catalogs)
+	local entries, supplied = normalizeCatalogs(catalogs)
 	local assignMap: { [string]: { [string]: any } } = {}
 	for _, typeName in TYPE_LIST do
 		assignMap[typeName] = {}
@@ -379,8 +379,12 @@ local function buildInternal(data: any, catalogs: any, allowInternal: boolean): 
 		for id in entries[typeName] do
 			idSet[id] = true
 		end
-		for id in assignMap[typeName] do
-			idSet[id] = true
+		-- Where a type's catalog is supplied, only catalog content is indexed; an
+		-- assignment to missing content is a validation error, not a new entry.
+		if not supplied[typeName] then
+			for id in assignMap[typeName] do
+				idSet[id] = true
+			end
 		end
 		local sorted = sortedList(idSet)
 		idsByType[typeName] = sorted
