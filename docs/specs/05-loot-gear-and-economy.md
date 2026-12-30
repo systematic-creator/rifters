@@ -54,7 +54,7 @@
 - Legendary gear drops from **region bosses and Legendary Rift Challenges** [fixed, D226]. Named genre legendaries stay with region bosses (D71, D105: region boss gives a guaranteed epic plus a 10% roll for the genre legendary).
 - The **0.1% Legendary roll** covers **containers and elite or boss gear drops, not common mobs** [fixed, D227, D293].
 - *Lead decision under owner authority (D329):* the roll happens **once per container and once per elite or boss gear drop**, draws from a **chosen pool of Legendary gear** that excludes named genre legendaries, and **excludes the tutorial**. Ordinary gear rarity rolls no longer produce Legendary gear outside these sources.
-- Legendary pacing is long by design: Combat 85 is needed to wield Legendary gear (spec 04 §5, D317), and higher region tiers add more Legendary sources (§13).
+- Legendary pacing is long by design: Combat 85 is needed to wield Legendary gear (spec 04 §5, D335), and higher region tiers add more Legendary sources (§13).
 
 ## 5. Quality beside rarity
 
@@ -146,7 +146,7 @@ From spec 02 (approved), restated here because loot and economy pacing depend on
 
 - Gear drops on top of loot, personal container loot and higher region tier rewards all add income. Together they can speed up Credits and materials well past the targets; the simulation must run before gear drops go live.
 - The region tier scaling in §11 is a lead proposal with no measured baseline. Higher-tier regions have no maps yet, so it cannot be playtested now.
-- The skill curve to Combat 85 takes about 1,171 steady days in current regions (spec 04 §5). Higher-tier skill XP shortens this, but Legendary gear stays a very long goal.
+- The skill curve to Combat 85 takes about 180 steady days in current regions (spec 04 §5, D335, which replaced the earlier 1,171-day curve). Higher-tier skill XP shortens this further.
 
 ## 16. Open questions, with the answers applied
 
