@@ -106,7 +106,7 @@ Everything below is relative to `L0 = 5`, with `dL = level - 5`. Values are clam
 | Attack damage per hit | +2 % | 0.90 to 1.50 | Base at most 10, **scaled hard cap 15**; windup stays at least 0.4 s, cooldown at least 1.2 s |
 | Senses (`aggro`, `aggroLit`, `hearing`) | +0.5 % | 0.97 to 1.20 | `leash` unchanged |
 | Ability cooldowns | -0.5 % | 0.85 to 1.02 | |
-| Speed, windup, recovery | 0 | exactly 1.0 | Mobs still never take a player below 15 health, whatever their level |
+| Speed, windup, recovery | 0 | exactly 1.0 | ~~Mobs still never take a player below 15 health, whatever their level~~ *(floor superseded by D384: mobs can kill players)* |
 | Loot pool tier | see 5 | | |
 
 A mob stays "weak by rule" at every level: a player with level-appropriate weapons still kills it in a handful of swings, because weapons scale too ([`weapon-scaling.md`](weapon-scaling.md)); `mob_budget` checks the scaled maximums.

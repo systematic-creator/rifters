@@ -1,8 +1,8 @@
 # Rifters spec 11: Robux
 
-**Status:** Approved provisionally by lead under owner overnight authority (D327) 2026-12-29; owner reviews in the morning
+**Status:** Approved by the owner on 2026-12-30 (D393, Game Bible rev 63)
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§12](#12-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §15.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 61, decisions D1 to D373
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 61, decisions D1 to D373 · **Updated:** 2026-12-30, approved by the owner with D388 (Game Bible rev 63, D393)
 **Scope:** Optional Robux purchases for Rifters only (all products disabled by default until owner approval), first paid set (cosmetics and emotes), later premium kits guardrails, booster pricing (49/99/149 Robux) and later Tier I boosters with daily caps (XP and bound-Cloth resource boosters only, never FP), active-raid-only booster timers, later extra storage and squad boosters guardrails, private servers deferred until after launch, free weekly boosters and monthly cosmetic, automated purchase recovery (receipts, duplicate-grant protection, self-serve restore) and refund revocation (owner-reviewed now, Roblox Transaction Refunded webhook later with external endpoint approval), bound premium items, and 13+ non-pay-to-win rules.
 
 *Sources: D7 (superseded for Rifters by D181), D53, D181, D183, D186, D194, D236, D237, D238, D239, D240, D241, D276, D296, D297, D300, D327; [Bible 14](../bible/14-premium-purchases.md); [research 18](../research/18-robux-monetization.md); [research 24](../research/24-owner-decisions-consistency-check.md); [`docs/research/monetization.md`](../research/monetization.md); [`docs/research/monetization-tech.md`](../research/monetization-tech.md).*
@@ -64,7 +64,7 @@
   - **1 free Tier I XP booster** per UTC week (resets Monday 00:00 UTC).
   - **1 free Tier I resource booster** (fixed bound Cloth) per UTC week (resets Monday 00:00 UTC).
   - **1 free cosmetic** per UTC calendar month from a curated free cosmetic rotation (never granting duplicates; if a player owns all rotation items, shows a clear "All rotation cosmetics owned" state rather than a random roll).
-- **Claim flow** (*Lead decision under owner authority, D369*): claimed from a hub **Free Rewards** tab (works even while paid offers remain disabled). Unclaimed weekly/monthly rewards do not stack across reset periods.
+- **Claim flow** (*Lead decision under owner authority, D369*, approved by the owner, D388): claimed **by hand** from a hub **Free Rewards** tab (works even while paid offers remain disabled). Unclaimed weekly/monthly rewards do not stack across reset periods and **expire** at the next reset.
 
 ## 7. Later waves: extra storage, squad boosters, premium kits and private servers (D181, D239, D241)
 
@@ -177,13 +177,13 @@ Each is Size S or M. Posted after this spec under D327, staged by dependency. Ev
 
 | # | Listing | Size | Scope | Depends on | Auto-merge |
 | --- | --- | --- | --- | --- | --- |
-| B1 | Shared `ProcessReceipt` handler with purchase inbox saved in same profile write (reopened) | M | §8. | Spec 11 provisional | no (purchases, saves) |
+| B1 | Shared `ProcessReceipt` handler with purchase inbox saved in same profile write (reopened) | M | §8. | Spec 11 approved (D393) | no (purchases, saves) |
 | B2 | Start shared receipt handler in hub and every map server (reopened) | S | §8. | B1 | no (purchases) |
-| B3 | Booster timers that tick only during active raids, rejecting FP (reopened) | S | §5. | Spec 11 provisional | no (purchases) |
-| B4 | First cosmetics set as pure data with equip and display rules (reopened) | S | §4. | Spec 11 provisional | no (purchases) |
-| B5 | First emotes set as pure data with pose/caption fallback (disabled by default) | S | §4. | Spec 11 provisional | no (purchases) |
+| B3 | Booster timers that tick only during active raids, rejecting FP (reopened) | S | §5. | Spec 11 approved (D393) | no (purchases) |
+| B4 | First cosmetics set as pure data with equip and display rules (reopened) | S | §4. | Spec 11 approved (D393) | no (purchases) |
+| B5 | First emotes set as pure data with pose/caption fallback (disabled by default) | S | §4. | Spec 11 approved (D393) | no (purchases) |
 | B6 | Tier I booster daily purchase caps and 60-minute queue limits (disabled by default) | S | §5. | B3 | no (purchases, economy) |
-| B7 | Free weekly boosters (Monday 00:00 UTC) and monthly cosmetic grant rules | M | §6. | Spec 11 provisional | no (purchases, economy) |
+| B7 | Free weekly boosters (Monday 00:00 UTC) and monthly cosmetic grant rules | M | §6. | Spec 11 approved (D393) | no (purchases, economy) |
 | B8 | Automated purchase recovery (self-serve restore) and idempotent refund revocation | M | §9. | B1 | no (purchases, saves) |
 | B9 | Hub-only Robux shop view model (disabled by default) and Free Rewards tab | M | §4, §6, §10. | B4, B5, B7 | yes (UI only) |
 

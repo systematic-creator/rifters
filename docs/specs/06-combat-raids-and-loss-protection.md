@@ -1,8 +1,8 @@
 # Rifters spec 06: Combat, raids and loss protection
 
-**Status:** Approved provisionally by lead under owner overnight authority 2026-12-29; owner reviews in the morning
+**Status:** Approved by the owner on 2026-12-30 (D393, Game Bible rev 63)
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§19](#19-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §21.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 58, decisions D1 to D342 · **Updated:** 2026-12-30, owner decisions D380 to D381 (Game Bible rev 62); the rest of this spec keeps its provisional status
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 58, decisions D1 to D342 · **Updated:** 2026-12-30, owner decisions D380 to D381 (Game Bible rev 62); **Updated:** 2026-12-30, approved by the owner with D384 and D389 (Game Bible rev 63, D393)
 **Scope:** Rift Escalation overtime and collapse, extraction at collapse, the loss rules and loss protection (Safe Pocket, free Camp Kit, beginner loadout protection), damage and ambush limits, class strikes against elites, Vanish, dodge, boss tiers and knockdowns, boss difficulty judged by playtests, forced boss lures and the hunted objective, the shared mob limit, the first new enemies (the Warden and the Rust Junction mobs), Rift Challenges beside rare events, personal container loot, region tier enemy scaling, and the later free squad revive.
 
 *Sources: D18, D30, D35, D63, D67, D69, D70, D72, D78, D85, D86, D88, D89, D90, D98, D107, D108, D127, D130, D142, D143, D166, D168, D169, D170, D171, D175, D186, D187, D188, D189, D190, D221, D232, D233, D234, D235, D242, D243, D244, D245, D246, D247, D259, D264, D300, D303, D309, D318, D319, D323, D324, D325, D326, D327, D330, D332, D335, D336; [spec 03](03-personal-realm-and-prestige.md) (approved); [spec 04](04-progression.md) (approved); [spec 05](05-loot-gear-and-economy.md) (provisional); [research 02](../research/02-core-loop-and-raid-pacing.md); [research 03](../research/03-combat-classes-and-stealth.md); [research 04](../research/04-mobs-bosses-and-threats.md); [research 15](../research/15-social-party-and-pvp.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
@@ -63,7 +63,7 @@ Full loss stays the default outside the approved protections (D63). No paid insu
 
 - A **1-slot Safe Pocket** keeps **one item** through death, MIA and leaving mid-raid [fixed, D63, D88, D127], for **everyone, always** (D78).
 - It takes **any item except legendaries and quest items** (D88). The player can **swap its item mid-raid**.
-- *Lead decision under owner authority (D338):* the pocket holds **one stack that occupies one inventory slot**, with the quantity shown. It is checkpointed after every swap.
+- *Lead decision under owner authority (D338), approved by the owner (D389):* the pocket holds **one stack that occupies one inventory slot**, with the quantity shown. It is checkpointed after every swap.
 - The Safe Pocket is free and stays free (Bible 14).
 
 ### 4.2 Free Camp Kit
@@ -120,8 +120,9 @@ Full loss stays the default outside the approved protections (D63). No paid insu
 ## 11. Mobs and the shared mob limit
 
 - **Each map has one shared mob limit** for ambient and challenge mobs [fixed, D235]. Ambient, leader followers and challenge mobs all count against the map's current alive cap (Lantern's Rest 14, Rust Lands 10). Challenge mobs no longer use a separate limit of 6.
-- Mobs stay weak by rule (D30): at most 3 attack one player, and mobs never take a player below 15 health.
-- *Lead decision under owner authority (D340):* the **15-health floor stays for all mobs**, including during escalation and in higher region tiers. Bosses remain the lethal threat.
+- Mobs stay weak by rule (D30): at most 3 attack one player. ~~Mobs never take a player below 15 health.~~ *(Superseded by D384.)*
+- ~~*Lead decision under owner authority (D340):* the **15-health floor stays for all mobs**, including during escalation and in higher region tiers. Bosses remain the lethal threat.~~ *(Superseded by D384.)*
+- **Owner decision (D384, 2026-12-30):** regular enemies (**mobs and elites**) **can kill players everywhere**, including during escalation and in higher region tiers. Beginner loss protection rules otherwise stay (§4). *Lead note:* merged code still clamps mob damage at 15 health (`Config.Mobs.PlayerHealthFloor` in `RaidManager.damagePlayerByMob`); a fix listing removes that floor.
 - When a leader elite falls, its followers scatter for 10 s, then behave as normal mobs (D98). Followers count against the shared limit.
 - Challenge elites that are copied mobs get distinct temporary names, then are replaced by related creatures (D124).
 
@@ -182,7 +183,7 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 
 ### Q2. How should the Safe Pocket treat stacks?
 
-- A. One stack that occupies one inventory slot, with the quantity shown (recommended, applied, D338).
+- A. One stack that occupies one inventory slot, with the quantity shown (recommended, applied, D338; approved by the owner, D389).
 - B. One single item only; stacks are not allowed.
 - C. One stack of at most 5.
 
@@ -194,7 +195,7 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 
 ### Q4. Can mobs kill players?
 
-- A. Keep the 15-health floor for all mobs, including escalation and higher region tiers (recommended, applied, D340).
+- ~~A. Keep the 15-health floor for all mobs, including escalation and higher region tiers (recommended, applied, D340).~~ *(Superseded by the owner, D384: mobs and elites can kill players everywhere.)*
 - B. Allow mobs to kill during escalation only.
 - C. Allow mobs to kill in higher region tiers.
 
@@ -238,18 +239,18 @@ Each is Size S or M. Posted after this spec under D327, staged by dependency. Th
 
 | # | Listing | Size | Scope | Depends on | Auto-merge |
 | --- | --- | --- | --- | --- | --- |
-| R1 | Boss tiers, part 1: pure tier rules (OT-402, reopened) | M | §8. | Spec 6 provisional | yes (pure module) |
-| R2 | Safe Pocket, part 1: pure rules (OT-403, reopened) | S | §4.1. | Spec 6 provisional | yes (pure module) |
-| R3 | Camp Kit, part 1: pure rules (OT-404, reopened) | S | §4.2. | Spec 6 provisional | yes (pure module) |
-| R4 | Escalation overtime 6 minutes, 3 tiers, and extraction at collapse | M | §2, §3. | Spec 6 provisional | no (raids) |
+| R1 | Boss tiers, part 1: pure tier rules (OT-402, reopened) | M | §8. | Spec 6 approved (D393) | yes (pure module) |
+| R2 | Safe Pocket, part 1: pure rules (OT-403, reopened) | S | §4.1. | Spec 6 approved (D393) | yes (pure module) |
+| R3 | Camp Kit, part 1: pure rules (OT-404, reopened) | S | §4.2. | Spec 6 approved (D393) | yes (pure module) |
+| R4 | Escalation overtime 6 minutes, 3 tiers, and extraction at collapse | M | §2, §3. | Spec 6 approved (D393) | no (raids) |
 | R5 | Safe Pocket, part 2: raid and save wiring | M | §4.1. | R2 | no (saves) |
 | R6 | Camp Kit, part 2: stash claim and camp-item rules | M | §4.2. | R3 | no (saves, economy) |
 | R7 | Beginner loadout protection for levels 1 to 4 | M | §4. | R5 | no (saves) |
-| R8 | Damage cap against mobs and separate ambush limit | M | §5. | Spec 6 provisional | no (combat) |
+| R8 | Damage cap against mobs and separate ambush limit | M | §5. | Spec 6 approved (D393) | no (combat) |
 | R9 | Class strikes, including spells, hit elites | S | §6. | R8 | no (combat) |
 | R10 | Boss tiers, part 2: live knockdowns, respawns and squad health | M | §8. | R1 | no (combat, economy) |
-| R11 | Remove forced boss lures, keep opt-in hunted contracts | M | §10. | Spec 6 provisional | no (combat) |
-| R12 | One shared mob limit per map, and one challenge beside a rare event | M | §11, §13. | Spec 6 provisional | no (combat) |
+| R11 | Remove forced boss lures, keep opt-in hunted contracts | M | §10. | Spec 6 approved (D393) | no (combat) |
+| R12 | One shared mob limit per map, and one challenge beside a rare event | M | §11, §13. | Spec 6 approved (D393) | no (combat) |
 | R13 | Warden and Rust Junction mobs | M | §12. | R10 | no (combat, maps) |
 
 Checks skipped: economy and encounter simulation; phone and Xbox playtests.
