@@ -200,6 +200,10 @@ After extraction, a readout shows **XP by source and amount, extracted loot, que
 
 Codex unlocks from the same raid are shown by the codex (spec 9), not repeated here.
 
+*Addendum (2026-12-30, D398, rev 69):* the latest raid result, including failures, stays viewable from the Character Menu, and the last successful raid stays viewable from the hub Last Raid button (spec 09 §3). Both read one shared server-written record. Codex unlocks show in the readout through that record. See [spec 10](10-controls-onboarding-performance-and-presentation.md) §5.
+
+*Addendum (2026-12-30, D407, rev 69):* Dungeon Rifts XP is its own category, separate from the weekly 25% non-raid limit, at 60% of a successful raid's XP per minute. The 25% limit stays for other non-raid XP.
+
 ## 13. Class explanation and skill previews
 
 - The class pick explains each class by **plain role and skills, with stats hidden by default**. A **toggle shows advanced stat summaries** [fixed, D266]. The toggle state is remembered per player.
