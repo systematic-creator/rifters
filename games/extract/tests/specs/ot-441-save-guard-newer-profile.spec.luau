@@ -84,6 +84,9 @@ return function(t)
 		for i = 1, 2000 do
 			manyKeys[`key{i}`] = i
 		end
+		-- built in two steps: a mixed table literal is itself a lint warning
+		local mixed: any = { 1, 2 }
+		mixed.x = 3
 		local bad: { [string]: any } = {
 			["a string"] = "base",
 			["a number"] = 7,
@@ -92,7 +95,7 @@ return function(t)
 			["too deep"] = deep,
 			oversized = big,
 			["many keys"] = manyKeys,
-			["mixed keys"] = { 1, 2, x = 3 },
+			["mixed keys"] = mixed,
 			["a function"] = { f = function() end },
 			["a table key"] = { [{}] = 1 },
 			["a fractional key"] = { [1.5] = 1 },
