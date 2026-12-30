@@ -291,6 +291,8 @@ Checks skipped: economy and encounter simulation; phone and Xbox playtests.
   - Gamepad: hold **X** for Search, hold **D-pad Down** for Quick Search.
   - Touch: tap and hold the Quick Search prompt, the same way Search works today.
   - No new phone action button is added, so the eight-button raid layout stays (D222). Spec 10 may rebind these later.
+  - *(Superseded 2026-12-30, D399, rev 69:)* Quick Search is hold **F** on PC and hold **D-pad Left** on controller, and phone gets a **separate Quick Search touch button**. F is already the PC flashlight and D-pad Left held already expands the quest tracker; both clashes are open for spec 10 sign-off.
+  - *(Final 2026-12-30, D408, rev 70:)* the owner keeps F as the flashlight and D-pad Left as the quest tracker. *Lead defaults:* Quick Search is hold **Left Alt** on PC and **hold RB + X** on controller (after skills move to hold LB, D45, D58). On phone the separate Quick Search touch button shows only next to a searchable container, in the Use button's place. All stay rebindable in Settings (D403).
 
 ### 22.3 Noise radius modifiers
 
