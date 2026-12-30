@@ -15,6 +15,25 @@ local Ui = require(script.Parent:WaitForChild("Ui"))
 local Controls = require(Shared:WaitForChild("Controls"))
 local Menu = require(Shared:WaitForChild("CharacterMenuModel"))
 local SkillLevels = require(Shared:WaitForChild("SkillLevels"))
+local ItemDb = require(Shared:WaitForChild("ItemDb"))
+local TagData = require(Shared:WaitForChild("TagData"))
+local TagFilter = require(Shared:WaitForChild("TagFilterModel"))
+local TagRegistry = require(Shared:WaitForChild("TagRegistry"))
+
+-- The client tag registry: public TagData over the item catalog only (spec 01 section 5.6).
+local registry: any = nil
+local function tagRegistry(): any
+	if registry == nil then
+		local ok, built = pcall(TagRegistry.build, TagData, { item = ItemDb.ById })
+		registry = if ok then built else false
+	end
+	return if registry then registry else nil
+end
+
+local function itemName(id: string): string
+	local def = ItemDb.get(id)
+	return if def and type(def.name) == "string" and def.name ~= "" then def.name else id
+end
 local CharacterSheet = {}
 function CharacterSheet.mount(gui: Instance, player: Player)
 	-- Dock the outer frame in HUD units. Scale its contents independently
@@ -89,6 +108,54 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 		Position = UDim2.fromOffset(0, contentTop + 12),
 		Size = UDim2.new(1, 0, 1, -contentTop - touch - 18),
 	})
+	-- Inventory filter chips (spec 01 section 5.6): a chip row and a count / Clear all row
+	-- above the list. Choices last for the session only and change display only.
+	local filterState = TagFilter.new()
+	local filterMode = "list" -- "list" | "more" | "details"
+	local detailRow: string? = nil
+	local chipRow = Ui.make("Frame", {
+		Parent = panel,
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(0, contentTop + 12),
+		Size = UDim2.new(1, 0, 0, touch),
+		Visible = false,
+	})
+	local statusRow = Ui.make("Frame", {
+		Parent = panel,
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(0, contentTop + 12 + touch + 4),
+		Size = UDim2.new(1, 0, 0, touch),
+		Visible = false,
+	})
+	local countLabel = Ui.label(
+		statusRow,
+		"",
+		UDim2.new(0.6, -4, 1, 0),
+		{ TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim }
+	)
+	local function layoutBody(filters: boolean)
+		chipRow.Visible = filters
+		statusRow.Visible = filters
+		local top = contentTop + 12 + (if filters then 2 * (touch + 4) else 0)
+		body.Position = UDim2.fromOffset(0, top)
+		body.Size = UDim2.new(1, 0, 1, -top - touch - 6)
+	end
+	-- Selection is a check mark and an outline, never colour alone.
+	local function markChip(button: TextButton, caption: string, selected: boolean)
+		button.Text = if selected then TagFilter.Check .. caption else caption
+		button.TextWrapped = true
+		local stroke = button:FindFirstChild("ChipOutline") :: UIStroke?
+		if not stroke then
+			stroke = Ui.make("UIStroke", {
+				Name = "ChipOutline",
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Ui.Colors.Accent,
+				Thickness = 2,
+				Parent = button,
+			})
+		end
+		(stroke :: UIStroke).Enabled = selected
+	end
 	local index = 1
 	local state: any = nil
 	local blacksmithView: any = nil
@@ -103,34 +170,289 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 	})
 	local counter = Ui.label(footer, "", UDim2.new(0.28, 0, 0, touch))
 	counter.Position = UDim2.fromScale(0.36, 0)
-	local function render(step: number)
+	local render: (step: number) -> ()
+	local limitNote: string? = nil
+
+	-- Rows that fit in the list under the chip rows, in the panel's own units.
+	local function rowsThatFit(): number
+		local unit = heading.AbsoluteSize.Y / touch
+		if unit <= 0 or panel.AbsoluteSize.Y <= 0 then
+			return 4
+		end
+		local height = panel.AbsoluteSize.Y / unit - (contentTop + 12 + 2 * (touch + 4)) - touch - 6
+		return math.max(1, math.floor((height + 4) / (touch + 4)))
+	end
+
+	local function focus(target: GuiObject?)
+		if Device.mode == "gamepad" and target and panel.Visible then
+			GuiService.SelectedObject = target
+		end
+	end
+
+	local function firstButton(root: Instance): GuiObject?
+		for _, d in root:GetDescendants() do
+			if d:IsA("GuiButton") and d.Visible then
+				return d
+			end
+		end
+		return nil
+	end
+
+	local function toggleChip(tagId: string, container: GuiObject)
+		local ok, note = TagFilter.toggle(filterState, tagId)
+		limitNote = if ok then nil else note
+		Nav.rebuild(container, function()
+			render(0)
+		end)
+	end
+
+	local allButton = Ui.button(chipRow, TagFilter.AllText, UDim2.new(0.16, -4, 1, 0), function()
+		TagFilter.clear(filterState)
+		limitNote = nil
+		render(0)
+	end)
+	local suggestHolder = Ui.make("Frame", {
+		Parent = chipRow,
+		BackgroundTransparency = 1,
+		Position = UDim2.fromScale(0.16, 0),
+		Size = UDim2.fromScale(0.6, 1),
+	})
+	local function leaveMore()
+		filterMode = "list"
+		render(0)
+		Nav.close("character_filters")
+	end
+	local moreButton = Ui.button(chipRow, TagFilter.MoreText, UDim2.new(0.24, -2, 1, 0), function()
+		if filterMode == "more" then
+			leaveMore()
+			return
+		end
+		if filterMode == "details" then
+			Nav.close("character_details")
+		end
+		filterMode = "more"
+		-- B leaves More filters and focus returns to this button (Nav restores it).
+		Nav.open("character_filters", {
+			root = body,
+			onClose = function()
+				filterMode = "list"
+				render(0)
+			end,
+		})
+		render(0)
+		focus(firstButton(body))
+	end)
+	moreButton.Position = UDim2.new(0.76, 2, 0, 0)
+	local clearButton = Ui.button(statusRow, TagFilter.ClearText, UDim2.new(0.4, 0, 1, 0), function()
+		TagFilter.clear(filterState)
+		limitNote = nil
+		Nav.rebuild(body, function()
+			render(0)
+		end)
+	end)
+	clearButton.Position = UDim2.fromScale(0.6, 0)
+
+	local function openDetails(name: string)
+		detailRow = name
+		filterMode = "details"
+		Nav.open("character_details", {
+			root = body,
+			returnTo = body,
+			onClose = function()
+				filterMode = "list"
+				detailRow = nil
+				render(0)
+			end,
+		})
+		render(0)
+		focus(firstButton(body))
+	end
+
+	local function drawChipRow(choices: { any })
+		markChip(allButton, TagFilter.AllText, #filterState.selected == 0)
+		markChip(moreButton, TagFilter.MoreText, filterMode == "more")
+		Ui.clear(suggestHolder)
+		for i, choice in TagFilter.suggested(filterState, choices) do
+			local chip = Ui.button(suggestHolder, "", UDim2.new(1 / 3, -4, 1, 0), function()
+				toggleChip(choice.tag, chipRow)
+			end)
+			chip.Position = UDim2.new((i - 1) / 3, 2, 0, 0)
+			markChip(chip, choice.label, TagFilter.isSelected(filterState, choice.tag))
+		end
+	end
+
+	local function drawMore(choices: { any })
+		local list = Ui.list(body, UDim2.fromScale(1, 1))
+		local order = 0
+		local lastFamily = ""
+		local line: Frame? = nil
+		local inLine = 0
+		for _, choice in choices do
+			if choice.family ~= lastFamily then
+				lastFamily = choice.family
+				order += 1
+				local header = Ui.label(
+					list,
+					TagFilter.FamilyLabels[choice.family] or choice.family,
+					UDim2.new(1, 0, 0, touch * 0.7),
+					{ TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Dim }
+				)
+				header.LayoutOrder = order
+				line = nil
+			end
+			if line == nil or inLine >= 2 then
+				order += 1
+				line = Ui.make("Frame", {
+					Parent = list,
+					BackgroundTransparency = 1,
+					Size = UDim2.new(1, 0, 0, touch),
+					LayoutOrder = order,
+				})
+				inLine = 0
+			end
+			local chip = Ui.button(line :: Frame, "", UDim2.new(0.5, -4, 1, 0), function()
+				toggleChip(choice.tag, body)
+			end)
+			chip.Position = UDim2.new(inLine * 0.5, 2, 0, 0)
+			markChip(chip, choice.label, TagFilter.isSelected(filterState, choice.tag))
+			inLine += 1
+		end
+		if #choices == 0 then
+			Ui.label(list, TagFilter.EmptyText, UDim2.new(1, 0, 0, touch))
+		end
+	end
+
+	local function drawDetails(reg: any, rowTags: { [string]: any })
+		local name = detailRow or ""
+		local back = Ui.button(body, "Back", UDim2.new(0.3, -4, 0, touch), function()
+			filterMode = "list"
+			detailRow = nil
+			render(0)
+			Nav.close("character_details")
+		end)
+		back.Position = UDim2.fromScale(0.7, 0)
+		local title = Ui.label(
+			body,
+			name,
+			UDim2.new(0.7, -8, 0, touch),
+			{ TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Ui.Colors.Accent }
+		)
+		title.Position = UDim2.fromOffset(0, 0)
+		local list = Ui.list(body, UDim2.new(1, 0, 1, -touch - 4))
+		list.Position = UDim2.fromOffset(0, touch + 4)
+		local tags = rowTags[name]
+		local lines: { string } = if type(tags) == "table" then TagFilter.details(reg, tags) else {}
+		for i, text in lines do
+			local row = Ui.label(
+				list,
+				text,
+				UDim2.new(1, 0, 0, touch * 0.8),
+				{ TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }
+			)
+			row.LayoutOrder = i
+		end
+	end
+
+	render = function(step: number)
 		local skillLevels: { [string]: any } = {}
 		for _, id in SkillLevels.Ids do
 			skillLevels[id] = player:GetAttribute("SkillLevel_" .. id)
 		end
-		local pages, progress = Menu.build(
-			tab,
-			state,
-			player:GetAttribute("Class"),
-			{ skillLevels = skillLevels, blacksmith = blacksmithView }
-		)
+		local reg = if tab == "inventory" then tagRegistry() else nil
+		local filters = reg ~= nil
+		layoutBody(filters)
+		if not filters then
+			filterMode = "list"
+		end
+		local pages: { any }, progress: number?
+		local rowTags: { [string]: any } = {}
+		local choices: { any } = {}
+		if filters then
+			local entries = TagFilter.entries(state)
+			choices = TagFilter.choices(reg, entries)
+			TagFilter.prune(filterState, choices)
+			local shown = TagFilter.apply(reg, state, filterState)
+			local built = Menu.build("inventory", shown)
+			countLabel.Text = limitNote or TagFilter.countText(TagFilter.resultCount(built))
+			pages = TagFilter.view(built, rowsThatFit(), #filterState.selected > 0)
+			rowTags = TagFilter.rowTags(reg, shown, itemName)
+			drawChipRow(choices)
+		else
+			pages, progress = Menu.build(
+				tab,
+				state,
+				player:GetAttribute("Class"),
+				{ skillLevels = skillLevels, blacksmith = blacksmithView }
+			)
+		end
 		local total = #pages
 		index = (index - 1 + step) % total + 1
 		local page = pages[index]
-		heading.Text = page.name
-		footer.Visible = total > 1
+		local subView = filters and filterMode ~= "list"
+		heading.Text = if subView and filterMode == "more"
+			then TagFilter.MoreText
+			elseif subView then "Details"
+			else page.name
+		footer.Visible = total > 1 and not subView
 		counter.Text = `{index} / {total}`
 		track.Visible = index == 1 and progress ~= nil
 		fill.Size = UDim2.fromScale(progress or 0, 1)
 		Ui.clear(body)
+		if subView and filterMode == "more" then
+			drawMore(choices)
+			return
+		elseif subView then
+			drawDetails(reg, rowTags)
+			return
+		end
+		local firstResult: GuiObject? = nil
 		for i, row in page.rows do
-			local label = Ui.label(
-				body,
-				row,
-				UDim2.fromScale(1, 1 / #page.rows),
-				{ TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }
-			)
-			label.Position = UDim2.fromScale(0, (i - 1) / #page.rows)
+			local tags = if filters then rowTags[TagFilter.rowName(row)] else nil
+			if type(tags) == "table" then
+				local key = TagFilter.rowName(row)
+				local card = Ui.button(body, "", UDim2.new(1, 0, 0, touch), function()
+					openDetails(key)
+				end)
+				card.Position = UDim2.fromOffset(0, (i - 1) * (touch + 4))
+				card.BackgroundTransparency = 0.5
+				local name = Ui.label(
+					card,
+					row,
+					UDim2.new(0.52, -8, 1, 0),
+					{ TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }
+				)
+				name.Position = UDim2.fromOffset(8, 0)
+				for j, caption in TagFilter.cardChips(reg, tags) do
+					local chip = Ui.chip(card, caption, UDim2.new(0.24, -4, 0.8, 0), { TextWrapped = true })
+					chip.Position = UDim2.fromScale(0.52 + (j - 1) * 0.24, 0.1)
+				end
+				firstResult = firstResult or card
+			elseif filters then
+				local label = Ui.label(
+					body,
+					row,
+					UDim2.new(1, 0, 0, touch),
+					{ TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }
+				)
+				label.Position = UDim2.fromOffset(0, (i - 1) * (touch + 4))
+			else
+				local label = Ui.label(
+					body,
+					row,
+					UDim2.fromScale(1, 1 / #page.rows),
+					{ TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }
+				)
+				label.Position = UDim2.fromScale(0, (i - 1) / #page.rows)
+			end
+		end
+		-- If the focused chip or row went away, focus moves to the first result or Clear all.
+		if filters and Device.mode == "gamepad" then
+			task.defer(function()
+				local selected = GuiService.SelectedObject
+				if panel.Visible and (selected == nil or not selected:IsDescendantOf(panel)) then
+					focus(firstResult or clearButton)
+				end
+			end)
 		end
 	end
 	local size = UDim2.new(0.36, 0, 0, touch)
@@ -142,6 +464,12 @@ function CharacterSheet.mount(gui: Instance, player: Player)
 	end)
 	forward.Position = UDim2.fromScale(0.64, 0)
 	local function selectTab(id: string)
+		if filterMode ~= "list" then
+			filterMode = "list"
+			detailRow = nil
+			Nav.close("character_filters")
+			Nav.close("character_details")
+		end
 		tab = id
 		index = 1
 		for key, mark in marks do
