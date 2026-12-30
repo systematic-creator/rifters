@@ -146,7 +146,7 @@ From spec 02 (approved), restated here because loot and economy pacing depend on
 
 - Gear drops on top of loot, personal container loot and higher region tier rewards all add income. Together they can speed up Credits and materials well past the targets; the simulation must run before gear drops go live.
 - The region tier scaling in §11 is a lead proposal with no measured baseline. Higher-tier regions have no maps yet, so it cannot be playtested now.
-- The skill curve to Combat 85 takes about 180 steady days in current regions (spec 04 §5, D335, which replaced the earlier 1,171-day curve). Higher-tier skill XP shortens this further.
+- The smooth skill curve reaches Combat 85 in about 180 steady days and Combat 100 in about 365 in current regions (spec 04 §5, D335 targets, lead default D343, which replaced D336 and the earlier 1,171-day curve). Higher-tier skill XP shortens this further.
 
 ## 16. Open questions, with the answers applied
 
