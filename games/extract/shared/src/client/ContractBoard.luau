@@ -48,7 +48,7 @@ export type Row = {
 -- OT-197: a contract card's level line: the recommended band text, and the warning chip and its
 -- RGB colour (nil in range or when the level is not known). mount() builds it from
 -- LevelDisplay; the pure parts take it as an optional argument.
-export type Levels = (card: any) -> (string?, string?, { number }?)
+export type Levels = (card: any) -> (string?, string?, { number }?, string?)
 
 -- The buttons a card shows: an offer can be accepted (unless its rank is locked); a held
 -- contract can be claimed when ready, shared while active (once) and abandoned.
@@ -72,6 +72,39 @@ local function inTab(card: any, tab: string): boolean
 		return card.faction == nil
 	end
 	return card.faction ~= nil
+end
+
+local realmNames: { [string]: string } = {
+	horror = "Horror",
+	western = "Rust Lands",
+	postapoc = "Rust Lands",
+	cartoon = "Wacky World",
+	fantasy = "Sundered Realm",
+	scifi = "Neon Spire",
+	cyberpunk = "Neon Spire",
+}
+
+function ContractBoard.scopeText(contract: any, mapList: { any }): string?
+	local scope = contract and contract.scope
+	if not scope then
+		return nil
+	end
+	if scope.maps then
+		local names: { string } = {}
+		for _, id in scope.maps do
+			for _, map in mapList do
+				if map.id == id or (map.legacyIds and table.find(map.legacyIds, id)) then
+					if not table.find(names, map.name) then
+						table.insert(names, map.name)
+					end
+					break
+				end
+			end
+		end
+		return if #names > 0 then "On " .. table.concat(names, " or ") else nil
+	end
+	local realm = realmNames[scope.genre]
+	return if realm then `Any {realm} map` else nil
 end
 
 local function detailOf(card: any, held: boolean): string
@@ -119,7 +152,11 @@ function ContractBoard.rows(view: any, tab: string, factionId: string?, levels: 
 			row.warning = "You will be hunted"
 		end
 		if levels then
-			row.rec, row.chip, row.chipColor = levels(card)
+			local scope: string?
+			row.rec, row.chip, row.chipColor, scope = levels(card)
+			if scope then
+				row.detail = `{row.detail} · {scope}`
+			end
 		end
 	end
 	local held, posted = sorted(view.active), sorted(view.offers)
@@ -448,14 +485,14 @@ function ContractBoard.mount(gui: Instance, hubPanel: GuiObject?, closeHubPanel:
 		end
 		return if type(id) == "string" then (contractsById :: any)[id] else nil
 	end
-	local function levels(card: any): (string?, string?, { number }?)
+	local function levels(card: any): (string?, string?, { number }?, string?)
 		local c = contractOf(card.id)
 		if not c then
-			return nil, nil, nil
+			return nil, nil, nil, nil
 		end
 		local band = LevelDisplay.contractBand(c, MapList)
 		local chip, color = LevelDisplay.chip(playerLevel, band)
-		return LevelDisplay.recText(band), chip, color
+		return LevelDisplay.recText(band), chip, color, ContractBoard.scopeText(c, MapList)
 	end
 
 	local panel = Ui.panel(gui, UDim2.fromOffset(ContractBoard.Width, ContractBoard.Height), UDim2.new(), nil)
