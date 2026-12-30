@@ -40,7 +40,7 @@ AssetManifest.LICENSES = table.freeze({ own = true, ["CC0-1.0"] = true })
 AssetManifest.list = {
 	img_palette_rifters = {
 		kind = "Image",
-		id = "",
+		id = "104276152851425",
 		fallback = "none (texture embedded in the models)",
 		source = "own",
 		author = "Rifters team",
@@ -51,7 +51,7 @@ AssetManifest.list = {
 	},
 	mdl_mat_stone = {
 		kind = "Model",
-		id = "",
+		id = "79122278630385",
 		size = { 1.72, 0.67, 1.18 },
 		fallback = "LootModels material template",
 		source = "own",
@@ -63,7 +63,7 @@ AssetManifest.list = {
 	},
 	mdl_mat_lumber = {
 		kind = "Model",
-		id = "",
+		id = "138252387831896",
 		size = { 2.14, 0.62, 1.05 },
 		fallback = "LootModels material template",
 		source = "own",
@@ -75,7 +75,7 @@ AssetManifest.list = {
 	},
 	mdl_mat_scrap_metal = {
 		kind = "Model",
-		id = "",
+		id = "76595716036476",
 		size = { 1.96, 0.37, 1.19 },
 		fallback = "LootModels material template",
 		source = "own",
@@ -87,7 +87,7 @@ AssetManifest.list = {
 	},
 	mdl_mat_mech_parts = {
 		kind = "Model",
-		id = "",
+		id = "134338126405234",
 		size = { 1.53, 0.2, 1.37 },
 		fallback = "LootModels material template",
 		source = "own",
@@ -99,7 +99,7 @@ AssetManifest.list = {
 	},
 	mdl_mat_cloth = {
 		kind = "Model",
-		id = "",
+		id = "113924468115380",
 		size = { 1.21, 0.4, 0.76 },
 		fallback = "LootModels material template",
 		source = "own",
@@ -111,7 +111,7 @@ AssetManifest.list = {
 	},
 	mdl_mat_leather = {
 		kind = "Model",
-		id = "",
+		id = "84851833193931",
 		size = { 1.42, 0.86, 0.84 },
 		fallback = "LootModels material template",
 		source = "own",
@@ -123,7 +123,7 @@ AssetManifest.list = {
 	},
 	mdl_wpn_machete = {
 		kind = "Model",
-		id = "",
+		id = "88285132561565",
 		size = { 2.54, 0.26, 0.3 },
 		fallback = "LootModels weapon template",
 		source = "own",
@@ -135,7 +135,7 @@ AssetManifest.list = {
 	},
 	mdl_wpn_fire_axe = {
 		kind = "Model",
-		id = "",
+		id = "123434919474954",
 		size = { 2.71, 0.21, 1.32 },
 		fallback = "LootModels weapon template",
 		source = "own",
@@ -147,7 +147,7 @@ AssetManifest.list = {
 	},
 	mdl_prop_stash_chest = {
 		kind = "Model",
-		id = "",
+		id = "101524654654360",
 		size = { 5.1, 3.25, 3.18 },
 		fallback = "PersonalRealmTemplates Stash blocks",
 		source = "own",
@@ -159,7 +159,7 @@ AssetManifest.list = {
 	},
 	mdl_prop_craft_bench = {
 		kind = "Model",
-		id = "",
+		id = "136401716998757",
 		size = { 6, 4.36, 3.08 },
 		fallback = "PersonalRealmTemplates Craft blocks",
 		source = "own",
@@ -171,7 +171,7 @@ AssetManifest.list = {
 	},
 	mdl_prop_trophy_pedestal = {
 		kind = "Model",
-		id = "",
+		id = "83991024781441",
 		size = { 2.6, 3.4, 2.6 },
 		fallback = "PersonalRealmTemplates Pedestal blocks",
 		source = "own",
@@ -183,7 +183,7 @@ AssetManifest.list = {
 	},
 	mdl_prop_resource_generator = {
 		kind = "Model",
-		id = "",
+		id = "109244038624080",
 		size = { 3.61, 3.38, 2.8 },
 		fallback = "primitive blocks built by the Personal Realm generator job",
 		source = "own",
