@@ -242,8 +242,16 @@ function Evolution.complete(
 	for _, id in granted do
 		profile.stash[id] = math.min(cfg(config, "StashItemCap") or 9999, (profile.stash[id] or 0) + 1)
 	end
+	-- Ashfall Union shares one reward across two saved ledgers. Pay the first open one.
+	local ashfallPaid = false
 	for _, faction in factions do
 		if faction.status == "open" then
+			if faction.id == "western" or faction.id == "postapoc" then
+				if ashfallPaid then
+					continue
+				end
+				ashfallPaid = true
+			end
 			local standing = profile.factions[faction.id]
 			if not standing then
 				standing = { cp = 0, cpTotal = 0, quests = {} }
