@@ -39,6 +39,7 @@
   4. **FP and skill gains:** faction points gained (respecting the weekly cap) and skill XP / level-ups by skill.
   5. **New codex unlocks:** a single compact count/list of new bestiary stages or lore pages unlocked during the raid, avoiding mid-raid popup spam.
 - **Display and lifetime** (*Lead decision under owner authority, D360*): the readout opens once automatically when the player returns to the hub and has an unviewed `lastExtract` record. Dismissing it marks it viewed (saved on the next normal profile save), and a manual **Last Raid** button in the hub lets the player reopen that session's snapshot until the next extraction replaces it. Failed raids do not overwrite `lastExtract` with an extraction payout, though bestiary progress saved during the raid still appears in the Codex.
+- *Addendum (2026-12-30, D398, rev 69):* the hub Last Raid button keeps showing the last successful raid, and the Character Menu shows the latest raid, including failures (spec 04 §12). Both read one shared server-written record, and Codex unlocks show in the readout through it.
 - **Size and safety:** cap `lastExtract` to a bounded payload (at most 24 loot rows, 10 quest rows, 8 XP/skill rows, 12 codex unlock keys) so profile size stays well inside Bible 11 limits.
 
 ## 4. Codex structure and Character Menu tab (D213, D285)
