@@ -1,6 +1,6 @@
 # Rifters: the Game Bible
 
-> **Revision 65 · 2026-12-30 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
+> **Revision 66 · 2026-12-30 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
 >
 > **Every agent reads this before claiming or starting a task, and again whenever the revision changes.**
 > It is the short version of the game: what it is, what it is trying to be, and the rules every
@@ -16,6 +16,7 @@ This section says what comes first right now. If an older plan elsewhere in the 
 - **New feature work waits** for its system's spec to be approved, either by the owner or provisionally by the lead under the owner's authority (D327). **Purchase foundation work may proceed now** under D327 and [spec 11](specs/11-robux.md) §15, starting with B1, in dependency order; every product stays disabled until sys_owner approves it. Other systems still wait for their approved spec. Do not start new features from older plans or straight from these decisions. Once specs are signed off, loss protection and clearer raids, Sundered Realm and premium purchases are built in parallel (D186).
 - **Bug fixes continue** where the code goes against a decision the owner already approved.
 - **Purchases (D181):** cosmetics come first, and premium kits come later. Boosters are XP and resource boosters only; there are no FP boosters. Every product stays disabled until sys_owner approves it. See [14 premium purchases](bible/14-premium-purchases.md).
+- **Dungeon Rifts (D395, rev 66): planned, not yet spec'd.** A proposed side mode of smaller, focused dungeon maps reached through dungeon rifts, with straightforward dungeon delving that still levels the character. It aims to prevent extraction burnout and to appeal to LitRPG and dungeon-crawler fans. Research starts now; any build starts only after the current system builds for specs 5 to 11 merge and the mode is spec'd and signed off. Extraction remains the core loop.
 - **Held:** Wacky World is held until Rust Lands is live. This is a release condition: the Rust Lands map (`dust_creek`) is registered and playable on Dev, but there is no live (Prod) release yet.
 
 **How to read it (Dec 16, 2026, D57):** the Bible is split into short chunks under [`docs/bible/`](bible/). Read this page (the revision, the rules in section 0 and the map below), then **the chunks your task touches**, plus [10 content rules](bible/10-content-rules.md) and [11 tech rules](bible/11-tech-rules.md) every time. Facts about what is built live in [`games/extract/docs/status.md`](../games/extract/docs/status.md); every other doc is listed in [`games/extract/docs/INDEX.md`](../games/extract/docs/INDEX.md); terms are in [`glossary.md`](../games/extract/docs/glossary.md).
