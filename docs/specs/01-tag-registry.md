@@ -1,7 +1,8 @@
 # Rifters spec 01: Universal tag registry
 
-**Status:** Draft, awaiting owner sign-off
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 52, decisions D1 to D302
+**Status:** Approved by owner 2026-12-29
+**Approved:** 2026-12-29, 6:04 PM AKST, with the answers to Q1 to Q3 below (spec 1 sign-off card). Build listings follow the split in §7.2.
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 53, decisions D1 to D303
 **Scope:** One shared tag registry for Rifters, its first assignments, and the contracts the first five consuming systems use.
 
 *Sources: D15, D52, D55, D67, D68, D95, D143, D167, D177, D182 to D184, D191 to D197, D203, D204, D212, D213, D216, D248, D249, D262, D271, D280, D282 to D288, D290, D293, D297, D298, D300; [Bible 3.20](../bible/03-10-tags-and-codex.md); [research 22](../research/22-universal-tag-registry.md); [research 23](../research/23-codex-bestiary-glossary-lore.md).*
@@ -12,14 +13,14 @@
 - **What players see:** every public tag from the start, on item details and as filter chips. Nothing about tags is discovered or hidden.
 - **What it does not do:** it sets no prices, amounts or drop rates, saves nothing, and renames no existing ID.
 - **Order:** crafting costs first, then regional materials, quests, prestige bonuses and the codex.
-- Three questions for the owner are in [§9](#9-open-questions).
+- The three questions in [§9](#9-open-questions) were answered by the owner at sign-off.
 
 ## 0. How to read this spec
 
 - **[fixed]** marks a rule that comes straight from an owner decision. Everything else is this spec's proposal and becomes binding at sign-off.
 - Where this spec and research 22 differ, this spec wins once signed off. Differences are listed in §8.2.
 - Code paths are relative to `games/extract/`. `shared/` means `shared/src/shared/` and `server/` means `shared/src/server/`.
-- Nothing here is built, and no listing is posted, before owner sign-off.
+- The owner signed off on 2026-12-29. Building follows the listings in §7.2.
 
 ## 1. Goals and scope
 
@@ -161,8 +162,8 @@ Genre and Realm stay separate: `rust_junction` is `genre.postapoc` and `realm.ru
 | Enemy | Tier | Creature |
 | --- | --- | --- |
 | `phantom_bride` | elite | `spirit`, `undead` |
-| `glimmer` | mob | `spirit`, `undead` (Q1) |
-| `shade` | elite | `monster` (Q1) |
+| `glimmer` | mob | `spirit`, `undead` (Q1 A) |
+| `shade` | elite | `monster` (Q1 A: not a horror spirit) |
 | `dust_coyote` | mob | `animal` |
 | `thornling` / `thornmother` | mob / region_boss | `plant` |
 | `clockwork_chick` / `killer_doll`, `jack_in_the_box` / `windup_mayor` | mob / elite / boss | `construct` |
@@ -336,7 +337,7 @@ A cost line is `{ item = "wire", n = 4 }` or `{ swap = "swap.wood", n = 6 }`. Ge
 
 - One item pays one unit [fixed, D282].
 - Exact lines are allocated first, then swap lines in ID order. The whole plan is checked before anything is removed; if any line is short, nothing changes.
-- Automatic order: lowest value, then item ID (Q3). The preview lists exact items before confirming.
+- Automatic order: lowest value, then item ID [fixed, Q3 A]. The preview lists exact items before confirming.
 - Quest items and equipped gear are never spent. Bound booster Cloth keeps its existing limits in Bible 14 and is never used for the exchange (D194).
 - The server recomputes the plan; the client only proposes it.
 - Tier, skill and station checks (D197, D199) stay outside tags. After a prestige reset (D290), refunds are computed by the prestige spec from recorded costs.
@@ -383,7 +384,7 @@ Bestiary entries are keyed by enemy ID and read tags from the registry instead o
 
 ### 7.2 Proposed listings
 
-Proposed only; none is posted. Each is Size M.
+Each is Size M. The owner approved this split at sign-off; T1 opens first, and T2 to T5 follow once their dependency merges. T5 ships right after the registry is built, before the crafting changes (Q2 A).
 
 | # | Listing | Size | Scope | Depends on |
 | --- | --- | --- | --- | --- |
@@ -414,7 +415,7 @@ T2 and T4 both edit `TagData.luau`; T4 follows T2 to avoid conflicts. Wiring liv
 | D293 Legendary roll | Unaffected; `tier.*` could express it later |
 | D300 bound items | Unaffected; binding stays a typed field |
 
-No conflict with D1 to D302 was found.
+No conflict with D1 to D302 was found. At sign-off the owner also corrected D299 (class strikes, including spells, hit elites; D303), which this spec does not touch.
 
 ### 8.2 Changes from research 22
 
@@ -425,21 +426,23 @@ No conflict with D1 to D302 was found.
 - The genre adapter sits in the registry, because `GenreTags` cannot take a require.
 - Faction healing and battery items count as consumables. Today `CharacterMenuModel` files them under Loot; T5 moves them.
 
-## 9. Open questions
+## 9. Open questions (resolved at sign-off, 2026-12-29)
 
-The spec text follows option A in each case.
+The owner chose option A for all three on 2026-12-29 at 6:04 PM AKST. The spec text follows those answers.
+
+**Sign-off record:** the owner approved this spec with these answers, and confirmed that class strikes, including spells, can hit elites (D303).
 
 ### Q1. Which current creatures count as horror spirits?
 
 The Phantom Bride is the only creature the files call a ghost. The Glimmer is a drifting lantern-light whose sounds are named "wisp". The Shade is a western dusk stalker. Without the Glimmer, no mob is undead.
 
-- A. Phantom Bride and Glimmer (recommended). Gives undead quests one mob to hunt.
+- A. Phantom Bride and Glimmer (recommended). Gives undead quests one mob to hunt. **Chosen.**
 - B. Phantom Bride only.
 - C. Phantom Bride, Glimmer and the Shade.
 
 ### Q2. When should inventory filter chips appear?
 
-- A. As soon as the registry is built, before the crafting changes (recommended). Players get a visible benefit early.
+- A. As soon as the registry is built, before the crafting changes (recommended). Players get a visible benefit early. **Chosen.**
 - B. Together with the new crafting costs.
 - C. Only after the codex ships.
 
@@ -447,6 +450,6 @@ The Phantom Bride is the only creature the files call a ghost. The Glimmer is a 
 
 This matters once a group has more than one interchangeable material.
 
-- A. Cheapest first, with a preview the player can change before confirming (recommended).
+- A. Cheapest first, with a preview the player can change before confirming (recommended). **Chosen.**
 - B. Largest stack first, with the same preview.
 - C. The player always picks by hand when more than one material fits.

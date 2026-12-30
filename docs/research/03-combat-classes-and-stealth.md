@@ -2,7 +2,8 @@
 
 > **Rev 52 addendum (2026-12-29):** these resolutions of the conflicts in [research 24](24-owner-decisions-consistency-check.md) win over older text on this page, including the rev 51 notes. Full text in [DECISIONS.md](../../games/extract/docs/DECISIONS.md). Building waits for signed-off specs.
 >
-> - **D299 Class strikes and the magic ban.** *Lead interpretation, pending owner change:* class strikes hit **elites only** among boss tiers (D242), and D86's ban on damage spells against bosses still holds. Because elites are a boss tier (D67), only **non-spell strikes** hit them; magic stays utility against every boss tier.
+> - **D299 Class strikes and the magic ban.** *Lead interpretation, pending owner change:* class strikes hit **elites only** among boss tiers (D242), and D86's ban on damage spells against bosses still holds. Because elites are a boss tier (D67), only **non-spell strikes** hit them; magic stays utility against every boss tier. *(2026-12-29: see D303. The owner corrected this: class strikes, including spells, can hit elites; the D86 spell ban still applies to bosses, quest bosses and region bosses.)*
+> - **D303 Class strikes, including spells, hit elites** (rev 53, 2026-12-29). Class strikes, **including spells**, can hit **elites**. D86's ban on damage spells against bosses still applies to **bosses, quest bosses and region bosses**.
 
 > **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
 >
