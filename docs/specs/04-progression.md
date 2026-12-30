@@ -2,7 +2,7 @@
 
 **Status:** Approved by owner 2026-12-29
 **Approved:** 2026-12-29, 7:21 PM AKST, with the answers to Q1 to Q7 below (spec 4 sign-off card). Build listings follow the split in §16.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 56, decisions D1 to D322
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 56, decisions D1 to D323
 **Scope:** Character level cap 100 and the XP curve above 50, mixed character XP, stat points and the prestige point-gain scaling, skill cap 100 and the skill curve after 50, Combat skill gear gating, Stealth XP, basic hits and class resources, active slots at level 1, Vanish as a skill, prestige bonuses as they touch progression, the post-extraction readout, and the class explanation with skill previews.
 
 *Sources: D38, D39, D42, D60, D64, D90, D142, D169, D170, D171, D174, D175, D190, D196, D198, D199, D200, D203, D204, D208, D243, D266, D267, D289, D297, D302, D309, D310, D313, D314, D315; quick fixes 2, 4 and 5; [spec 03](03-personal-realm-and-prestige.md) (approved); [research 08](../research/08-progression-levels-and-skills.md); [research 22](../research/22-universal-tag-registry.md); [research 23](../research/23-codex-bestiary-glossary-lore.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
@@ -43,9 +43,11 @@
 | 100 | 903,381 | 188.2 | 376.4 |
 
 - **Levels 51 to 100 without higher-tier maps:** region tiers 8 to 11 have no maps. Levels above 50 are earned in the existing regions, which keep paying full rewards on the highest live tier (D142) [fixed, D289 design note]. No new places are added.
+- **Future higher-tier regions [fixed, D323, owner, 7:28 PM AKST]:** later regions will have **higher spawn level caps and higher-tier loot, materials, gear and enemies**. **Region tier** is an extra layer of level scaling on top of character and enemy level. **Late-game regions should be almost impossible to delve without a few prestige ranks.** Spec 5 defines the region tiers and how loot, materials, gear and enemies scale per tier.
 - XP above the cap stays banked on the profile, as today, and counts when the cap rises.
 - Prestige gates at 15, 35, 50, 70 and 100 (D203) are reachable on this curve.
 - Concern: at the steady rate, level 100 takes about 188 days before prestige bonuses. That is long, but prestige is optional (spec 03 §10.1), and the +3% XP picks (D313) shorten later runs only slightly. Pacing is **[sim]**.
+- **Upper bounds (D323):** the day estimates in this table, and the mixed XP amounts in §3, assume the **current regions**. Future higher-tier regions should pay more XP, materials and loot, so these estimates are **upper bounds** on the time needed once those regions exist. How much faster later regions pay is set with spec 5 and checked by simulation.
 
 ## 3. Mixed character XP
 
@@ -113,7 +115,7 @@ For comparison, the draft's option A (9,612 + 20 × (L − 50)) gave 449,634 XP 
 
 - Saved skill XP needs no conversion, because nothing changes through 50 and no player can be above 50 today.
 - Skill XP is saved when earned and is not lost on death. Prestige keeps skills and skill XP (spec 03 §10.2). Prestige skill XP bonuses add +3% per pick, up to +15% (D313).
-- Concern: the owner chose option C, which the draft described as "Legendary stays far slower". At 900 skill XP a day in one skill, **Combat 85 (Legendary gear) takes about 1,171 steady days (about 3.2 years)**, and **Combat 100 about 2,625 steady days (about 7.2 years)**; casual play at 450 a day takes about twice that. This is more than twice the roughly 500 days the lead flagged as too slow for option A, and far from research 08's expectation of weeks. Prestige skill XP bonuses (up to +15%, D313) shorten it only slightly. The owner may want to revisit this before G4 ships; until then the signed-off curve stands.
+- Concern: the owner chose option C, which the draft described as "Legendary stays far slower". At 900 skill XP a day in one skill, **Combat 85 (Legendary gear) takes about 1,171 steady days (about 3.2 years)**, and **Combat 100 about 2,625 steady days (about 7.2 years)**; casual play at 450 a day takes about twice that. This is more than twice the roughly 500 days the lead flagged as too slow for option A, and far from research 08's expectation of weeks. Prestige skill XP bonuses (up to +15%, D313) shorten it only slightly. These day counts also assume the **current regions** and are **upper bounds** (D323): future higher-tier regions should pay more skill XP along with more XP, materials and loot, which would shorten the climb. The owner may want to revisit this before G4 ships; until then the signed-off curve stands.
 
 ### 5.1 Skill XP awards (research 08 §6, proposals)
 
@@ -279,8 +281,9 @@ The owner answered on 2026-12-29 at 7:21 PM AKST: Q1 B, Q2 C, Q3 A, Q4 A, Q5 B, 
 | D320 Combat gate unequips gear already wielded | §6 |
 | D321 lead default for unequipped gear | §6 |
 | D322 nameplate prestige badge and optional trim | §4 |
+| D323 future higher-tier regions and region tier scaling | §2, §3, §5 |
 
-No conflict with D1 to D322 was found, apart from D320 replacing D302's clause that converted gear stays wieldable by its current owners. Research 08's skill curve, which flattened after 35, gives way to D198. Its proposal to remove Combat gear requirements gives way to D199. Its base tier 5 prestige gives way to D203.
+No conflict with D1 to D323 was found, apart from D320 replacing D302's clause that converted gear stays wieldable by its current owners. Research 08's skill curve, which flattened after 35, gives way to D198. Its proposal to remove Combat gear requirements gives way to D199. Its base tier 5 prestige gives way to D203.
 
 ## 16. Build listings
 
