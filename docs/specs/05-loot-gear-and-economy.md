@@ -1,8 +1,8 @@
 # Rifters spec 05: Loot, gear and economy
 
-**Status:** Approved provisionally by lead under owner overnight authority 2026-12-29; owner reviews in the morning
+**Status:** Approved by the owner on 2026-12-30 (D393, Game Bible rev 63)
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§16](#16-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §18.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 57, decisions D1 to D334 · **Updated:** 2026-12-30, owner decisions D380 to D381 (Game Bible rev 62); the rest of this spec keeps its provisional status
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 57, decisions D1 to D334 · **Updated:** 2026-12-30, owner decisions D380 to D381 (Game Bible rev 62); **Updated:** 2026-12-30, approved by the owner with D386 (Game Bible rev 63, D393)
 **Scope:** One gear system and the conversion of all weapons, gear drops on top of current loot, Legendary sources and the 0.1% Legendary roll, quality beside rarity, Blacksmith level upgrades and quality enhancement, personal container loot and dropped items, mixed Credit sinks, faction rank gear rewards, the materials tab, storage and overflow, region tiers and how loot, materials, gear and enemies scale per region tier, and economy pacing.
 
 *Sources: D15, D30, D44, D46, D49, D50, D55, D71, D105, D142, D143, D167, D169, D174, D181, D182, D184, D199, D221, D224, D225, D226, D227, D228, D229, D230, D231, D247, D248, D249, D250, D257, D290, D293, D297, D300, D302, D305, D306, D307, D308, D320, D321, D323, D324, D325, D326, D327; [spec 02](02-crafting-and-materials.md) (approved); [spec 03](03-personal-realm-and-prestige.md) (approved); [spec 04](04-progression.md) (approved); [research 05](../research/05-loot-tables-rarity-and-gear.md); [research 06](../research/06-crafting-and-materials-economy.md); [research 07](../research/07-credits-economy-and-shops.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
@@ -81,7 +81,7 @@ From spec 02 (approved), restated here because loot and economy pacing depend on
 ## 8. Mixed Credit sinks
 
 - Surplus Credits leave through a **mix of all options**: home builds, repairs, storage and cosmetics, plus lower Credit income and higher crafting prices [fixed, D230]. The income trim and price rise stay **modest** and all of it is tuned by the economy simulation. D182's Personal Realm Credit prices stay final.
-- *Lead decision under owner authority (D331):* start with a **5% trim of Credit income from sales** and a **10% rise in gear crafting Credit prices**, then tune by simulation. Research 07 found actual sinks remove only about 11.4% of earned Credits, leaving a steady player about 127,600 Credits after 30 days.
+- *Lead decision under owner authority (D331), approved by the owner (D386):* start with a **5% trim of Credit income from sales** and a **10% rise in gear crafting Credit prices**, then tune by simulation. Research 07 found actual sinks remove only about 11.4% of earned Credits, leaving a steady player about 127,600 Credits after 30 days.
 - Other sinks keep their approved prices: Personal Realm Phase 1 (30,750 Credits), Phase 2 wings (8,000 / 12,000 / 18,000, D250), repairs (5% of crafting price, 1.5× if broken), storage upgrades, decorations (250 / 750 / 1,500) and cosmetic gear finishes (500 plus 1 essence).
 - Target bands from research 07: sinks take at least 40% of steady income over 30 days and 50% over 90 days **[sim]**. No buy, sell, craft, salvage or exchange loop creates Credits or FP.
 
@@ -173,7 +173,7 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 
 ### Q4. How large should the modest Credit income trim and crafting price rise be?
 
-- A. 5% trim of Credit income from sales and 10% higher gear crafting Credit prices, tuned by simulation (recommended, applied, D331).
+- A. 5% trim of Credit income from sales and 10% higher gear crafting Credit prices, tuned by simulation (recommended, applied, D331; approved by the owner, D386).
 - B. No income trim; sinks only.
 - C. 10% trim and 20% higher crafting prices.
 
