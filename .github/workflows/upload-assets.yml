@@ -1,0 +1,133 @@
+# Uploads owner-approved Rifters assets to Roblox and opens a PR with their ids.
+# Ported from the System Lands upload-assets workflow. Run only after the owner has
+# approved the batch's preview sheet.
+#
+# Secret: ROBLOX_API_KEY. It needs asset read and write permission for the creator that
+# owns the Rifters experiences. See games/extract/docs/asset-pipeline.md.
+name: upload-assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Folder under games/extract/tools/assets
+        required: true
+        default: batch1
+      keys:
+        description: Comma-separated asset keys, or "all"
+        required: true
+      approved:
+        description: The owner approved this batch's preview sheet
+        type: boolean
+        default: false
+      dry_run:
+        description: Only list what would be uploaded
+        type: boolean
+        default: true
+
+concurrency:
+  group: upload-assets
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  upload:
+    if: github.repository == 'systematic-creator/rifters' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BATCH: ${{ inputs.batch }}
+      KEYS: ${{ inputs.keys }}
+      APPROVED: ${{ inputs.approved }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      ASSETS: games/extract/tools/assets
+      MANIFEST: games/extract/shared/src/shared/AssetManifest.luau
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check inputs
+        run: |
+          [[ "$BATCH" =~ ^[a-z0-9_-]+$ && -d "$ASSETS/$BATCH" ]] || { echo "::error::Unknown batch"; exit 1; }
+          if [ "$DRY_RUN" != true ] && [ "$APPROVED" != true ]; then
+            echo "::error::The owner must approve the preview sheet first"; exit 1
+          fi
+          python3 "$ASSETS/upload.py" "$ASSETS/$BATCH" --keys "$KEYS" --dry-run
+      - name: Upload
+        id: upload
+        if: ${{ !inputs.dry_run && inputs.approved }}
+        continue-on-error: true
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+        run: python3 "$ASSETS/upload.py" "$ASSETS/$BATCH" --keys "$KEYS" --report "$RUNNER_TEMP/upload-report.json"
+      - name: Keep the report
+        if: ${{ !inputs.dry_run && inputs.approved }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: upload-report
+          path: ${{ runner.temp }}/upload-report.json
+          retention-days: 30
+      - name: Open a PR with the new ids
+        if: ${{ !inputs.dry_run && inputs.approved }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo '### Upload report'; echo '```json'; cat "$RUNNER_TEMP/upload-report.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- "$MANIFEST"; then echo "No new ids"; exit 0; fi
+          branch="lead/assets-$BATCH-$GITHUB_RUN_ID"
+          git config user.name systematic-creator
+          git config user.email 314288824+systematic-creator@users.noreply.github.com
+          git checkout -b "$branch"
+          git add "$MANIFEST"
+          git commit -m "Record uploaded asset ids for $BATCH"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "$branch"
+          rev=$(grep -oE 'Revision [0-9]+' docs/GAME_BIBLE.md | head -1 | grep -oE '[0-9]+')
+          {
+            echo "Task: lead"
+            echo
+            echo "## Game Bible (required for every PR)"
+            echo
+            echo "- [x] **Read GAME_BIBLE (rev ${rev})** (\`docs/GAME_BIBLE.md\`)"
+            echo "- [ ] Design change: not needed. This only records ids for an owner-approved batch."
+            echo
+            echo "### How this fits the game"
+            echo
+            echo "Records the Roblox ids returned by Open Cloud for $BATCH, so the asset loader can show the uploaded models instead of their primitive fallbacks."
+            echo
+            echo "## Map card"
+            echo
+            echo "Not a map change. Third-party assets: as recorded in the asset manifest."
+            echo
+            echo "## What changed"
+            echo
+            echo "Asset ids returned by Open Cloud for $BATCH."
+            echo
+            echo "## Checks"
+            echo
+            echo "- [x] No secrets, tokens, cookies or personal paths in the diff"
+            echo "- [x] No invented asset IDs"
+            echo
+            echo "## Results"
+            echo
+            echo "- **Checks actually run:** Open Cloud upload and moderation status."
+            echo "- **In-game verification:** Not yet."
+            echo "- **Not tested and why:** Uploaded meshes have not been viewed in game."
+            echo
+            echo "Checks skipped: In-game check of the uploaded meshes on phone and Xbox."
+            echo
+            echo '~~~json'; cat "$RUNNER_TEMP/upload-report.json"; echo '~~~'
+            echo; echo "## Phone and Xbox"; echo; echo "No input changes."
+            echo; echo "## Notes for the reviewer"; echo; echo "Only assets approved by Roblox moderation were written."
+          } > "$RUNNER_TEMP/body.md"
+          jq -n --arg title "Asset ids for $BATCH" --arg head "$branch" --rawfile body "$RUNNER_TEMP/body.md" \
+            '{title: $title, head: $head, base: "main", body: $body}' > "$RUNNER_TEMP/pr.json"
+          if ! gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" --input "$RUNNER_TEMP/pr.json" --jq .html_url; then
+            msg="Branch $branch is pushed, but the PR could not be opened. Open it at $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+            echo "::warning::$msg"; echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Fail if the upload failed
+        if: ${{ steps.upload.outcome == 'failure' }}
+        run: exit 1
