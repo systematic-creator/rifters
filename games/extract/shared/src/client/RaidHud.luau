@@ -2,7 +2,8 @@
 -- Raid HUD: timer, backpack, battery, stamina, weapon, extract countdown, chase warning,
 -- messages, result screen, chase music and UI sounds.
 -- Controls (keyboard / controller / touch button); the controller map is shared/Controls.luau:
---   F / D-pad Up / Light = flashlight, Shift / L3 or LT (hold) / Run = sprint,
+--   F / LB / Light = flashlight, Shift / L3 or LT (hold) / Run = sprint (D58 plans to move
+--   the flashlight to L3 and leave LT alone as Run; that change is not made yet),
 --   E / RT / Hit = swing, prompt key / X (native prompt) / Use = interact,
 --   G / RS (click) / Drop = drop the selected item, B / Y / Bag = show or hide the backpack,
 --   V / D-pad Down / View = camera (third person by default, first person on toggle,
