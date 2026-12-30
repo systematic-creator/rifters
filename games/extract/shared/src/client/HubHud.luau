@@ -401,6 +401,23 @@ function HubHud.start()
 		return if mode == "touch" then "Tap to inspect" else "Click to inspect"
 	end
 
+	local function lastRaidLabel(result: any): string
+		if result == "extracted" then
+			return "Extracted"
+		elseif result == "died" then
+			return "Died"
+		elseif result == "mia" then
+			return "Missing in action"
+		elseif result == "disconnected" then
+			return "Disconnected"
+		elseif result == "recovered" then
+			return "Recovered"
+		elseif result == "server_closed" then
+			return "Server closed"
+		end
+		return "Unknown"
+	end
+
 	local function renderDetail()
 		local id = selectedId
 		local item = if id then ItemDb.get(id) else nil
@@ -500,7 +517,7 @@ function HubHud.start()
 			layoutInv(current == "stash")
 			if current == "stash" then
 				title.Text = "Stash and loadout"
-				local last = if state.lastRaid then ` · last: {state.lastRaid.result}` else ""
+				local last = if state.lastRaid then ` · last: {lastRaidLabel(state.lastRaid.result)}` else ""
 				subtitle.Text = string.format(
 					"Loadout %.1f/%d kg · %d/%d slots · raids %d%s",
 					state.loadoutWeight,

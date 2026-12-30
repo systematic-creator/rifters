@@ -1,0 +1,32 @@
+--!strict
+return function(ctx: any)
+	local hub = ctx.fs.readFile(ctx.GAME .. "/shared/src/client/HubHud.luau")
+	local function contains(source: string, fragment: string)
+		ctx.check(string.find(source, fragment, 1, true) ~= nil, fragment)
+	end
+	-- Exercise the actual nested client function without loading Roblox services.
+	local function extract(source: string, name: string, prelude: string)
+		local body = assert(source:match("local function " .. name .. "%(.-\n\tend"))
+		return ctx.luau.load(prelude .. "\n" .. body .. "\nreturn " .. name)()
+	end
+	ctx.test("OT-384 stash subtitle shows readable last-raid words", function()
+		local label = extract(hub, "lastRaidLabel", "")
+		ctx.eq(label("extracted"), "Extracted", "extracted")
+		ctx.eq(label("died"), "Died", "died")
+		ctx.eq(label("mia"), "Missing in action", "mia")
+		ctx.eq(label("disconnected"), "Disconnected", "disconnected")
+		ctx.eq(label("recovered"), "Recovered", "recovered")
+		ctx.eq(label("server_closed"), "Server closed", "server_closed")
+		contains(hub, "` · last: {lastRaidLabel(state.lastRaid.result)}`")
+		ctx.check(string.find(hub, "` · last: {state.lastRaid.result}`", 1, true) == nil, "raw result not shown")
+	end)
+	ctx.test("OT-384 unknown or non-string last-raid result shows Unknown", function()
+		local label = extract(hub, "lastRaidLabel", "")
+		ctx.eq(label("something_else"), "Unknown", "unknown string")
+		ctx.eq(label(""), "Unknown", "empty string")
+		ctx.eq(label(nil), "Unknown", "nil")
+		ctx.eq(label(42), "Unknown", "number")
+		ctx.eq(label(true), "Unknown", "boolean")
+		ctx.eq(label({}), "Unknown", "table")
+	end)
+end
