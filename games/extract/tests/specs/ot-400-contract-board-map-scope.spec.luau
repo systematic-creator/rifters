@@ -72,7 +72,15 @@ return function(ctx: any)
 			minText = function() end,
 		}
 		local function card(state: string)
-			return { key = state, state = state, coins = 40, progress = 1, count = 2, story = "Follow the trail.", warn = "hunted" }
+			return {
+				key = state,
+				state = state,
+				coins = 40,
+				progress = 1,
+				count = 2,
+				story = "Follow the trail.",
+				warn = "hunted",
+			}
 		end
 		local view = { active = { card("active") }, offers = { card("offered") } }
 		local built: any = { tabs = {}, list = {}, buttons = {} }
