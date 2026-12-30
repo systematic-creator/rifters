@@ -359,7 +359,7 @@ The owner chose both roles (D376).
 | D235 shared mob limit; D30 mob rules | No spawns; at most 3 mobs react. |
 | D247, D330 personal container loot | Each member's search makes its own noise; stacking cap applies. |
 | Spec 04 skills and stats | Search-time cap −25% applies before Quick Search halves the time. |
-| Bible 3.5 and 2 | Updated in rev 62. |
+| Bible 3.5 and 2 | Updated in rev 63. |
 | Code note | The Jury-Rig skill in `progression.md` "finishes one container search instantly", but in code `jury_rig` is a heal. If an instant search is built later, it uses normal noise unless the player chose Quick Search. |
 
 ### 22.10 Build listings
