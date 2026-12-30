@@ -239,7 +239,7 @@ return function(ctx)
 		local server = registry.withInternal(ctx.loadModule(ctx.GAME .. "/shared/src/server/InternalTagData.luau"))
 		local fake = { "internal.noncounting", "rarity.common", "material.wood" }
 		eq(#Filter.details(server, fake), 2, "details skip internal tags")
-		eq(table.concat(Filter.cardChips(server, fake), ","), "○ Common,Wood", "cards skip internal tags")
+		eq(table.concat(Filter.cardChips(server, fake), ","), "● Common,Wood", "cards skip internal tags")
 		local sheet = ctx.fs.readFile(client .. "CharacterSheet.luau")
 		check(string.find(sheet, "InternalTagData") == nil, "the client never loads internal data")
 		check(string.find(sheet, "withInternal") == nil, "the client never builds the server view")
@@ -249,11 +249,11 @@ return function(ctx)
 		local tags = registry.tagsOf("item", "scrap_metal")
 		local chips = Filter.cardChips(registry, tags)
 		eq(#chips, 2, "two chips")
-		eq(chips[1], "○ Common", "rarity first with its marker and plain name")
+		eq(chips[1], "● Common", "rarity first with its marker and plain name")
 		eq(chips[2], "Metal", "then the material")
 		local details = Filter.details(registry, tags)
 		eq(#details, #tags, "every public tag")
-		eq(details[1], "Rarity: ○ Common", "family and label")
+		eq(details[1], "Rarity: ● Common", "family and label")
 		check(table.find(details, "Interchangeable: Metal") ~= nil, "swap shows in details")
 		check(table.find(details, "Realm: Rust Lands") ~= nil, "realm in details")
 		check(table.find(details, "Genre: Western") ~= nil, "genre in details")
@@ -269,6 +269,14 @@ return function(ctx)
 			check(markers[m] == nil, "markers differ")
 			eq(utf8.len(m), 1, "one compact glyph per rarity")
 			markers[m] = true
+		end
+		-- the approved markers (spec 09 section 9, D280, D365), the same as the item panels
+		local approved = { common = "●", uncommon = "◆", rare = "▲", epic = "★", legendary = "⬡" }
+		local ItemPanelFormat = ctx.loadModule(shared .. "ItemPanelFormat.luau")
+		for id, glyph in approved do
+			eq(Filter.RarityMarkers["rarity." .. id], glyph, `{id} uses the approved marker`)
+			local panel = ItemPanelFormat.format(id)
+			eq(string.sub(panel.text, 1, #glyph), glyph, `{id} matches the item panel marker`)
 		end
 		eq(#Filter.cardChips(registry, {}), 0, "no tags, no chips")
 		-- every family label matches TagData

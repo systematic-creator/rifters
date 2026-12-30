@@ -54,13 +54,14 @@ local DETAIL_ORDER = {
 	"role",
 	"station",
 }
--- Small rarity markers beyond colour (D280): one distinct glyph each, so a chip stays short.
+-- Rarity markers beyond colour: the approved set from spec 09 section 9 (D280, D365), the
+-- same glyphs ItemPanelFormat uses, so a symbol means one rarity on every screen.
 TagFilterModel.RarityMarkers = table.freeze({
-	["rarity.common"] = "○",
-	["rarity.uncommon"] = "◇",
-	["rarity.rare"] = "◆",
-	["rarity.epic"] = "▲",
-	["rarity.legendary"] = "★",
+	["rarity.common"] = "●",
+	["rarity.uncommon"] = "◆",
+	["rarity.rare"] = "▲",
+	["rarity.epic"] = "★",
+	["rarity.legendary"] = "⬡",
 })
 
 local RARITY_RANK: { [string]: number } = {
