@@ -49,7 +49,8 @@ other shelters need to be more detailed with lootable containers."
 - Opt-in fantasy loot tables (`shared/src/shared/LootTables.luau`, OT-174): `fantasy_room`,
   `fantasy_cache`, and `fantasy_reliquary` are available for maps/containers that opt in, without
   changing existing live map drop tables.
-- First set: Slasher Town 18, Forest Cabin 4, Dust Creek 8.
+- Placements in the manifests (rev 50): Lantern's Rest 37 (Slasher Town 27, Forest Cabin 10),
+  Rust Lands 18; unregistered maps: Sundered Realm 6, Wacky World 5.
 - Search (`shared/src/server/Containers.luau`): a "Search" ProximityPrompt with a hold of the
   type's search time (keyboard E, gamepad X, touch tap-and-hold, no line of sight needed).
   The server times the hold itself (`PromptButtonHoldBegan` / `Ended`) and refuses a finish that

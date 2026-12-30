@@ -86,6 +86,13 @@ No choir voices, no lute, no tavern sounds.
 | `fantasy_distant_horn` | Off-map accent beyond the citadel | ambience | One-shot | 0.05–0.10 | Positional | `fantasy` | One deeper, breath-shaped horn heard from far off, with an uneven fade. Distinct from `fantasy_horn_call` by distance and weight. No charge signal or repeated warning pattern. | Unset |
 | `fantasy_bell` | Sparse temple or ward bell near the wayfarers' rest | ambience | One-shot | 0.06–0.11 | Positional | `fantasy` | A deep, open strike and short tail, unlike the damped horror bell. Sparse and never a quest notification. | Unset |
 
+## Neon Spire: high-tech Realm (to be specified)
+
+Neon Spire (D163, D165) is the fifth Realm and has no ambience set yet. A full set in the
+format above is due before that post-launch Realm releases. Direction only: steady
+ventilation and sparse synthesized pulses, with no beeps that resemble extraction ticks.
+No keys or asset IDs are assigned here.
+
 ## Handoff check
 
 At low volume, the five should still read differently: an empty town with a

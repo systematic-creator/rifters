@@ -9,7 +9,7 @@ Every **region** has a **level band** (for example 1 to 8 for the starter region
 
 ## 2. Level bands, region tiers and map tiers
 
-A **tier** is a rung of the ladder. A region's tier gives it its default band; a region may set its own band inside its tier. Player level is capped at 50 (progression.md section 2), but enemy bands go higher so the ladder can keep growing (raising the player cap later is a separate owner decision).
+A **tier** is a rung of the ladder. A region's tier gives it its default band; a region may set its own band inside its tier. The live player cap is 50 and rises with tiers 6 and up as `cap = max(50, 10 x highest live tier)`, to 100 (D38, D60; progression.md section 2).
 
 | Tier | Default band | Mid (`(min+max)/2`) | Role |
 |---|---|---|---|
@@ -148,7 +148,7 @@ taper(d) = clamp(1 - 0.06 * (d - 2), 0.25, 1)  for d  > 2
 
 The **floor of 25 %** keeps starter regions worth visiting, for example to play with friends, but not worth farming.
 
-**Revised (owner, Dec 16, D64):** while a region is on the **highest live map tier**, and **until tier 2 maps exist**, the taper is **off** there: `taper(d) = 1` for every `d`. Today every map is tier 1, so tier 1 pays full rewards. Once tier 2 maps exist, the taper above applies as written. The modest edge in 6.1 does not change.
+**D64, confirmed by D142:** while a region is on the **highest live tier**, the taper is **permanently off** there: `taper(d) = 1` for every `d`. This holds after tier 2 maps exist too; the taper then applies only to lower tiers. Today every live region is tier 1, so tier 1 pays full rewards. The modest edge in 6.1 does not change.
 
 **What the taper multiplies** (all server-side, per player):
 

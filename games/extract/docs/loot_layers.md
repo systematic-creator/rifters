@@ -1,7 +1,10 @@
 # Loot layers, components and salvage
 
+> **Rev 50 update (2026-12-29):** builds cost matching materials (D183), and regions and Realms favour certain materials, with rarer genre, region, mob and boss materials (D184). There are **14 components and 5 essences**; "Scrap" means Scrap Metal (D123).
+
+
 > **Now bosses (D67, D71):** the "killer" pool is the **boss** pool. Loot improves by tier (elite, boss, quest boss, region boss; shares in D105) within the D31 farm caps, and region bosses guard their genre's legendary. The western legendary is the Golden Railroad Spike, guarded by the Trapper (D101). [`bosses.md`](bosses.md) section 5.
-> Design and phasing. **No gameplay code exists yet** for anything on this page. The owner's direction (t77u, 2026-12-07): general loot that can be found on almost every map, genre loot tied to a world's genre, some map-specific loot, related loot pools for mobs and for killers, and loot made of **base components** (cloth, plastic, glass, scrap, lumber and so on) that it can be broken down into, as in ARC Raiders.
+> Design and phasing. **Built:** components and essences in `ItemDb`, `LootLayers.luau` and `Salvage.luau` (see [`status.md`](status.md)). The owner's direction (t77u, 2026-12-07): general loot that can be found on almost every map, genre loot tied to a world's genre, some map-specific loot, related loot pools for mobs and for killers, and loot made of **base components** (cloth, plastic, glass, scrap, lumber and so on) that it can be broken down into, as in ARC Raiders.
 > Read [`GAME_BIBLE.md`](../../../docs/GAME_BIBLE.md) sections 3.5 (containers), 3.6 (loot), 3.7 (economy) and 10 (content rules) first. Bases, crafting and caps are in [`base_plots.md`](base_plots.md). Levels, stats and skills are in [`progression.md`](progression.md).
 
 ## 1. Loot layers: three world layers and two drop-source pools (D55)
@@ -41,7 +44,7 @@ Loot also scales with **region tier** and **enemy level** ([`enemy_levels.md`](e
 
 ## 2. Base components
 
-*Status (OT-176): in code.* The 10 new components and 5 essences are in `ItemDb` (category `component`, stack 20) with `LootModels` entries; the four old materials changed category (and stack to 20) only. To fit the existing rarity value bands, `plastic` and `paper` are worth **5** (not 4 and 3), `leather`, `mech_parts` and `chemicals` are **common**, and `precious_metal` and the essences are **uncommon** (values as listed). Components have low-weight rows in `common_room`, `storage`, `valuables` and `western_room` (each table's expected value within 3 %); essences are weight-0 reference rows in the killer tables until OT-180 adds them to killer pools.
+*Status (OT-176): in code.* The 10 new components and 5 essences are in `ItemDb` (category `component`, stack 20) with `LootModels` entries; the four old materials changed category (and stack to 20) only. To fit the existing rarity value bands, `plastic` and `paper` are worth **5** (not 4 and 3), `leather`, `mech_parts` and `chemicals` are **common**, and `precious_metal` and the essences are **uncommon** (values as listed). Components have low-weight rows in `common_room`, `storage`, `valuables` and `western_room` (each table's expected value within 3 %); essences are weight-0 reference rows in the boss tables. The table below now shows the values in `ItemDb` (rev 50); the earlier draft had plastic 4, paper 3, leather, mech_parts and chemicals uncommon, and precious_metal and essences rare.
 
 Components are ordinary stackable items (`category = "component"`) that are **found, salvaged, generated at a base and spent on building and crafting**. They have a small trader value (so they are never worthless), a low weight and a stack of 20. **Components cannot be bought anywhere**, not in the General Store and not in faction shops. Four of them already exist as `material` items; their ids are permanent and they change category only.
 
@@ -51,26 +54,26 @@ Components are ordinary stackable items (`category = "component"`) that are **fo
 | Scrap metal | `scrap_metal` | yes | common | 8 | 2 | general loot, tools, weapons, cans |
 | Electronics | `electronics` | yes | uncommon | 30 | 2 | radios, cassettes, data drives |
 | Duct tape | `duct_tape` | yes | common | 9 | 0.5 | general loot |
-| Plastic | `plastic` | new | common | 4 | 1 | toys, tapes, cans, bottles of water or soda (never alcohol) |
-| Glass | `glass` | new | common | 5 | 1 | lanterns, mirrors, photos, lenses |
-| Lumber | `lumber` | new | common | 6 | 2 | crates, furniture, handles, signs |
-| Wire | `wire` | new | common | 6 | 1 | electronics, fences, lamps |
-| Rubber | `rubber` | new | common | 5 | 1 | tyres, boots, toys |
-| Leather | `leather` | new | uncommon | 10 | 1 | belts, holsters, saddles, book covers |
-| Paper | `paper` | new | common | 3 | 1 | letters, playbills, ledgers, film sleeves |
-| Mechanical parts | `mech_parts` | new | uncommon | 14 | 2 | clocks, watches, music boxes, traps |
-| Chemicals | `chemicals` | new | uncommon | 12 | 1 | cleaning supplies, film, lantern oil (**never alcohol**: no spirits, wine or beer anywhere, in item names, icons or yields) |
-| Precious metal | `precious_metal` | new | rare | 40 | 1 | gold watches, Credits, lockets, jewellery |
+| Plastic | `plastic` | yes | common | 5 | 1 | toys, tapes, cans, bottles of water or soda (never alcohol) |
+| Glass | `glass` | yes | common | 5 | 1 | lanterns, mirrors, photos, lenses |
+| Lumber | `lumber` | yes | common | 6 | 2 | crates, furniture, handles, signs |
+| Wire | `wire` | yes | common | 6 | 1 | electronics, fences, lamps |
+| Rubber | `rubber` | yes | common | 5 | 1 | tyres, boots, toys |
+| Leather | `leather` | yes | common | 10 | 1 | belts, holsters, saddles, book covers |
+| Paper | `paper` | yes | common | 5 | 1 | letters, playbills, ledgers, film sleeves |
+| Mechanical parts | `mech_parts` | yes | common | 14 | 2 | clocks, watches, music boxes, traps |
+| Chemicals | `chemicals` | yes | common | 12 | 1 | cleaning supplies, film, lantern oil (**never alcohol**: no spirits, wine or beer anywhere, in item names, icons or yields) |
+| Precious metal | `precious_metal` | yes | uncommon | 40 | 1 | gold watches, Credits, lockets, jewellery |
 
-**Genre essences** (rare, one per genre, used only in template stations and advanced recipes; they come from salvaging genre items and from that genre's killers):
+**Genre essences** (uncommon, one per genre, for advanced recipes; by design they come from salvaging genre items and from that genre's bosses). *In code today* the only source is salvaging some found items (`Salvage.luau`): essence rows in boss tables have weight 0, and boss finish loot uses separate lists. Neon Spire has no essence.
 
 | Genre | Essence | Id | Rarity | Value |
 |---|---|---|---|---|
-| horror | Lantern Ash | `essence_lantern_ash` | rare | 45 |
-| western | Prospector's Brass | `essence_brass` | rare | 45 |
-| post-apoc | Charged Cell | `essence_cell` | rare | 45 |
-| cartoon | Toon Putty | `essence_putty` | rare | 45 |
-| high fantasy | Rune Dust | `essence_rune_dust` | rare | 45 |
+| horror | Lantern Ash | `essence_lantern_ash` | uncommon | 45 |
+| western | Prospector's Brass | `essence_brass` | uncommon | 45 |
+| post-apoc | Charged Cell | `essence_cell` | uncommon | 45 |
+| cartoon | Toon Putty | `essence_putty` | uncommon | 45 |
+| high fantasy | Rune Dust | `essence_rune_dust` | uncommon | 45 |
 
 All of them have part-built models like every item (`LootModels`, at most 6 parts, no Neon) and generated icons.
 

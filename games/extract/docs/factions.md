@@ -2,9 +2,13 @@
 
 > The player-facing name of the faction currency is **FP** (**Faction Points**). Internal fields and keys are unchanged: spendable balance is still `cp`, lifetime total is still `cpTotal`, and rewards still use `rewards.cp`.
 
-Factions are the NPC vendors of the Rifters hub. Each one stands for a **genre** (one per
-letter of the EXTRACT logo): Horror, Fantasy, Sci-Fi, Cartoon, Post-Apocalyptic, Western,
-Cyberpunk. **A faction is one data file.** The shared rules, the hub booth builder and
+Factions are the NPC vendors of the Rifters hub. Players see **six factions in five Realms**:
+The Lantern Wake (Lantern's Rest), the Ashfall Union (Rust Lands, D136), The Gilded Oath
+(Sundered Realm), The Toon Brigade (Wacky World), and the Orbital Salvage Union and Neon
+Syndicate (Neon Spire, D164). The RIFTERS logo gives one inner letter to each Realm (D164).
+Underneath are **seven genre data records**: Horror, Fantasy, Sci-Fi, Cartoon,
+Post-Apocalyptic, Western, Cyberpunk. `western` and `postapoc` together form the Ashfall
+Union (`RustLandsMerge.luau`). The shared rules, the hub booth builder and
 the UI do the rest, so completing a faction is a data-only PR.
 
 | Piece | File | Owner | Pure (Lune-tested) |
@@ -25,9 +29,7 @@ the UI do the rest, so completing a faction is a data-only PR.
 > selling genre loot, quests, rotation and the sell side are unchanged. Offers in the
 > examples below that name Credit prices describe the shops **until OT-078 and OT-079 land**.
 
-Implemented: **Horror, The Lantern Wake** (`horror.luau`). Use it as the template.
-The other six (`fantasy`, `scifi`, `cartoon`, `postapoc`, `western`, `cyberpunk`) are
-**stubs**: booth and NPC only, the hub shows "SOON".
+All seven records are implemented and open as data. Use `horror.luau` as the template.
 
 ## 1. Fields
 
@@ -131,6 +133,8 @@ return faction
 
 ## 4. Completing a stub faction (one PR per faction)
 
+*Historical (rev 50):* no stubs remain. These steps describe how the six later records were filled in.
+
 1. Branch `out/<task-id>-<slug>` from latest `main` (see the internal board).
 2. Edit **only** `shared/src/shared/Factions/<id>.luau`: set `status = "open"`, fill
    `sellItems`, `shop`, `quests`; tune `npc`, `booth`, `tiers`, `description`. Keep `id`,
@@ -149,11 +153,11 @@ hat or material, or a bigger booth? Describe it in the PR; the lead agent adds i
 13+: stylized, no gore, no real-world hate symbols, no real brands, no gambling
 mechanics (no paid or random rewards). Credits and FP are earned in game only.
 
-Faction quest progress remains separate from the persistent Convergence quest: the latter's profile-v4 `hub.evolution` chapters, tribute and ritual rules are defined in [the hub-world design, section 8](hub-world.md#8-the-evolution-the-convergence-quest).
+Faction quest progress remains separate from the persistent Convergence quest: the latter's profile-v4 `hub.evolution` chapters, tribute and ritual rules are defined in [`convergence.md`](convergence.md).
 
 ## 6. Hidden factions (D52)
 
-- There are **three hidden factions** outside the seven genre factions. They have **no hub booth**, no genre and no booth slot (`FactionSchema` stays seven genres; hidden factions get their own type and ledger). Only **Fusion** is designed; the other two are unnamed, with bare staple pads reserved on two hub seams ([`hub.md`](hub.md) section 3).
+- There are **three hidden factions** outside the genre factions. They have **no hub booth**, no genre and no booth slot (`FactionSchema` stays seven genres; hidden factions get their own type and ledger). Only **Fusion** is designed; the other two are unnamed, with bare staple pads reserved on two hub seams ([`hub.md`](hub.md) section 3).
 - **Fusion** is the Researcher's faction ([`research.md`](research.md)). It is **revealed after 3 successful researches**, when he says he works for a group called Fusion.
 - **Fusion FP** is a separate ledger (`profile.fusion = { cp, spent, revealed }`): small FP per successful research and per rare-material hand-in, **capped at 60 a day**, spent **only at the Researcher** on special gear (and later Blueprint Prestige).
 - Fusion FP is **never multiplied** by the class genre matrix and **never counts** toward the seven factions' ranks, hub growth stages or the Convergence unlock (`HubStages` and `Evolution` read only the seven genre factions).
