@@ -22,3 +22,5 @@ Approved design, not built. Research: [22 tag registry](../research/22-universal
 **Conflict resolutions, rev 52 (2026-12-29).** These settle the conflicts left open in rev 51 and win over older text above. Full text: `games/extract/docs/DECISIONS.md`; log: [research 24](../research/24-owner-decisions-consistency-check.md).
 
 - **D297 Income balanced by simulation.** *Lead interpretation, pending owner change:* all new loot, material and Credit sources and the D230 sinks are **simulated together and balanced by the economy simulation**. The lead may scale amounts inside the existing caps; D182's Credit prices stay final. Older "added rewards replace income" rules give way where a later decision adds income on top, such as D225.
+
+**Build spec (rev 61):** [spec 09, extraction readout and codex](../specs/09-extraction-readout-and-codex.md) (approved provisionally by lead under D327; D360 to D366; owner reviews in the morning).
