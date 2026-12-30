@@ -30,9 +30,9 @@ Where these older texts disagree with this chunk, **this chunk wins** (rev 48):
 | --- | --- |
 | D7 in \`games/extract/docs/DECISIONS.md\`; [decision log](13-decision-log.md) 2026-12-04 | Superseded for Rifters by the 2026-12-29 decisions above. |
 | [1 pitch](01-pitch.md), [10 content rules](10-content-rules.md) | Updated in rev 48 to point here. |
-| \`design.md\` section 14 | Superseded where it limits later sales to cosmetics. Its bans on loot boxes, Credits, revives and pay-to-win still hold. Selling stash space is not approved. |
+| \`design.md\` section 14 | Superseded where it limits later sales to cosmetics. Its bans on loot boxes, Credits, revives and pay-to-win still hold. Selling stash space is not approved. *(superseded 2026-12-29, D239: extra storage may be sold later)* |
 | \`progression.md\` rule 4 ("No Robux for XP ... or boosts, ever") | Superseded for capped character-XP boosters only. Levels, stat points, skills and respecs are still never sold. |
-| \`loot_layers.md\` ("Components cannot be bought anywhere") | Still true for shops. The one exception is the fixed bound Cloth bonus from a resource booster. |
+| \`loot_layers.md\` ("Components cannot be bought anywhere") | Still true for shops. The one exception is the fixed bound Cloth bonus from a resource booster. *(amended 2026-12-29, D194: also the 2:1 hub exchange)* |
 | [3.6 bases](03-6-quests-and-bases.md), \`base_plots.md\` ("No Robux anywhere") | Base upgrades, decor and prestige stay earned. Updated in rev 48. |
 | \`faction-shops.md\` | Faction cosmetics stay earned with FP. Premium cosmetics are separate items. |
 | \`quests.md\`, \`factions.md\` section 5, \`Shop.luau\`, \`BlacksmithRules.luau\` | Event rewards, Credits, FP and Blacksmith prices stay earned; no boosts to events. |
@@ -41,4 +41,16 @@ Where these older texts disagree with this chunk, **this chunk wins** (rev 48):
 
 ### Still open (not decided by sys_owner)
 
-Prices, product names and tiers; emotes, extra stash space, private servers and squad-wide boosters; daily caps and free weekly rewards proposed in the strategy report; receipt-history retention and refund handling from the tech report. None of these is canon until sys_owner decides.
+Prices, product names and tiers; emotes, extra stash space, private servers and squad-wide boosters; daily caps and free weekly rewards proposed in the strategy report; receipt-history retention and refund handling from the tech report. None of these is canon until sys_owner decides. *(resolved 2026-12-29, D236: mostly decided in D236 to D241 and D276; product names and exact caps remain for the spec)*
+
+**Owner decisions, rev 51 (2026-12-29).** These win over older text above. Full text: `games/extract/docs/DECISIONS.md`; open conflicts: [research 24](../research/24-owner-decisions-consistency-check.md).
+
+- **D186 Build in parallel after research.** After the research pass, build **loss protection and clearer raids**, **Sundered Realm** and **premium purchases** in parallel, each from its signed-off spec. Purchases stay disabled under D181.
+- **D229 Quality enhancement.** The Blacksmith can **enhance gear to the next quality tier**. Cost depends on the current quality. An attempt **can fail**, and failure can **degrade or break** the item; those chances rise with quality. *Lead interpretation, pending owner change:* "break" means broken but repairable (D46), not deleted, and failure protection is never sold for Robux.
+- **D236 First paid set.** The first paid set is **cosmetics and emotes**. Every product stays off until sys_owner approves it (D181).
+- **D237 Prices.** Boosters cost **49 / 99 / 149 Robux** by tier. Cosmetics keep the proposed **49 to 99 Robux**.
+- **D238 Later boosters.** Later boosters are **Tier I only, with daily caps**. The cap values are set in the Robux spec.
+- **D239 Storage and squad boosters later.** **Extra storage and squad boosters** may both be sold later. Replaces Bible 14's "selling stash space is not approved". *Lead interpretation, pending owner change:* keep paid storage modest so it is not pay-to-win; squad boosters cover XP and resources only, never FP.
+- **D240 Free boosters and cosmetics.** Every player gets **one free tier I XP booster and one free tier I resource booster each week**, plus **one free cosmetic each month**.
+- **D241 Private servers.** Whether to offer private servers is **decided after launch**.
+- **D276 Automated purchase recovery.** The owner chose to **automate refunds first**. *Lead interpretation, pending owner change:* Roblox handles Robux refunds and does not tell games, so this means keeping receipt IDs, automatically preventing duplicate grants, and letting players restore purchases they paid for but did not receive. *Design note:* Rifters cannot issue Robux refunds itself, but `monetization-tech.md` records that Roblox sends a Transaction Refunded webhook, which would need an external endpoint and separate approval. Whether that counts as the automation wanted is an open item (research 24).

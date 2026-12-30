@@ -6,7 +6,7 @@
 
 - A merge to `main` publishes the Dev places through `.github/workflows/studio-ci.yml` (Extract (Dev), universe `10781154263`). **Production is not set up.**
 - 221 spec files under `games/extract/tests/specs/`. Spec names: see [`tests/README.md`](../tests/README.md).
-- The December pause is over. New feature work waits for owner decisions and specs after the research pass; bug fixes against approved decisions continue. See Current priority in the [Game Bible](../../../docs/GAME_BIBLE.md).
+- The December pause is over. New feature work waits for owner decisions and specs after the research pass *(updated 2026-12-29, rev 51: decisions D185 to D288 are recorded and feature work now waits for signed-off specs)*; bug fixes against approved decisions continue. See Current priority in the [Game Bible](../../../docs/GAME_BIBLE.md).
 
 ## Built and running
 

@@ -4,7 +4,7 @@
 
 Things this page cannot yet state as settled. If you know the answer, tell the lead and bump the revision.
 
-- **Research audit (rev 50):** the open owner questions are in section 5 of the [consistency audit](../research/20-cross-document-consistency-audit.md). Fixes and code follow-ups are in the [resolution log](../research/21-audit-resolution-log.md).
+- **Research audit (rev 50):** the open owner questions are in section 5 of the [consistency audit](../research/20-cross-document-consistency-audit.md). *(resolved 2026-12-29, D185: answered in D185 to D288)* Fixes and code follow-ups are in the [resolution log](../research/21-audit-resolution-log.md).
 
 - **Rating status:** Moderate was reached in the questionnaire preview. Submission, the owner's ID verification and 2-step verification, and the 100-engaged-player wait for 13+ are owner-gated steps; status lives with the lead, not here.
 - **Several docs lag the code:** `docs/design.md` still lists some bosses as "not implemented" and describes older controls; `docs/audio-plan.md` section 1 pre-dates the 60-odd sounds; `docs/economy.md` calls tier pacing "fast". Use this page and the code first and fix the doc in your PR when you touch it.
@@ -14,7 +14,7 @@ Things this page cannot yet state as settled. If you know the answer, tell the l
 - **Sundered Realm is high fantasy** (rev 6, owner t74u). Its [planned roster brief](../../games/extract/docs/rosters/fantasy.md) is written; no models, abilities or placements yet. The torn hub island from OT-149 still reads as a quieter keep rim and should be upgraded to match.
 - **Live checks missing:** much of the recent work (Xbox menus, flashlight on LB, hub fixes, container sounds, boss and mob presence) has not been played on a real Xbox and phone; the owner's playtest is the only real test. Do not claim "works on Xbox" without saying who tested it.
 - **Pending owner answers (2026-12-07):** *resolved, D106:* the raid shape for multi-region maps: squads can cross into neighbours. *Resolved, D113:* regions unlock by community goals, with targets approved by the owner (*replaced, D167:* personal unlocks by finishing a region's main questline). *Resolved, D119:* the final names: Lantern's Rest (merged horror), Rust Lands, Wacky World and Sundered Realm. Defaults are in `maps_genres.md`.
-- **Quests and regions are partly built.** The contract board, objective modules and merged regions exist; objectives are not yet connected to raids and no main questlines are assigned.
+- **Quests and regions are partly built.** The contract board, objective modules and merged regions exist; objectives are not yet connected to raids and no main questlines are assigned. *(amended 2026-12-29, D216: new multi-route questline chosen)*
 - **Loot layers, Personal Realms and progression are partly built** (see `docs/status.md`). The owner approved the hub server size of 14 on 2026-12-07; the lead makes the Creator Hub change when plots ship.
 - **Built or not:** see `docs/status.md`; this page no longer says "design only" or "not built" (S4).
 - **Owner decisions still open (Dec 16 docs pass, updated after the owner's answers):** an Xbox test of A / X / Y while LB is held, and of L3 as the flashlight while moving (`docs/controls.md` 2.1); *resolved, D104:* the fate of the base-template skills; *resolved, D103:* class-change price.
@@ -38,7 +38,7 @@ Things this page cannot yet state as settled. If you know the answer, tell the l
   - *Fixed in rev 18:* the stale note that the Butcher is not placed; it is placed on Slasher Town (OT-150, Starlite Diner back lot).
 - **Genre, onboarding and LitRPG answers (D77 to D85, owner Dec 16), open items:**
   - *Resolved:* Safe Pocket and Camp Kit (D78): who gets them (everyone, always); eligibility and contents (D88, D89).
-  - **Sundered Realm for launch (D79):** the place creation and `PlaceIds` entry are lead and owner steps; the fantasy roster is not in code yet.
+  - **Sundered Realm for launch (D79):** the place creation and `PlaceIds` entry are lead and owner steps; *(approved 2026-12-29, D185: place approved)* the fantasy roster is not in code yet.
   - *Done, D80:* the OT-174 fantasy loot is in code.
   - *Resolved, D95 and D96:* LitRPG feel (D81): rarity names stay plain Common, Uncommon, Rare, Epic and Legendary in every genre; level-up and popup sizes on a phone are settled. Genre flavour stays in item names only.
   - *Resolved, D99:* Runebound Sorcerer (D82): bolt 24 damage; an 8 s mark reveals the player and the next bolt deals +15 %.
@@ -72,7 +72,7 @@ Things this page cannot yet state as settled. If you know the answer, tell the l
   - *Resolved:* map names (D119), keep Rifters (D121), logo (D122), Scrap (D123), Thornmother and the related-not-copied rule (D124), community-goal metric (D125), Spike value (D126), Safe Pocket on leaving (D127).
   - **Rust Lands merge (D120), was open for the owner:** the combined faction's name and vendor (candidates: Dust Creek Outfit, Rust Caravan, a new name); which classes of the merged genre launch (Drover, Prospector, Scrapper, Wayfarer); hub wedges and gates (one merged wedge, or two that share the world); duplicate region bosses (the Warden and the Trapper, both region bosses today); FP ledgers of existing players in `western` and `postapoc`; the genre matrix rows for the merged genre. *Settled in rev 25 (D128 to D132):* a new faction name, Rust Riders (provisional, later replaced by the final name Ashfall Union, D136); all four classes launch; each region keeps its own region boss; one merged hub wedge, gate and vendor; progress added together. *Resolved later:* final name (D136), vendor (D137) and genre matrix rows (D145).
   - **Elite concepts (D124):** the source-mob pairings of D97 are not confirmed and are to be redone as new creatures related to their mobs. *Resolved, D133 and D134.*
-  - **Open:** targets and storage for optional community goals (D167). *Resolved, D164:* the letter styling of the RIFTERS logo.
+  - **Open:** targets and storage for optional community goals (D167). *(amended 2026-12-29, D272: global counter with cosmetic rewards; targets still open)* *Resolved, D164:* the letter styling of the RIFTERS logo.
 - **Refinement round 1, batch 6 (D128 to D135, owner Dec 16):**
   - *Resolved:* Rust Riders as the provisional new faction name (D128; final name Ashfall Union, D136), all four Rust Lands classes at launch (D129), each region keeps its own region boss (D130), one merged hub wedge (D131), progress added together (D132), elite concepts (D133, D134), logo styling (D135).
   - *Resolved, D140, D144 and D145:* community-goal targets; the merged district name (Rustline); the genre matrix rows for the merged genre.
@@ -86,5 +86,20 @@ Things this page cannot yet state as settled. If you know the answer, tell the l
 - **Region tiers 8 to 11** (levels 60 to 100) have no maps or regions yet (G9).
 - **The other two hidden factions** are not designed.
 - **Open design questions** (`design.md` section 18): *resolved, D143:* level gates come from region tiers (access now follows D167; bands are recommendations); friend parties after launch; raids stay 10 to 12 minutes. Places (item 2) is an owner-gated step.
+- **Open after the research pass decisions (rev 51, 2026-12-29):** 14 conflicts await the owner; options are in [research 24](../research/24-owner-decisions-consistency-check.md).
+  - **OC-01 Queued squads before parties** (D187, D220, D215, D207).
+  - **OC-02 Manual launch and split variant queues** (D263, D273).
+  - **OC-03 Neon per group** (D252).
+  - **OC-04 Refund automation** (D276).
+  - **OC-05 Prestige gates above the level cap** (D203, D60).
+  - **OC-06 What else prestige resets** (D203, D197, D231, D190, D43, D103, D175).
+  - **OC-07 Stacked income** (D225, D247, D227, D204, D201, D240, D257, D268, D288 against D230).
+  - **OC-08 Reach of the 0.1% Legendary roll** (D227, D71, D143).
+  - **OC-09 Scope of tier 1 hub crafting** (D197, D174, D180).
+  - **OC-10 Magic strikes against elites** (D242, D86).
+  - **OC-11 Bound items and drops** (D221, D34, D181).
+  - **OC-12 Carried squadmates** (D215, D167).
+  - **OC-13 Convergence check and FP cap** (D211, D209, D41).
+  - **OC-14 Gear conversion and old limits** (D224, D199, D49).
 
 ---

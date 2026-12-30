@@ -1,5 +1,17 @@
 # Classes: roster, growth, trees, affinity and the genre matrix
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D202 Class change resets the theme only.** A class change resets **only the Personal Realm theme**. Replaces the full base reset and 50% refund in D43 and D103; the rest of those rules stays.
+> - **D203 One general prestige.** **One general prestige**, tied to the character, replaces Realm (base) prestige and its base tier 5 plus level 20 rule. Prestiges 1 to 5 open at character levels **15, 35, 50, 70 and 100**. Prestige **resets character level and Personal Realm upgrades**. *Lead interpretation, pending owner change:* decorations and themes stay. *Design note:* the live level cap is 50 under D60, so the level 70 and 100 gates wait until that cap rises; see the open items in research 24.
+> - **D210 Genre FP multipliers.** The D41 genre FP multipliers go live **after the FP cap and a simulation**.
+> - **D219 Class pick waits for the new hub.** The required class pick (D65) **waits for the new hub** (Hub V2).
+> - **D233 Ambush limit.** Ambush damage has a **separate limit of up to 1.75x**, outside the combined damage cap. Replaces Bible 3.2's placement of ambush inside the combined caps.
+> - **D242 Class strikes and elites.** Class strikes can hit **elites**, but not higher bosses. *Design note:* D86 still bars damage spells against bosses; see research 24.
+> - **D243 Vanish slot.** Vanish becomes a **replaceable skill** that takes a skill slot, instead of a separate control.
+> - **D266 Class explanation.** The class pick explains each class by **plain role and skills, with stats hidden by default**. A **toggle shows advanced stat summaries**.
+> - **D267 Skill previews.** Inspecting or hovering a skill shows a **looping preview animation** in the style of Warframe. *Lead interpretation, pending owner change:* previews arrive with finished skill animations, with a text-and-icon fallback until then.
+
 > **Rev 50 update (2026-12-29):** eight classes launch (D129). Class kits, resource pools, trees and the Movement slot follow D169, D171 and D175 in [Bible 3.19](../../../docs/bible/03-9-research-crafting-classes.md), which wins over older text here.
 
 

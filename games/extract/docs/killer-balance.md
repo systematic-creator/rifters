@@ -1,5 +1,9 @@
 # Killer balance audit
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D234 No numeric boss target.** The numeric boss-difficulty target (a maxed player loses at least 90% of straight fights) is **dropped**. *Lead interpretation, pending owner change:* judge boss difficulty by playtests on phone and Xbox; bosses still stay dangerous.
+
 > **Now bosses (owner, Dec 16, 2026; D67 to D76).** The enemies this doc calls "killers" are now **bosses**, and they can be killed. Tiers: elite, boss, quest boss and region boss. Knockdowns and revivals scale with tier, replacing the flat 3-knockout loop, and only elites respawn after the final death (lead default). The file name stays because code comments point at it; internal code ids stay for now (D73). Tier design: [`bosses.md`](bosses.md). Where this doc describes the live D31 loop, that is what the code does today until the code follow-ups land.
 
 Audit of every killer archetype (7 killers). It covers the metrics, the target bands, the outliers with concrete number changes, and the counterplay for each killer. The three proposed numbers were **applied on main** (2026-12-04): Clown `burstTurnRate` 120, Killer Doll `runSpeed` 17, Masked Slasher `sightDark` 26. OT-070 then retuned Crowbar to 22 damage, Fire Axe to 48 damage / 1.15 s, and the Killer Doll to 500 health. The matching `BALANCE_EXEMPT` entries were removed, so every archetype is asserted against the bands.

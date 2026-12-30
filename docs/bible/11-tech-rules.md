@@ -23,3 +23,11 @@
 - **CI and publishing:** a merge to `main` publishes changed places to **Dev (which is the public game)**; Prod publishes only from an owner-approved `v*` tag. So `main` must always be shippable. Never push to `main` directly if you are an outside agent.
 - **Git etiquette:** one branch per task `out/OT-NNN-<slug>` off latest `main`; never force-push a branch you did not create; never rebase someone else's commits; never `git add -A` (add the files you changed); never merge internal board branches into `main`.
 - **Phone-only owner:** the owner reviews on an Android phone and an Xbox. Your PR's "Results" section must say honestly what you ran and what you could not test (see the PR template).
+
+**Owner decisions, rev 51 (2026-12-29).** These win over older text above. Full text: `games/extract/docs/DECISIONS.md`; open conflicts: [research 24](../research/24-owner-decisions-consistency-check.md).
+
+- **D251 Per-region part limits.** Map part limits become **per region, set after phone tests**. Current whole-map limits hold until then.
+- **D254 Phone graphics default.** Phones default to **Medium** graphics, lowered if tests fail.
+- **D255 Memory targets.** Memory targets come **from baseline device tests**.
+- **D274 Update cadence.** Planned updates ship **every two weeks**. *Lead interpretation, pending owner change:* four weeks is the fallback if quality slips.
+- **D275 Retention goals.** Set **no retention goals until measured**.

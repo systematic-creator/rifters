@@ -1,5 +1,10 @@
 # The Convergence
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D211 Convergence faction requirement.** The Convergence requires **any three factions at rank 4**, replacing every open faction. Hidden factions still never count (D52).
+> - **D258 New maps mid-Convergence.** If maps are added while a player is in Convergence chapter 1, **any maps count, up to the same number** required when they started.
+
 > **Status:** maintained reference for the Convergence endgame, moved here in Bible rev 50 from the archived [`hub-world.md`](hub-world.md) sections 8 and 9. **Code:** `Evolution.luau`, `EvolutionLoot.luau`, `HubEvolution.luau`, `HubEvolvedSpec.luau`. **Decisions:** D29, D54, D120, D132, D164. Summary: [Bible 3.9](../../../docs/bible/03-5-convergence-light-stash-onboarding.md).
 
 ## Current notes (rev 50)
@@ -7,7 +12,7 @@
 - In Hub V2 the ritual moves into the rift pillar and the Beacon retires (hub D4). References to the Beacon below describe the island hub that is still live.
 - The merged Ashfall Union counts as one faction and receives 150 FP once (D132, D136).
 - The ritual keeps its two-player minimum in the live game; a waiting notice should tell a lone player what is missing.
-- **Open owner questions:** which factions the unlock requires, and whether an active player's required maps grow when a map is added. The rules below stay as they are until then.
+- **Open owner questions:** which factions the unlock requires, and whether an active player's required maps grow when a map is added. The rules below stay as they are until then. *(Resolved 2026-12-29, D211 and D258.)*
 
 ## 1. The Convergence quest
 

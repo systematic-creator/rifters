@@ -10,3 +10,8 @@
 - **Positional, capped and local:** mob sounds are positional and capped (12). UI, chase stinger, extract ticks and the container rummage play only for the player concerned. Footsteps and effects must not drown bosses.
 - **Where sounds live:** every sound is a named entry in `shared/src/shared/Sounds.luau`; code refers to names, **never raw ids**. **Never invent an id.** A sound with no verified id stays `nil` (silent) with a TODO. Sources: free Roblox-licensed Pro Sound Effects (verified by `studio/tools/verify_audio.py`), or original CC0 procedural sounds from `studio/tools/gen_sfx.py` uploaded through `studio/tools/upload_sfx.py` (files in `games/extract/art/sfx/`, notes in `docs/audio-assets.md`). Uploads go to moderation first; wire the id only when approved.
 - Plan and mapping: `docs/audio-plan.md` (its first sections pre-date many added sounds; the code table in `Sounds.luau` is authoritative).
+
+**Owner decisions, rev 51 (2026-12-29).** These win over older text above. Full text: `games/extract/docs/DECISIONS.md`; open conflicts: [research 24](../research/24-owner-decisions-consistency-check.md).
+
+- **D277 Audio sources.** Allowed audio is **Pro Sound Effects plus original sounds**, widening D13.
+- **D281 Music later.** Music comes **after warning, chase and ambient sounds**.

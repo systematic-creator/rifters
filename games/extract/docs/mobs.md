@@ -1,5 +1,12 @@
 # Mobs: thematic lesser enemies
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D227 0.1% Legendary chance.** Some Legendary loot also has a **0.1% chance on loot generation or gear drops**. Which items and sources qualify is an open item (research 24).
+> - **D235 Shared mob limit.** Each map has **one shared mob limit** for ambient and challenge mobs.
+> - **D245 First enemies.** Build the **Warden and the Rust Junction mobs** first.
+> - **D284 Mob kills in tagged quests.** Mob kills **count toward tagged quests after the quest rework**. Until then D143 holds.
+
 Design for mobs (owner request t28u, decision D30): weaker enemies that spawn in a map, can be killed with a few swings, and drop loot. Examples from the owner: "gremlins" and "wandering insane" for Slasher Town. Built by outside-agent tasks OT-047 to OT-055 (section 12); section 6 was checked against the code in OT-230 (Dec 20, 2026).
 
 ## 0. Summary

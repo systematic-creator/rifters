@@ -1,5 +1,10 @@
 # Personal Realms balance and safety review (OT-304)
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D192 Phase 1 material total.** Personal Realm Phase 1 costs **285 material units** in total, with the same supply (the regional distribution proposed in research 06). This sets the total under D183 and replaces D182's 570 Scrap Metal; D182's Credit prices stay. The split per purchase is set in the crafting spec. *Design note:* 285 is about twice the 127 units the proposed supply was sized for, so pacing will be slower or drop rates need tuning.
+> - **D206 Free theme switching.** Switching among unlocked themes is **free**.
+
 > **Advisory memo, not a decision.** These are recommendations for the lead to weigh. Anything that changes the Game Bible, economy numbers or a decision needs the owner's approval first. **Read against:** Game Bible rev 46; `docs/bible/03-6-quests-and-bases.md` (3.14); `base_plots.md` sections 4 to 13; DECISIONS D174, D179 and D180; `economy.md`; and the code on `main` (Dec 22, 2026): `PlotState.luau`, `PlotRenderer.luau`, `Stash.luau`, `RemoteArgs` and the open OT-189 listing. Companion memo: [`hub-v2-ux-review.md`](hub-v2-ux-review.md) (OT-303).
 >
 > **Labels:** **[Observed]** means checked in the docs or the code (with the file named). **[Suggestion]** is a recommendation; every number in a suggestion table is a suggestion. **[Assumption]** is something I could not verify from the repository.

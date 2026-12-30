@@ -1,5 +1,9 @@
 # Sundered Realm: high-fantasy roster
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D185 New places approved.** New Roblox places are approved for **Sundered Realm** and the **Rift Crossroads** tutorial, keeping D79 and D83. The owner creates them in Roblox; APIs cannot create places. No other new place is approved.
+
 > **Revised (owner, Dec 16, D82):** the Runebound Sorcerer's bolt now deals damage and marks the player for other bosses.
 
 > **Boss tiers (D67, D68):** the Hollow Knight is the **region boss** of Ashgrove Keep and the first fantasy **quest boss** variant; the Runebound Sorcerer is a **boss**; the Wyvern is the **region boss** of a later fantasy region. Fantasy stays epic high fantasy; deaths stay mythic, with no gore (D76). Design: [`../bosses.md`](../bosses.md).

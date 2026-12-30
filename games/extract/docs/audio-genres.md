@@ -1,5 +1,10 @@
 # Rifters: genre ambience sets
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D277 Audio sources.** Allowed audio is **Pro Sound Effects plus original sounds**, widening D13.
+> - **D281 Music later.** Music comes **after warning, chase and ambient sounds**.
+
 OT-155 · Source brief for future audio production and wiring. This spec does not
 add playback or assets. See the [Game Bible, §§4 and 8](../../../docs/GAME_BIBLE.md),
 [genre notes](maps_genres.md#11-genre-notes), and the

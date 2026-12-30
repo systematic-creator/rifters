@@ -1,5 +1,10 @@
 # Enemy levels, region level bands and outgrowing a region
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D232 Higher damage cap against mobs.** The combined damage cap is **raised against mobs only**, an exception to the caps kept by D169. *Lead interpretation, pending owner change:* +25% against mobs; bosses stay at +15% and the damage-taken cap is unchanged.
+> - **D234 No numeric boss target.** The numeric boss-difficulty target (a maxed player loses at least 90% of straight fights) is **dropped**. *Lead interpretation, pending owner change:* judge boss difficulty by playtests on phone and Xbox; bosses still stay dangerous.
+
 > Design and phasing. **Built in code** (`LevelBands`, `EnemyLevel`, `EnemyLevelService`, `RewardTaper`; see [`status.md`](status.md)); the header used to say no gameplay code existed. The owner's direction (t80u, 2026-12-07): "Killers and mobs need levels (small variation between games), levels granted should be based on region and very slightly tied to average level in raid party. Players should be able to slightly 'out grow' the starter regions as I want these maps to eventually be rather extensive as well as the list of maps itself."
 > Read [`GAME_BIBLE.md`](../../../docs/GAME_BIBLE.md) sections 3.3 (bosses, formerly killers), 3.4 (mobs), 3.7 (economy), 4 (maps) and 3.15 (player levels) first. Related: [`maps_genres.md`](maps_genres.md) section 2 (regions), [`progression.md`](progression.md), [`loot_layers.md`](loot_layers.md), [`economy.md`](economy.md) section 13, [`killers.md`](killers.md) section 6, [`mobs.md`](mobs.md) section 14, [`quests.md`](quests.md).
 

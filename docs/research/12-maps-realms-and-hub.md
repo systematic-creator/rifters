@@ -1,5 +1,12 @@
 # 12 — Maps, Realms, world and hub: regions, unlocks, layout and the hub
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D185 New places approved.** New Roblox places are approved for **Sundered Realm** and the **Rift Crossroads** tutorial, keeping D79 and D83. The owner creates them in Roblox; APIs cannot create places. No other new place is approved.
+> - **D191 Stone.** Add **Stone** as a common material in every region. A narrow exception to D123's "no new material".
+> - **D214 Region locks apply to everyone.** When quest-based region locks (D167) turn on, they apply to **everyone, existing players included**. *Lead interpretation, pending owner change:* show a one-time notice explaining why.
+> - **D215 Leader access for squads.** **Only the squad leader** needs region access for the squad to enter. Narrows D167's per-player Drop Select for squads.
+
 **Target file:** `docs/research/12-maps-realms-and-hub.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

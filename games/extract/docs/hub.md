@@ -1,5 +1,13 @@
 # Hub: the frontier camp (approved overhaul)
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D197 Hub crafting is for beginners.** Hub crafting is limited to **beginner / tier 1 recipes**. Higher recipes need the **Personal Realm Craft station**. This replaces the card answer (hub recipes plus small perks later) and narrows D61 and D174's Hub Blacksmith as the station for all gear crafting. Which recipes count as tier 1 is set in the crafting spec.
+> - **D219 Class pick waits for the new hub.** The required class pick (D65) **waits for the new hub** (Hub V2).
+> - **D220 Invites and parties after launch.** **Friend invites and parties both come after launch.** Keeps D143 and defers D178's invites. *Lead interpretation, pending owner change:* until then co-op squads form only through the matchmaking queue, and D207 and D215 apply to queued squads.
+> - **D252 Hub Neon per group.** The hub's **40-Neon limit applies per group**, as `hub_budget` counts it, replacing the whole-hub reading. *Design note:* watch phone performance.
+> - **D263 Manual queue launch.** A partly filled queue launches **manually only** (Launch Now); there is no automatic launch.
+
 > **Status:** approved design (owner, Dec 15, 2026, hub decisions D1 to D6; decision log D54). **The new layout is built but switched off** (`Config.Hub.LayoutV2 = false`); the live hub is still the island layout. **Code today:** `HubLayout`, `HubDistricts`, `PartyQueue`, `HubRiftPortalBoot`, `PlotService`. **Checked against:** Bible rev 50.
 > **Replaces** [`hub-world.md`](hub-world.md) (archived; Convergence rules now live in [`convergence.md`](convergence.md)) and [`hub_redesign.md`](hub_redesign.md) (superseded; its plaza coordinates for the bus, wagon, vault, board and courtyard are still the reference). [`hub_districts.md`](hub_districts.md) is the **district appendix** of this page. Draft board listings: [`hub_listings_draft.md`](hub_listings_draft.md) (unlisted).
 
