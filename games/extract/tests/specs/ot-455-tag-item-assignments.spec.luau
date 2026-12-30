@@ -258,4 +258,34 @@ return function(ctx)
 		-- the internal tag lives only in the server module
 		check(string.find(src, "internal.no_exchange", 1, true) == nil, "no internal tag in shared data")
 	end)
+
+	test("OT-455 tags: a supplied catalog limits the index and missing content still fails validation", function()
+		local d = freshData()
+		local c = catalogs()
+		c.item = table.clone(c.item)
+		c.item.quest_item = nil
+		local limited = TagRegistry.build(d, { item = c.item })
+		local selected = limited.select({ type = "item", everything = true })
+		eq(#selected, 98, "only supplied catalog items are selected")
+		eq(joined(limited.tagsOf("item", "quest_item")), "", "missing content has no tags")
+		local serverView = limited.withInternal(InternalTagData)
+		check(
+			not serverView.has("item", "quest_item", "internal.no_exchange"),
+			"server view also excludes missing content"
+		)
+		local found = joined(TagRegistry.validate(d, c, { internalData = InternalTagData }))
+		check(
+			string.find(found, "references: assignment to missing item quest_item", 1, true) ~= nil,
+			"missing content is still a validation problem"
+		)
+		eq(
+			#limited.select({ type = "build", everything = true }),
+			10,
+			"an unsupplied type still indexes its assignments"
+		)
+		local empty = TagRegistry.build(d, { item = {} })
+		eq(#empty.select({ type = "item", everything = true }), 0, "an empty supplied catalog indexes nothing")
+		local unsupplied = TagRegistry.build(d, nil)
+		eq(#unsupplied.select({ type = "item", everything = true }), 99, "no catalogs indexes every assignment")
+	end)
 end
