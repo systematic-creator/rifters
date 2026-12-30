@@ -1,11 +1,16 @@
 # 17 — Retention, endgame and live-ops: return loops, the Convergence and updates
 
+> **Rev 52 addendum (2026-12-29):** these resolutions of the conflicts in [research 24](24-owner-decisions-consistency-check.md) win over older text on this page, including the rev 51 notes. Full text in [DECISIONS.md](../../games/extract/docs/DECISIONS.md). Building waits for signed-off specs.
+>
+> - **D292 Convergence reward outside the FP cap.** The Convergence's one-time FP reward is a **one-time milestone outside the 600 FP weekly cap** (D209). *Lead interpretation, pending owner change:* the D211 check keeps D29's existing "highest FP present on the server" rule, and the weekly cap applies before the genre multiplier, as D41 does for daily caps.
+> - **D294 Variant queue fallback.** *Lead interpretation, pending owner change:* queue screens **show how many players are waiting** and keep Launch Now easy to find. After a wait, a **variant queue can merge into the normal queue**. The wait length is set in the spec, players see that the merge happened, and merging never launches a partly filled queue on its own (D263).
+
 > **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
 >
-> - **D211 Convergence faction requirement.** The Convergence requires **any three factions at rank 4**, replacing every open faction. Hidden factions still never count (D52).
+> - **D211 Convergence faction requirement.** The Convergence requires **any three factions at rank 4**, replacing every open faction. Hidden factions still never count (D52). *(2026-12-29: see D292.)*
 > - **D258 New maps mid-Convergence.** If maps are added while a player is in Convergence chapter 1, **any maps count, up to the same number** required when they started.
 > - **D272 Community goals.** Community goals use a **global counter with cosmetic rewards**. This needs cross-server storage; targets still need owner approval (D125).
-> - **D273 Separate variant queues.** Normal and variant versions of a map have **separate queues**. *Lead interpretation, pending owner change:* show how many players are waiting in each queue. *Design note:* this splits a small player pool, more so with manual-only launch (D263).
+> - **D273 Separate variant queues.** Normal and variant versions of a map have **separate queues**. *Lead interpretation, pending owner change:* show how many players are waiting in each queue. *Design note:* this splits a small player pool, more so with manual-only launch (D263). *(2026-12-29: see D294.)*
 > - **D274 Update cadence.** Planned updates ship **every two weeks**. *Lead interpretation, pending owner change:* four weeks is the fallback if quality slips.
 > - **D275 Retention goals.** Set **no retention goals until measured**.
 

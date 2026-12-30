@@ -1,9 +1,13 @@
 # Rifters visual direction
 
+> **Rev 52 addendum (2026-12-29):** these resolutions of the conflicts in [research 24](../../docs/research/24-owner-decisions-consistency-check.md) win over older text on this page, including the rev 51 notes. Full text in [DECISIONS.md](../../games/extract/docs/DECISIONS.md). Building waits for signed-off specs.
+>
+> - **D295 Neon fallback.** *Lead interpretation, pending owner change:* the per-group Neon limit (D252) is **verified in phone tests**. If it is over budget, the hub **falls back to the whole-hub limit**.
+
 > **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
 >
 > - **D251 Per-region part limits.** Map part limits become **per region, set after phone tests**. Current whole-map limits hold until then.
-> - **D252 Hub Neon per group.** The hub's **40-Neon limit applies per group**, as `hub_budget` counts it, replacing the whole-hub reading. *Design note:* watch phone performance.
+> - **D252 Hub Neon per group.** The hub's **40-Neon limit applies per group**, as `hub_budget` counts it, replacing the whole-hub reading. *Design note:* watch phone performance. *(2026-12-29: see D295.)*
 > - **D253 Interior part limit.** The Personal Realm interior part limit is **set after phone tests**.
 > - **D254 Phone graphics default.** Phones default to **Medium** graphics, lowered if tests fail.
 > - **D278 Shared motif.** **Stepped rift shards** are the visual motif shared by all Realms.
