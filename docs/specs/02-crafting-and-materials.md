@@ -1,7 +1,8 @@
 # Rifters spec 02: Crafting and materials
 
-**Status:** Draft, awaiting owner sign-off
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 53, decisions D1 to D303
+**Status:** Approved by owner 2026-12-29
+**Approved:** 2026-12-29, 6:17 PM AKST, with the answers to Q1 to Q5 below (spec 2 sign-off card). Build listings follow the split in §14.
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 54, decisions D1 to D308
 **Scope:** Material-matched costs for Personal Realm Phase 1, Blacksmith gear, upgrades, repairs, enhancement and Alchemy; where each crafting service happens; Stone and regional material supply; the hub exchange; pacing for the 285-unit Phase 1.
 
 *Sources: D46, D50, D55, D61, D123, D174, D179, D181, D182 to D184, D191 to D197, D228 to D231, D248, D249, D282, D290, D297, D298; [spec 01](01-tag-registry.md) (approved); [research 06](../research/06-crafting-and-materials-economy.md); [research 07](../research/07-credits-economy-and-shops.md); [research 22](../research/22-universal-tag-registry.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
@@ -10,8 +11,8 @@
 
 - **What changes for players:** Personal Realm builds and gear cost the materials they are made of, not Scrap Metal for everything. Stone is a new common material. The hub crafts beginner recipes; higher recipes need the home Craft station. Gear can be enhanced in quality, with a risk of degrading or breaking.
 - **Numbers:** every amount below is a proposal unless marked **[fixed]**. Amounts marked **[sim]** must be checked by the economy simulation before release (D297).
-- **Depends on:** spec 01 jobs T1 to T3 (registry, item assignments, cost planner). Nothing here is built before owner sign-off.
-- Open questions for the owner are in [§12](#12-open-questions).
+- **Depends on:** spec 01 jobs T1 to T3 (registry, item assignments, cost planner). The owner signed off on 2026-12-29.
+- The five questions in [§12](#12-open-questions) were answered by the owner at sign-off.
 
 ## 0. How to read this spec
 
@@ -84,9 +85,9 @@ Check: 23 + 40 + 54 + 102 + 66 = 285. By material: 136 + 118 + 14 + 12 + 5 = 285
 | Alchemy, Uncommon and higher | Personal Realm Craft station | As above |
 | Salvage (found items and gear) | Hub salvage bench and Hub Blacksmith | Stays at the hub [fixed, D298] |
 | Repair | Hub Blacksmith | Stays at the hub [fixed, D298] |
-| Item-level upgrades | Hub Blacksmith | Proposed (Q2) |
-| Quality enhancement | Hub Blacksmith | Proposed (Q2); D229 names the Blacksmith |
-| Affix rerolls | Hub Blacksmith | Proposed, with level upgrades |
+| Item-level upgrades | Hub Blacksmith, every rarity | [fixed, D305, Q2 A] |
+| Quality enhancement | Hub Blacksmith, every rarity | [fixed, D305, Q2 A]; D229 names the Blacksmith |
+| Affix rerolls | Hub Blacksmith, every rarity | [fixed, D305, Q2 A], with level upgrades |
 | Material exchange | Hub salvage bench | §9 |
 | Research (blueprints, affix discovery) | Hub Researcher | Unchanged (D174) |
 
@@ -94,7 +95,7 @@ The Base Forge, when designed, takes the same gear role at home (D174). Until th
 
 ## 6. Tier 1 hub recipes
 
-Tier 1 means **Common** recipes [sim for pacing, Q1]:
+Tier 1 means **Common** recipes: the nine Common gear bases and three Common Alchemy recipes [fixed, D304, Q1 A] [sim for pacing]:
 
 | Recipe | Station | Materials | Credits |
 | --- | --- | --- | --- |
@@ -135,7 +136,7 @@ Material counts are 8, 12, 16, 20 and 24 from Common to Legendary, split by the 
 | Old Compass | Mechanical Parts / Glass / Scrap Metal | 4 / 2 / 2 | 6 / 4 / 2 | 8 / 5 / 3 | 10 / 6 / 4 | 12 / 7 / 5 |
 | Rune Stone | Stone / Paper | 6 / 2 | 9 / 3 | 12 / 4 | 15 / 5 | 18 / 6 |
 
-- **Legendary** also costs **1 essence of any kind** (`swap.essence`) [fixed, D193], on top of the 24 units. Rune Dust is no longer required.
+- **Legendary** also costs **1 essence of any kind** (`swap.essence`) [fixed, D193, D306, Q3 A], on top of the 24 units. Rune Dust is no longer required.
 - Each crafted or upgraded piece records the materials paid, for salvage and refunds.
 - Crafted gear stays bound with no trader value until the economy simulation is done.
 
@@ -181,12 +182,14 @@ Outcomes: **success** (one step up), **no change**, **degrade** (one step down, 
 | --- | --- | --- | --- | --- |
 | Terrible | 95% | 5% | 0% | 0% |
 | Bad | 85% | 12% | 3% | 0% |
-| Poor | 75% | 15% | 8% | 2% |
-| Average | 65% | 15% | 15% | 5% |
-| Decent | 50% | 15% | 25% | 10% |
+| Poor | 75% | 17% | 8% | 0% |
+| Average | 65% | 20% | 15% | 0% |
+| Decent | 50% | 25% | 25% | 0% |
 | Good | 35% | 15% | 32% | 18% |
 
 All rows are **[sim]**. Success falls and the degrade and break chances rise with quality [fixed, D229].
+
+**Safer table (D308, Q5 B):** items below good quality can never break. The drafted break chances for poor (2%), average (5%) and decent (10%) move to **no change**, so success and degrade rates stay as drafted. From good quality up, the row is unchanged (18% break). A break still leaves the item broken but repairable (D46, D229).
 
 Cost per attempt depends on current quality [fixed, D229]: **25% / 30% / 35% / 40% / 50% / 60%** of the piece's crafting materials from terrible to good, rounded up per material, plus the same share of its crafting Credit price [sim]. Enhancement uses the piece's own materials. The result is rolled on the server and shown before confirming as chances, not as a promise.
 
@@ -249,45 +252,47 @@ Expected direct units per successful raid at 12 components, averaged over the fo
 | Precious Metal | 12 | 0.48 | 25 | 1.1 | 11 |
 | Mechanical Parts | 5 | 0.81 | 6 | 1.8 | 3 |
 
-**Proposal [sim]:** raise the direct-component target from 12 to **27 per successful steady raid**, by converting some non-component rolls rather than adding rolls, keeping the regional shares. Full Phase 1 then takes about **37 successful raids**, about 10 days for a steady player, the same pace research 06 aimed for. Salvage and mob drops shorten this; spending materials on gear lengthens it. The extra components carry trader value, so the simulation checks Credits and FP (D297). If it fails, lower the Phase 1 split only with owner approval, since 285 is fixed.
+**Approved [sim] (D307, Q4 A):** raise the direct-component target from 12 to **about 27 per successful steady raid**, by converting some non-component rolls rather than adding rolls, keeping the regional shares. Full Phase 1 then takes about **37 successful raids**, about 10 days for a steady player, the same pace research 06 aimed for. Salvage and mob drops shorten this; spending materials on gear lengthens it. The extra components carry trader value, so the simulation checks Credits and FP (D297). If it fails, lower the Phase 1 split only with owner approval, since 285 is fixed.
 
 ## 11. Materials tab and saves
 
 - Stored materials appear in a **separate materials tab** [fixed, D249], with filter chips from spec 01.
 - Saves: recording materials paid per build or piece adds a small optional field. Existing profiles load unchanged, and owned builds stay owned. The save format change is reviewed by the lead.
 
-## 12. Open questions
+## 12. Open questions (resolved at sign-off, 2026-12-29)
 
-The spec text follows option A in each case.
+The owner answered on 2026-12-29 at 6:17 PM AKST: Q1 to Q4 option A, Q5 option B. The spec text follows those answers.
+
+**Sign-off record:** the owner approved this spec with these answers (D304 to D308).
 
 ### Q1. Which recipes are tier 1 at the hub?
 
-- A. Common recipes only: the nine Common gear bases and three Common Alchemy recipes (recommended). Matches "beginner".
+- A. Common recipes only: the nine Common gear bases and three Common Alchemy recipes (recommended). Matches "beginner". **Chosen.**
 - B. Common and Uncommon recipes.
 - C. Common gear only; all Alchemy moves to the home Craft station.
 
 ### Q2. Where do item-level upgrades, rerolls and quality enhancement happen?
 
-- A. At the Hub Blacksmith for every rarity, with salvage and repair (recommended). Only crafting higher rarities needs the home Craft station.
+- A. At the Hub Blacksmith for every rarity, with salvage and repair (recommended). Only crafting higher rarities needs the home Craft station. **Chosen.**
 - B. At the Hub Blacksmith for Common gear; Uncommon and higher move to the home Craft station.
 - C. All three move to the home Craft station.
 
 ### Q3. How should Legendary crafting charge its essence?
 
-- A. 1 essence of any kind on top of the 24 materials (recommended). Keeps D193's requirement without blocking on one Realm.
+- A. 1 essence of any kind on top of the 24 materials (recommended). Keeps D193's requirement without blocking on one Realm. **Chosen.**
 - B. 1 essence of any kind, counted inside the 24 materials.
 - C. 2 essences of any kind on top of the 24 materials.
 
 ### Q4. How should Phase 1 pacing be kept near 10 days?
 
-- A. Raise direct components to about 27 per successful raid and keep 285 units (recommended). Keeps D192's total.
+- A. Raise direct components to about 27 per successful raid and keep 285 units (recommended). Keeps D192's total. **Chosen.**
 - B. Keep about 12 to 15 components per raid and accept about 20 days for Phase 1.
 - C. Raise components to about 20 per raid and accept about 14 days.
 
 ### Q5. Should the enhancement risk table in §8 be the starting point?
 
 - A. Use the §8 table and tune it after simulation and playtests (recommended).
-- B. Make enhancement safer: no break below good quality.
+- B. Make enhancement safer: no break below good quality. **Chosen.**
 - C. Make enhancement harsher: break possible from poor quality.
 
 ## 13. Cross-check
@@ -310,11 +315,11 @@ The spec text follows option A in each case.
 | D297 simulation balances income | [sim] marks |
 | D184 regional and rarer materials | §10 |
 
-No conflict with D1 to D303 was found. Spec 01's payment planner rules are followed in §2.
+No conflict with D1 to D303 was found. At sign-off the owner settled Q1 to Q5 as D304 to D308; the safer enhancement table (D308) is applied in §8. Spec 01's payment planner rules are followed in §2.
 
-## 14. Proposed listings (not posted)
+## 14. Build listings
 
-Each is Size M. None is posted before owner sign-off.
+Each is Size M. The owner approved this split at sign-off. Listings that need the tag registry's item assignments or cost planner wait until those merge.
 
 | # | Listing | Size | Scope | Depends on | Auto-merge |
 | --- | --- | --- | --- | --- | --- |
