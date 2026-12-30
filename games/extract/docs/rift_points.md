@@ -1,5 +1,10 @@
 # Rift points: choosing where to drop, and leaving through the same rifts
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D189 Extraction at collapse.** An extraction countdown that has **already started** still finishes when the Rift collapses.
+> - **D215 Leader access for squads.** **Only the squad leader** needs region access for the squad to enter. Narrows D167's per-player Drop Select for squads.
+
 > Design and phasing. **Built:** rift points, Drop Select and last drop (`RiftRules`, `Rifts`, `DropSelect`, `LastDrop`; see [`status.md`](status.md)). Under D178 the Central Rift Portal replaces the hub gateways mentioned below. Approved by the owner on 2026-12-07 (t86u): *"Upon starting a raid world player should be able to choose which region they drop in and which drop point on that region they want to spawn at (each map needs at least 2 drop points / "rift points" that act as both drop points and exfil)."*
 > Read [`GAME_BIBLE.md`](../../../docs/GAME_BIBLE.md) sections 2, 3.17, 4 and 9 first. Related: [`maps_genres.md`](maps_genres.md) (regions, trails, unlocks), [`enemy_levels.md`](enemy_levels.md) (level bands), [`quests.md`](quests.md), [`hub_redesign.md`](hub_redesign.md) (gateways), the map contract in [`places/maps/README.md`](../places/maps/README.md) and the internal process docs.
 

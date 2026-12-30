@@ -1,5 +1,10 @@
 # Audio plan
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D277 Audio sources.** Allowed audio is **Pro Sound Effects plus original sounds**, widening D13.
+> - **D281 Music later.** Music comes **after warning, chase and ambient sounds**.
+
 ## 1. What is audible today
 
 [`Sounds.luau`](../shared/src/shared/Sounds.luau) defines clip IDs, volumes and categories. See [audio assets](audio-assets.md) for sources and upload records.

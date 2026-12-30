@@ -1,5 +1,16 @@
 # Pure-genre maps and rift-storm variants
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D185 New places approved.** New Roblox places are approved for **Sundered Realm** and the **Rift Crossroads** tutorial, keeping D79 and D83. The owner creates them in Roblox; APIs cannot create places. No other new place is approved.
+> - **D212 One tag registry.** Rifters gets **one general tag registry**, modelled on System Lands but **without gradual discovery**. It is researched and specified **before** the crafting and Personal Realm specs. Details in research 22 stay proposals except where D282 to D284 decide them.
+> - **D214 Region locks apply to everyone.** When quest-based region locks (D167) turn on, they apply to **everyone, existing players included**. *Lead interpretation, pending owner change:* show a one-time notice explaining why.
+> - **D215 Leader access for squads.** **Only the squad leader** needs region access for the squad to enter. Narrows D167's per-player Drop Select for squads.
+> - **D216 New multi-route main questline.** An **entirely new main questline** with **multiple routes to completion** opens the first locked region. Rewards **vary by route** and stay inside the income caps.
+> - **D251 Per-region part limits.** Map part limits become **per region, set after phone tests**. Current whole-map limits hold until then.
+> - **D272 Community goals.** Community goals use a **global counter with cosmetic rewards**. This needs cross-server storage; targets still need owner approval (D125).
+> - **D273 Separate variant queues.** Normal and variant versions of a map have **separate queues**. *Lead interpretation, pending owner change:* show how many players are waiting in each queue. *Design note:* this splits a small player pool, more so with manual-only launch (D263).
+
 > Design and phasing. **Partly built (rev 50):** Lantern's Rest and Rust Lands are registered merged maps; Sundered Realm and Wacky World are built without places. Variants are not built. Approved by the owner on 2026-12-07 (t70u, t71u): each genre gets one dedicated **pure-genre map** with ever-expanding regions; special variant maps (corrupted, fusion, split, chaos) come later. t70u picked the genres: merge Slasher Town and Forest Cabin into one horror map, keep Dust Creek as western, add post-apocalyptic and cartoon; **t71u added fantasy** as a fifth.
 > Read [`GAME_BIBLE.md`](../../../docs/GAME_BIBLE.md) sections 4 (maps), 5 (roster), 6 (hub), 7 to 11 (art, audio, UI, content, tech) and the **map contract** in [`places/maps/README.md`](../places/maps/README.md) first. The quest design is in [`quests.md`](quests.md).
 

@@ -1,5 +1,12 @@
 # 07 — Credits economy, shops and stash: sources, sinks, prices and storage
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D228 Blacksmith level upgrade cost.** Each Blacksmith item-level upgrade costs **10% of the crafting price**.
+> - **D230 Mixed Credit sinks.** Surplus Credits leave through a **mix of all options**: home builds, repairs, storage and cosmetics, plus lower Credit income and higher crafting prices. *Lead interpretation, pending owner change:* keep the income trim and price rise modest and tune all of it with the economy simulation. D182's Personal Realm Credit prices stay final.
+> - **D231 Storage upgrades need the home Stash.** **Storage upgrades require the Personal Realm Stash.**
+> - **D249 Materials tab.** Stored materials go in a **separate materials tab**.
+
 **Target file:** `docs/research/07-credits-economy-and-shops.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

@@ -1,5 +1,11 @@
 # Faction shops and the General Store
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D221 Dropped items.** **Any squadmate can pick up** items a player drops, as today. This is an exception, inside a raid, to the no-transfer rule; there is still no trading system.
+> - **D256 Faction rank cosmetics.** Faction ranks give the **cosmetic rewards proposed in research 09**, especially at rank 4.
+> - **D257 Faction rank gear and Credits.** Faction ranks also give **access to better faction loot and gear**, **faction-tied gear rewards** and **Credits on rank up**. *Lead interpretation, pending owner change:* rank-up Credits stay inside the income caps, and these rewards give no FP. *Design note:* D179's cosmetic-only limit still covers Personal Realm rank rewards.
+
 Decision **D34** (owner request t46u): *"Each faction shop should have genre specific gear that can only be bought through contribution rather than the generic gear (which should be in a general store)."*
 
 This doc supersedes the shop parts of [`factions.md`](factions.md) (section 1 `shop` fields and section 2 shop and price rules), the "Faction / hub shop" row of [`weapon-scaling.md`](weapon-scaling.md) section 2, and the "no new weapon ids" line of its section 10. Everything else in those docs stands: tiers, quests, selling genre loot for FP, the D33 caps, the D32 UI style.

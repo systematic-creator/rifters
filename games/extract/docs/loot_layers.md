@@ -1,5 +1,17 @@
 # Loot layers, components and salvage
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D191 Stone.** Add **Stone** as a common material in every region. A narrow exception to D123's "no new material".
+> - **D192 Phase 1 material total.** Personal Realm Phase 1 costs **285 material units** in total, with the same supply (the regional distribution proposed in research 06). This sets the total under D183 and replaces D182's 570 Scrap Metal; D182's Credit prices stay. The split per purchase is set in the crafting spec. *Design note:* 285 is about twice the 127 units the proposed supply was sized for, so pacing will be slower or drop rates need tuning.
+> - **D193 Legendary essences.** Legendary crafting still needs an essence but accepts **any available essence**, so an unreleased Realm's essence (such as Rune Dust) cannot block it.
+> - **D194 Hub material exchange.** A fixed, game-run **hub exchange at 2:1 value** is the fallback for missing materials: the player gives twice the value received. This is not player trading. *Design note:* bound booster Cloth, premium items and quest items stay excluded, as research 06 proposed and Bible 14 requires.
+> - **D212 One tag registry.** Rifters gets **one general tag registry**, modelled on System Lands but **without gradual discovery**. It is researched and specified **before** the crafting and Personal Realm specs. Details in research 22 stay proposals except where D282 to D284 decide them.
+> - **D225 Gear drops on top.** Gear drops are **added on top of current loot**. *Design note:* needs an economy simulation.
+> - **D227 0.1% Legendary chance.** Some Legendary loot also has a **0.1% chance on loot generation or gear drops**. Which items and sources qualify is an open item (research 24).
+> - **D249 Materials tab.** Stored materials go in a **separate materials tab**.
+> - **D282 Material substitution.** Materials substitute **one for one, only among materials tagged interchangeable**. **Precious Metal** stays separate.
+
 > **Rev 50 update (2026-12-29):** builds cost matching materials (D183), and regions and Realms favour certain materials, with rarer genre, region, mob and boss materials (D184). There are **14 components and 5 essences**; "Scrap" means Scrap Metal (D123).
 
 

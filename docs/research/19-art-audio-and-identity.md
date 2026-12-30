@@ -1,5 +1,14 @@
 # 19 — Art, audio, lore and identity: Realm styles, tone and naming
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D213 Codex.** Rifters gets a **codex** combining a **bestiary, glossary and lore journal**. *Lead interpretation, pending owner change:* bestiary entries unlock on first encounter and deepen with defeats; lore comes from hidden quests and bosses; entries start short and grow with each region. Details in research 23 stay proposals except where D285 to D288 decide them.
+> - **D277 Audio sources.** Allowed audio is **Pro Sound Effects plus original sounds**, widening D13.
+> - **D278 Shared motif.** **Stepped rift shards** are the visual motif shared by all Realms.
+> - **D279 Lore frame.** Lore uses a **short shared frame**; the origin of the rifts stays **unknown**.
+> - **D280 Rarity markers.** Add **small rarity markers in item panels**, beyond colour.
+> - **D281 Music later.** Music comes **after warning, chase and ambient sounds**.
+
 **Target file:** `docs/research/19-art-audio-and-identity.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

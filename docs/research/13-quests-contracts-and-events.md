@@ -1,5 +1,14 @@
 # 13 — Quests, contracts and in-raid events: questlines, rewards and rare events
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D214 Region locks apply to everyone.** When quest-based region locks (D167) turn on, they apply to **everyone, existing players included**. *Lead interpretation, pending owner change:* show a one-time notice explaining why.
+> - **D216 New multi-route main questline.** An **entirely new main questline** with **multiple routes to completion** opens the first locked region. Rewards **vary by route** and stay inside the income caps.
+> - **D217 Main quests at the reward cap.** Main quests **unlock on claim**, and main claims are **shown first**. Existing caps stay.
+> - **D218 Contract rewards.** Offer **more contracts with smaller rewards** inside the income caps, rather than one consolidated daily and weekly payout per faction.
+> - **D246 Events and challenges.** **One Rift Challenge** may appear alongside a rare event.
+> - **D259 Quest bosses later.** Quest bosses (D74) come **later, as optional side-line finales**.
+
 **Target file:** `docs/research/13-quests-contracts-and-events.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

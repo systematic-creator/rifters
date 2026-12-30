@@ -1,5 +1,9 @@
 # Rifters release checklist
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D274 Update cadence.** Planned updates ship **every two weeks**. *Lead interpretation, pending owner change:* four weeks is the fallback if quality slips.
+
 Dev and Prod are separate targets. Test the exact candidate in the private Dev universe.
 Only the lead publishes to Prod, after the owner approves the candidate commit and release notes.
 For variable names, experience setup and place mapping, see

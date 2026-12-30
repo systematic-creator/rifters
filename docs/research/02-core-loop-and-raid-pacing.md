@@ -1,5 +1,11 @@
 # 02 — Core extraction loop and raid pacing: Delve & Bank, escalation, loss and extraction
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D188 Escalation overtime.** Rift Escalation (D169) overtime lasts **6 minutes with 3 tiers**, adopted after testing. Replaces the 15 minutes and 5 tiers set in code.
+> - **D189 Extraction at collapse.** An extraction countdown that has **already started** still finishes when the Rift collapses.
+> - **D190 Beginner protection extended.** Loadout protection for **levels 1 to 4** also covers **disconnects and Rift collapse**. Extends D90; loot found in the raid is still lost.
+
 **Target file:** `docs/research/02-core-loop-and-raid-pacing.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

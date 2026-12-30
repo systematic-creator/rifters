@@ -1,5 +1,13 @@
 # 14 — Phone and Xbox controls and UI: bindings, HUD, menus and accessibility
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D222 Phone layout.** The phone raid layout has **eight action buttons**, with **Character and View at the top right**.
+> - **D223 Controller utility layer.** Extra controller actions go on **hold RB**; the camera toggle **stays on the D-pad** (D-pad Down). This is an exception to Bible 9's rule against world actions on the D-pad. Skills stay on hold LB (D45).
+> - **D260 PC controls.** On PC, **left click hits**, **right-drag turns the camera** and **E is Use**. Replaces E as Hit and the earlier rule that mouse buttons stay free. The owner's first idea of right click to hit (t417u) is superseded by this answer.
+> - **D261 Y in the hub.** In the hub, **Y opens the Character menu**.
+> - **D262 Accessibility settings.** Add **text size** and **reduced motion** settings.
+
 **Target file:** `docs/research/14-controls-and-ui-phone-xbox.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

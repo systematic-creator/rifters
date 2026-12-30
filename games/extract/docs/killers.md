@@ -1,5 +1,9 @@
 # KILLER CONTRACT
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D244 No forced boss lures.** **Forced boss lures are removed** and encounters rely on exploration. Replaces D35's timed lure. *Design note:* the combat spec keeps the opt-in "survive while hunted" objective working, since only forced lures were removed.
+
 > **Now bosses (owner, Dec 16, 2026; D67 to D76).** The enemies this doc calls "killers" are now **bosses**, and they can be killed. Tiers: elite, boss, quest boss and region boss. Knockdowns and revivals scale with tier, replacing the flat 3-knockout loop, and only elites respawn after the final death (lead default). The file name stays because code comments point at it; internal code ids stay for now (D73). Tier design: [`bosses.md`](bosses.md). Where this doc describes the live D31 loop, that is what the code does today until the code follow-ups land.
 
 Killers are the enemies of Rifters: Dead by Daylight-style AI that wander a territory,

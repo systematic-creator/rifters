@@ -1,5 +1,13 @@
 # 23 — Codex: bestiary, glossary and lore journal
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D213 Codex.** Rifters gets a **codex** combining a **bestiary, glossary and lore journal**. *Lead interpretation, pending owner change:* bestiary entries unlock on first encounter and deepen with defeats; lore comes from hidden quests and bosses; entries start short and grow with each region. Details in research 23 stay proposals except where D285 to D288 decide them.
+> - **D285 Codex tab.** The codex is a **fifth Codex tab** in the Character Menu (D177).
+> - **D286 Codex progress on failure.** **Bestiary progress survives failed raids**; only lore needs extraction.
+> - **D287 Glossary display.** The glossary shows **all public terms from the start**, with core terms pinned.
+> - **D288 Codex rewards.** Codex completion gives **titles plus small Credits**, within the income caps and never FP.
+
 **Target file:** `docs/research/23-codex-bestiary-glossary-lore.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

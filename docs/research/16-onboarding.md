@@ -1,5 +1,16 @@
 # 16 — Onboarding: the first session, tutorial and teaching systems over time
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D185 New places approved.** New Roblox places are approved for **Sundered Realm** and the **Rift Crossroads** tutorial, keeping D79 and D83. The owner creates them in Roblox; APIs cannot create places. No other new place is approved.
+> - **D265 Shorter hub tour.** The hub tour is **shorter**.
+> - **D266 Class explanation.** The class pick explains each class by **plain role and skills, with stats hidden by default**. A **toggle shows advanced stat summaries**.
+> - **D267 Skill previews.** Inspecting or hovering a skill shows a **looping preview animation** in the style of Warframe. *Lead interpretation, pending owner change:* previews arrive with finished skill animations, with a text-and-icon fallback until then.
+> - **D268 Tutorial replay loot.** Tutorial replays give loot **once a day**.
+> - **D269 Tutorial skippers.** Players who skip the tutorial get the **starter kit only**.
+> - **D270 Delayed hints.** Later systems are taught by **delaying hints, not access**.
+> - **D271 Guide quests.** Advanced hints and refreshers are delivered as **short optional guide quests** framed as "filler" quests.
+
 **Target file:** `docs/research/16-onboarding.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

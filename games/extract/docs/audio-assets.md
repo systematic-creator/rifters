@@ -1,5 +1,9 @@
 # Audio and image assets uploaded by us
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D277 Audio sources.** Allowed audio is **Pro Sound Effects plus original sounds**, widening D13.
+
 Everything here was uploaded on 2026-12-04 to Roblox with the Open Cloud Assets API
 (`POST https://apis.roblox.com/assets/v1/assets`) as the creator **systemic_creator** (user 12118687553).
 The dev universe is 10781154263. The ids live in [`TouchIcons.luau`](../shared/src/shared/TouchIcons.luau),

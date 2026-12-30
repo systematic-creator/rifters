@@ -13,3 +13,9 @@
 - **The end goal** (what every task should push toward): a polished, atmospheric, replayable extraction loop that a stranger on a phone or an Xbox can pick up in seconds, feel real tension in, and want to run again, with a hub that feels like a place (a survivors' camp at a rift between Realms), bosses and mobs that look and sound like what they are, and long-term goals (factions, the Convergence) that pay out slowly.
 - **Public status:** the Dev universe is the one people can play. A merge to `main` publishes the four Dev places (hub and three maps) automatically, so **treat every merge as a release** (see [tech rules](11-tech-rules.md#11-tech-rules)).
 - **Monetization (D181, rev 48, owner 2026-12-29):** optional Robux premium purchases are allowed under non-unbalancing PvE rules: cosmetics first, premium kits later, XP and resource boosters only, and no FP boosters. Never pay-to-win, never loot boxes or paid random items. Every product stays off until sys_owner approves it. See [14 premium purchases](14-premium-purchases.md). This replaces D7 ("none now; later cosmetics only").
+
+**Owner decisions, rev 51 (2026-12-29).** These win over older text above. Full text: `games/extract/docs/DECISIONS.md`; open conflicts: [research 24](../research/24-owner-decisions-consistency-check.md).
+
+- **D186 Build in parallel after research.** After the research pass, build **loss protection and clearer raids**, **Sundered Realm** and **premium purchases** in parallel, each from its signed-off spec. Purchases stay disabled under D181.
+- **D187 Co-op for launch.** Rifters launches as a **co-op PvE** game. PvP may be reconsidered later.
+- **D279 Lore frame.** Lore uses a **short shared frame**; the origin of the rifts stays **unknown**.

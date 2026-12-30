@@ -1,5 +1,12 @@
 # 22 — Universal tag registry: one registry like System Lands, without gradual discovery
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D212 One tag registry.** Rifters gets **one general tag registry**, modelled on System Lands but **without gradual discovery**. It is researched and specified **before** the crafting and Personal Realm specs. Details in research 22 stay proposals except where D282 to D284 decide them.
+> - **D282 Material substitution.** Materials substitute **one for one, only among materials tagged interchangeable**. **Precious Metal** stays separate.
+> - **D283 Undead tag.** The **undead** tag covers creatures designed as undead **plus horror spirits**.
+> - **D284 Mob kills in tagged quests.** Mob kills **count toward tagged quests after the quest rework**. Until then D143 holds.
+
 **Target file:** `docs/research/22-universal-tag-registry.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**
