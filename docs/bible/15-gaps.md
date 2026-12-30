@@ -96,7 +96,7 @@ Things this page cannot yet state as settled. If you know the answer, tell the l
   - **OC-07 Stacked income** (D225, D247, D227, D204, D201, D240, D257, D268, D288 against D230). *(Resolved 2026-12-29 by D297.)*
   - **OC-08 Reach of the 0.1% Legendary roll** (D227, D71, D143). *(Resolved 2026-12-29 by D293.)*
   - **OC-09 Scope of tier 1 hub crafting** (D197, D174, D180). *(Resolved 2026-12-29 by D298.)*
-  - **OC-10 Magic strikes against elites** (D242, D86). *(Resolved 2026-12-29 by D299.)*
+  - **OC-10 Magic strikes against elites** (D242, D86). *(Resolved 2026-12-29 by D299; corrected by D303: spells too, on elites only.)*
   - **OC-11 Bound items and drops** (D221, D34, D181). *(Resolved 2026-12-29 by D300.)*
   - **OC-12 Carried squadmates** (D215, D167). *(Resolved 2026-12-29 by D301.)*
   - **OC-13 Convergence check and FP cap** (D211, D209, D41). *(Resolved 2026-12-29 by D292.)*

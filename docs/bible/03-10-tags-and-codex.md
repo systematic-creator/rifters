@@ -6,6 +6,8 @@
 
 Approved design, not built. Research: [22 tag registry](../research/22-universal-tag-registry.md) and [23 codex](../research/23-codex-bestiary-glossary-lore.md). Anything in those reports not decided here stays a proposal until its spec is signed off.
 
+**Spec 1 sign-off (rev 53, 2026-12-29):** the owner approved [spec 01, the universal tag registry](../specs/01-tag-registry.md). Horror spirits are the Phantom Bride and the Glimmer, so both are undead. Inventory filter chips ship right after the registry is built. Automatic payment picks the cheapest materials first, with an editable preview.
+
 - **D212 One tag registry.** Rifters gets **one general tag registry**, modelled on System Lands but **without gradual discovery**. It is researched and specified **before** the crafting and Personal Realm specs. Details in research 22 stay proposals except where D282 to D284 decide them.
 - **D213 Codex.** Rifters gets a **codex** combining a **bestiary, glossary and lore journal**. *Lead interpretation, pending owner change:* bestiary entries unlock on first encounter and deepen with defeats; lore comes from hidden quests and bosses; entries start short and grow with each region. Details in research 23 stay proposals except where D285 to D288 decide them.
 - **D279 Lore frame.** Lore uses a **short shared frame**; the origin of the rifts stays **unknown**.
