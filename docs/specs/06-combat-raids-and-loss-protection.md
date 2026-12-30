@@ -3,7 +3,7 @@
 **Status:** Approved provisionally by lead under owner overnight authority 2026-12-29; owner reviews in the morning
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§19](#19-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §21.
 **Date:** 2026-12-29 · **Checked against:** Game Bible rev 58, decisions D1 to D342
-**Scope:** Rift Escalation overtime and collapse, extraction at collapse, the loss rules and loss protection (Safe Pocket, free Camp Kit, beginner loadout protection), damage and ambush limits, class strikes against elites, Vanish, dodge, boss tiers and knockdowns, boss difficulty judged by playtests, forced boss lures and the hunted objective, the shared mob limit, the first new enemies (the Warden and the Rust Junction mobs), Rift Challenges beside rare events, personal container loot, region tier enemy scaling, and the later free squad revive.
+**Scope:** Rift Escalation overtime and collapse, extraction at collapse, the loss rules and loss protection (Safe Pocket, free Camp Kit, beginner loadout protection), damage and ambush limits, class strikes against elites, Vanish, dodge, boss tiers and knockdowns, boss difficulty judged by playtests, forced boss lures and the hunted objective, the shared mob limit, the first new enemies (the Warden and the Rust Junction mobs), Rift Challenges beside rare events, personal container loot, region tier enemy scaling, the later free squad revive, and container search noise, Quick Search and lures (§22).
 
 *Sources: D18, D30, D35, D63, D67, D69, D70, D72, D78, D85, D86, D88, D89, D90, D98, D107, D108, D127, D130, D142, D143, D166, D168, D169, D170, D171, D175, D186, D187, D188, D189, D190, D221, D232, D233, D234, D235, D242, D243, D244, D245, D246, D247, D259, D264, D300, D303, D309, D318, D319, D323, D324, D325, D326, D327, D330, D332, D335, D336; [spec 03](03-personal-realm-and-prestige.md) (approved); [spec 04](04-progression.md) (approved); [spec 05](05-loot-gear-and-economy.md) (provisional); [research 02](../research/02-core-loop-and-raid-pacing.md); [research 03](../research/03-combat-classes-and-stealth.md); [research 04](../research/04-mobs-bosses-and-threats.md); [research 15](../research/15-social-party-and-pvp.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
 
@@ -253,3 +253,125 @@ Each is Size S or M. Posted after this spec under D327, staged by dependency. Th
 | R13 | Warden and Rust Junction mobs | M | §12. | R10 | no (combat, maps) |
 
 Checks skipped: economy and encounter simulation; phone and Xbox playtests.
+
+## 22. Container search, noise and lures
+
+**Status:** owner-requested feature (2026-12-30, 3:51 AM AKST), added to this provisional spec. The owner approved the direction and both lure roles (D374 to D376). Every number and unspecified detail below is a **lead default** (D377 to D379) that the owner can change in the morning review. Decisions D374 to D379; Bible rev 62.
+
+**What changes for players:** searching a container takes a short hold that depends on the container, and finishing a search makes a noise whose reach depends on the container. A **Quick Search** finishes faster but is louder. Nearby mobs that hear a loud search go to look: they walk to the noise, look around, then go back to their post. Players can throw a **Noise Lure** to pull those mobs away, and some lures and raid events make searches louder.
+
+### 22.1 Search time and noise by container type
+
+- The current server-timed hold stays: **1.5 to 4 s by type** [fixed, current code], timed by the server as today (`Containers.luau`, `ContainerRules.mayFinish`).
+- *Lead default (D377):* each type keeps its current search time and gets its own normal-search noise radius. Today every search makes the same 14-stud noise (`Config.Containers.SearchNoise`).
+
+| Container | Search time (s) | Normal noise radius (studs) |
+| --- | --- | --- |
+| Drawer | 1.5 | 10 |
+| Toolbox | 1.5 | 10 |
+| Cabinet | 2 | 14 |
+| Fridge | 2 | 14 |
+| Cash Box | 2 | 14 |
+| Crate | 2.5 | 18 |
+| Locker | 2.5 | 22 |
+| Reliquary Chest | 3 | 26 |
+| Safe | 4 | 32 |
+
+- Noise is made once, when the search finishes, as today. A cancelled hold makes no noise.
+- Loot rolls, loot amounts and container placement do not change, so the economy is unchanged by search noise itself.
+
+### 22.2 Quick Search
+
+- *Lead default (D377):* Quick Search takes **half the normal time** and makes **2.5 times the normal noise radius**. Existing search-time bonuses (Wits, Quick Hands; combined cap −25%) apply first, then the half. A Quick Search never takes less than **0.6 s**.
+- Quick Search gives the same loot roll as a normal search. It changes only time and noise.
+- The server decides the mode and the timing. The client only says which prompt was held; a Quick Search finish is checked against the Quick Search time, with the same lag margin, stale-hold and distance rules as today.
+- Controls, *lead default (D379):* a second **"Quick Search"** prompt sits on the same container, under the normal Search prompt.
+  - Keyboard: hold **E** for Search, hold **C** for Quick Search.
+  - Gamepad: hold **X** for Search, hold **D-pad Down** for Quick Search.
+  - Touch: tap and hold the Quick Search prompt, the same way Search works today.
+  - No new phone action button is added, so the eight-button raid layout stays (D222). Spec 10 may rebind these later.
+
+### 22.3 Noise radius modifiers
+
+The final radius is computed on the server, in this order, *lead default (D378)*:
+
+1. The type's normal radius (§22.1), times 2.5 for Quick Search.
+2. Times the stealth factor for the searcher's own search: crouching ×0.6, vanished ×0.4 (current `StealthRules`), or 1 otherwise.
+3. Times (1 − the searcher's total noise reduction): the **-Noise** gear affix, Wits' search noise −2% per point, and the Stealth skill. The total reduction is capped at **40%**.
+4. Times the lure and event amplifiers (§22.5).
+5. Clamped to **6 to 60 studs**.
+
+- Stealth's "faster silent container searches" (D170) shortens search time and lowers noise through step 3. It never makes a search silent.
+- Stealth stays optional for every class (D170). Quiet builds can search normally while crouched; loud Quick Searches are a choice.
+
+### 22.4 Searching enemies
+
+- *Lead default (D378):* a **mob** within the final radius of a finished search, or of a thrown lure, that is not already fighting a player enters **Searching**: it walks to the noise at walk speed, looks around for **8 s**, then returns to its post or wander route.
+- A Searching mob attacks only if it **sees** a player, using its normal sight rules. Noise alone never makes a mob attack.
+- A Searching mob counts as **unaware** for ambush until it sees a player, so stealth builds can ambush it (D170, D233).
+- **Bosses, quest bosses, region bosses and elites never react to search noise or lure noise** (D244: no forced boss lures). They keep hearing footsteps, swings, doors and extraction as today (spec 06 §10). The opt-in hunted contract is unchanged (D339).
+- Limits, *lead default (D378):* at most **3 mobs** react to one noise, nearest first, matching the rule that at most 3 mobs attack one player (D30). A mob ignores new search noises for **6 s** after it starts Searching. Searching never spawns mobs, and every mob still counts against the shared mob limit (D235). A mob does not follow a noise beyond its leash (D168).
+- Today a mob that hears a noise treats it like a last-seen position and chases it (`MobBrain`). Searching replaces that chase for search and lure noise only; other noises keep today's behaviour.
+- The Searching state is a small addition to the existing 5 Hz mob director and pure brain, with no pathfinding, to stay light on phones.
+
+### 22.5 Lures: thrown lures and louder searches
+
+The owner chose both roles (D376).
+
+**A. Thrown lures pull enemies away.** *Lead default (D379):*
+- The **Noise Lure** is a consumable item. Using it throws it up to **30 studs** ahead of the player, in the direction the player faces.
+- Where it lands it makes a **40-stud** noise every **1.5 s** for **6 s**. Mobs that hear it enter Searching toward the lure (§22.4). Bosses and elites ignore it.
+- A player carries at most **3** Noise Lures into a raid. Throwing uses the bag: select the lure and use it. No new button.
+
+**B. Lure items or events make search noise louder.** *Lead default (D379):*
+- A carried **Resonator** multiplies the carrier's search noise radius by **1.3**. It is not consumed. At most one Resonator counts.
+- During **Blood Moon** or **Rift Surge**, once those events are live in raids (spec 06 §14, spec 8), search noise is multiplied by **1.25**.
+- Amplifiers multiply together, and the 60-stud clamp in §22.3 still applies.
+
+**Sources.** *Lead default (D379):* Noise Lures and Resonators are found in containers and crafted from materials. They are **never sold for Robux**, because they give gameplay power. Adding them to loot tables or recipes is a later listing that runs the economy simulation **[sim]**.
+
+### 22.6 Squads, personal loot and stacking
+
+- *Lead default (D379):* each squad member's finished search makes its own noise. With personal container loot (D247, D330), each member searches a container separately, so one container can make several noises.
+- Noises stack only a little: search noises within **2 s** and **8 studs** of each other combine to the largest radius plus **25%** of each other radius, at most **1.5 times** the largest, and never above 60 studs.
+- Noise is heard by enemies only. Squadmates see the visual noise ring (§22.7) but are not otherwise affected.
+
+### 22.7 Feedback and accessibility
+
+- *Lead default (D379):* when a search finishes, the searching player sees a **visual noise ring** on the ground around the container, sized to the final radius. A short text label says **Quiet**, **Loud** or **Very loud**, with a different ring shape for each, so it does not rely on colour. Squadmates within 60 studs see the ring too.
+- A Searching mob shows a small **?** marker above it, so players can read its state without sound.
+- Reduced motion shows the ring without pulsing. Large text applies to the labels. Sound captions name the noise ("Search", "Quick Search", "Lure").
+- No asset IDs are introduced; the ring and marker are primitives.
+
+### 22.8 Server authority
+
+- Search mode, hold timing, noise radius, lure throws, lure counts and mob reactions are all decided on the server. The client sends only the prompt choice and shows feedback.
+
+### 22.9 Consistency check
+
+| Decision or doc | Result |
+| --- | --- |
+| D168 chase leash | Searching respects the mob's leash (§22.4). |
+| D169 Delve & Bank pacing; stealth optional | Search times stay 1.5 to 4 s, and Quick Search is optional. Concern: loud searches must not make raids drag; tune radii in playtests. |
+| D170 viable stealth | -Noise, crouch, vanish and Stealth shrink the radius; Searching mobs are unaware for ambush. |
+| D233 ambush limit | Unchanged; only decides when ambush applies. |
+| D244 no forced boss lures; D339 hunted contract | Bosses and elites ignore search and lure noise. This narrows §10's "bosses still hear noise" for these two noise kinds only. |
+| D235 shared mob limit; D30 mob rules | No spawns; at most 3 mobs react. |
+| D247, D330 personal container loot | Each member's search makes its own noise; stacking cap applies. |
+| Spec 04 skills and stats | Search-time cap −25% applies before Quick Search halves the time. |
+| Bible 3.5 and 2 | Updated in rev 62. |
+| Code note | The Jury-Rig skill in `progression.md` "finishes one container search instantly", but in code `jury_rig` is a heal. If an instant search is built later, it uses normal noise unless the player chose Quick Search. |
+
+### 22.10 Build listings
+
+Pure modules first, then wiring. Listings that depend on this docs change or on an earlier module are staged.
+
+| # | Listing | Size | Depends on | Auto-merge |
+| --- | --- | --- | --- | --- |
+| N1 | Pure search time and noise radius rules | S | This docs change | yes (pure module) |
+| N2 | Pure Searching reaction rules for mobs | S | This docs change | yes (pure module) |
+| N3 | Pure lure rules: thrown lure and amplifiers | S | N1 | yes (pure module) |
+| N4 | Server wiring: per-type noise and Quick Search prompt | M | N1 | no (live raid) |
+| N5 | Mob wiring: Searching state | M | N2, N4 | no (AI, combat) |
+| N6 | Client feedback: Quick Search prompt, noise ring, Searching marker | M | N4 | no (live raid UI, lead review) |
+| N7 | Thrown Noise Lure in raids | M | N3, N5 | no (live raid, items) |
