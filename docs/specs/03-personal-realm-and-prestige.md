@@ -2,7 +2,7 @@
 
 **Status:** Approved by owner 2026-12-29
 **Approved:** 2026-12-29, between 6:30 and 6:49 PM AKST, with the answers to Q1 to Q6 below (spec 3 sign-off card). Build listings follow the split in §16.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 55, decisions D1 to D313
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 55, decisions D1 to D315
 **Scope:** Personal Realm Phase 1 and Phase 2 stations, themes, visits, server-validated entry, capped resource generators, the class-change theme reset, storage upgrades, the interior part limit, and the one general prestige: gates, reset, refund, bonuses, UI and saves.
 
 *Sources: D39, D43, D90, D103, D167, D175, D179, D182, D183, D190, D197, D201 to D207, D220, D231, D250, D253, D289, D290, D291, D297, D304, D305; quick fix 11 (server-validated Realm entry); [spec 02](02-crafting-and-materials.md) (approved); [spec 01](01-tag-registry.md) §6.4; [research 10](../research/10-personal-realm-housing-decoration.md); [research 08](../research/08-progression-levels-and-skills.md); [research 22](../research/22-universal-tag-registry.md); [research 23](../research/23-codex-bestiary-glossary-lore.md); [research 24](../research/24-owner-decisions-consistency-check.md).*
@@ -152,11 +152,12 @@ D290 asks the spec to settle these. The owner settled the first four at sign-off
 | Region unlocks | Kept. | Unlocks come from questlines (D167), not level. |
 | Level-based titles | Kept. | Cosmetic. |
 
-**Point-gain scaling [fixed, owner decision D310]:** each prestige rank, up to the 5th, raises **stat point and skill point gain per level**. The reset and the per-rank increase are the owner's own decision, not lead defaults; only the size of the increase below is a lead default proposal. Skill points are the Rift Shards earned per level (D42, 1 per level).
+**Point-gain scaling [fixed, owner decision D310]:** each prestige rank, up to the 5th, raises **stat point and skill point gain per level**. The reset and the per-rank increase are the owner's own decision, not lead defaults. The size is set by D315 (owner, 7:07 PM AKST), which replaces the earlier +10% per rank lead default. Skill points are the Rift Shards earned per level (D42, 1 per level).
 
-- *Lead interpretation, pending owner change:* **+10% per level per rank**, so +50% at rank 5. The owner set the direction, not the value.
+- **Size [fixed, D315]:** **+25% at rank 1** and **+100% at rank 5**. *Lead default:* the steps between are **+45% at rank 2, +65% at rank 3 and +85% at rank 4**. The owner's reason: a big long-term incentive, and high-prestige players act as visible aspiration for others.
+- **Risk:** prestiged players reach the existing stat caps much faster. At rank 5 a level 100 player earns twice the points, so the caps bind earlier in the climb. The caps themselves do not change. Spec 4 covers this risk and proposes a visible prestige rank marker.
 - The rank used is the prestige count, capped at 5. Prestiges after the 5th (bonus swaps, D204) **do not raise it further**.
-- **Rounding:** each level gained adds `base × (1 + 0.10 × rank)` to a saved fractional accumulator, separately for stat points and skill points. Whole points are paid out when the accumulator reaches 1, and the remainder stays. Totals are therefore deterministic and never depend on rounding order.
+- **Rounding:** each level gained adds `base × multiplier(rank)` to a saved fractional accumulator, separately for stat points and skill points. Whole points are paid out when the accumulator reaches 1, and the remainder stays. Totals are therefore deterministic and never depend on rounding order.
 - The free stat point (1 per level, D39) stays 1 per level. The extra points from prestige join the class-placed share.
 - Existing stat caps and power caps stay unchanged. More points reach the same caps sooner; they never raise them.
 - Accumulators reset to 0 with the points on each prestige.
@@ -167,13 +168,13 @@ Total points earned from level 1 to a level, by prestige rank (stat points; skil
 | Rank | Gain per level | 2-point class at 50 | 2-point class at 100 | 3-point class at 50 | 3-point class at 100 | Skill points at 50 | Skill points at 100 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | base | 98 | 198 | 147 | 297 | 49 | 99 |
-| 1 | +10% | 107 | 217 | 161 | 326 | 53 | 108 |
-| 2 | +20% | 117 | 237 | 176 | 356 | 58 | 118 |
-| 3 | +30% | 127 | 257 | 191 | 386 | 63 | 128 |
-| 4 | +40% | 137 | 277 | 205 | 415 | 68 | 138 |
-| 5 | +50% | 147 | 297 | 220 | 445 | 73 | 148 |
+| 1 | +25% (D315) | 122 | 247 | 183 | 371 | 61 | 123 |
+| 2 | +45% (lead default) | 142 | 287 | 213 | 430 | 71 | 143 |
+| 3 | +65% (lead default) | 161 | 326 | 242 | 490 | 80 | 163 |
+| 4 | +85% (lead default) | 181 | 366 | 271 | 549 | 90 | 183 |
+| 5 | +100% (D315) | 196 | 396 | 294 | 594 | 98 | 198 |
 
-Because points reset, a rank 5 player who reaches level 100 holds 297 stat points in a 2-point class, the same as a rank 0 player in a 3-point class. The progression spec (spec 4) sets how points are spent.
+Because points reset, a rank 5 player who reaches level 100 holds 396 stat points in a 2-point class, twice the rank 0 total. The progression spec (spec 4) sets how points are spent.
 
 ### 10.5 Stash after a reset
 
@@ -254,7 +255,7 @@ The owner answered on 2026-12-29, between 6:30 and 6:49 PM AKST: Q1 B, Q2 with t
 - A. Yes; levelling again grants points only above the previous highest level (recommended). Nothing earned is lost, and points cannot be farmed.
 - B. Yes, and levelling again grants points again.
 - C. No; stat points and passive slots reset with the level.
-- **Owner's own answer (chosen, D310):** stat points and passive slots **reset** with the level on prestige, and each prestige rank, up to the 5th, **raises stat and skill point gain per level**. The +10% per rank value is a *lead interpretation, pending owner change* (§10.4).
+- **Owner's own answer (chosen, D310):** stat points and passive slots **reset** with the level on prestige, and each prestige rank, up to the 5th, **raises stat and skill point gain per level**. The size was later set by the owner in D315: +25% at rank 1, rising to +100% at rank 5 (§10.4).
 
 ### Q3. What should the starting theme be, and what should a class change reset the theme to?
 
@@ -301,11 +302,12 @@ The owner answered on 2026-12-29, between 6:30 and 6:49 PM AKST: Q1 B, Q2 with t
 | Quick fix 11 server-validated entry | §5 |
 | D309 current level for protection and class-change price | §10.4 |
 | D310 stat points and passive slots reset; point gain per rank | §10.2, §10.4 |
+| D315 point gain +25% at rank 1 to +100% at rank 5 | §10.4 |
 | D311 class genre starting theme | §3 |
 | D312 generator beside the cabin in Phase 1 | §6 |
 | D313 smaller prestige bonuses | §11 |
 
-No conflict with D1 to D313 was found. Research 10's theme unlock "when the Realm is available" gives way to D205, and its class-change reset gives way to D202. D311 fits D202 (only the theme changes) and D205 (other themes still unlock on first extraction; the class genre theme is a default grant). One accepted side effect: under D309 a prestiged player is protected again at levels 1 to 4.
+No conflict with D1 to D315 was found. Research 10's theme unlock "when the Realm is available" gives way to D205, and its class-change reset gives way to D202. D311 fits D202 (only the theme changes) and D205 (other themes still unlock on first extraction; the class genre theme is a default grant). One accepted side effect: under D309 a prestiged player is protected again at levels 1 to 4.
 
 ## 16. Build listings
 
