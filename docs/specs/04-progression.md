@@ -100,7 +100,7 @@ Mix, tuned so a steady successful raid still gives about **1,280 XP** **[sim]**.
 
 - All six skills (`combat`, `salvaging`, `foraging`, `smithing`, `alchemy`, `stealth`) have cap **100** [fixed, D196]. Epic stays at 60 and Legendary at 85 (D174).
 - The curve **stays as it is through level 50** and **flattens only after level 50** [fixed, D198]. Through 50, the cost from L to L+1 stays `floor((L + 300 × 2^(L/7)) / 4)`.
-- **After 50 [fixed, D335, owner 7:42 PM AKST]: flattened.** The owner replaced D317's half-growth curve. Before any region tier bonus, **Combat 85 takes about 180 steady days** and **Combat 100 about 365 steady days**, at about 900 skill XP per steady day. *Lead default (D336):* the cost from L to L+1, for L ≥ 50, is **§floor(286 × 1.08927^(L − 50))§**, a gently rising cost of about 8.9% per level that starts far below the 9,612 cost from 49 to 50. The first step, 50 to 51, costs 286; 84 to 85 costs 5,235; 99 to 100 costs 18,880. **[sim]** for pacing.
+- **After 50 [fixed, D335, owner 7:42 PM AKST]: flattened.** The owner replaced D317's half-growth curve. Before any region tier bonus, **Combat 85 takes about 180 steady days** and **Combat 100 about 365 steady days**, at about 900 skill XP per steady day. *Lead default (D336):* the cost from L to L+1, for L ≥ 50, is **`floor(286 × 1.08927^(L − 50))`**, a gently rising cost of about 8.9% per level that starts far below the 9,612 cost from 49 to 50. The first step, 50 to 51, costs 286; 84 to 85 costs 5,235; 99 to 100 costs 18,880. **[sim]** for pacing.
 
 | Skill level | Cumulative XP, D317 half-growth curve (replaced) | Current cumulative XP (D335, D336) | Steady days at 900 XP/day | Casual days at 450 XP/day |
 | --- | --- | --- | --- | --- |
