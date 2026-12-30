@@ -1,8 +1,9 @@
 --!strict
 -- Free Camp Kit pure rules (D89, D107). Nothing live calls this yet.
--- A kit item is one of the kit contents by catalog id, or an entry marked
--- with `camp = true`. Live wiring combines these answers with the shop,
--- salvage and storage rules of the system it calls into.
+-- A camp item is only an entry marked with `camp = true`; a bare catalog
+-- id or an unmarked entry of a kit content id is a normal item. Live
+-- wiring combines these answers with the shop, salvage and storage
+-- rules of the system it calls into.
 
 local CampKit = {}
 
@@ -10,11 +11,6 @@ export type Counts = { [string]: number }
 
 local CONTENTS: Counts = { crowbar = 1, bandage = 2, battery = 1, zip_soda = 1 }
 CampKit.Contents = table.freeze(CONTENTS)
-
-local CAMP_IDS: { [string]: boolean } = {}
-for id in CONTENTS do
-	CAMP_IDS[id] = true
-end
 
 -- Weapon catalog ids, mirroring Weapons.luau. A loadout holding any of
 -- these already has a weapon, so it cannot claim a kit.
@@ -167,11 +163,7 @@ function CampKit.canClaim(loadout: any): boolean
 end
 
 function CampKit.isCampItem(item: any): boolean
-	if type(item) == "table" and item.camp == true then
-		return true
-	end
-	local id = itemId(item)
-	return id ~= nil and CAMP_IDS[id] == true
+	return type(item) == "table" and item.camp == true
 end
 
 -- Camp items are worth 0. Any other item keeps the given base value.

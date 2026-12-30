@@ -70,13 +70,15 @@ return function(ctx: any)
 		eq(CampKit.canClaim({ [1] = {} }), false, "list entry without an id")
 	end)
 
-	test("ot-404: camp items are marked by id or entry", function()
+	test("ot-404: camp items are only marked entries", function()
 		for id in CampKit.Contents do
-			eq(CampKit.isCampItem(id), true, id .. " as an id")
-			eq(CampKit.isCampItem({ id = id }), true, id .. " as an entry")
-			eq(CampKit.isCampItem(ItemDb.get(id)), true, id .. " as an ItemDb entry")
+			eq(CampKit.isCampItem(id), false, id .. " as a bare id is not a camp item")
+			eq(CampKit.isCampItem({ id = id }), false, id .. " as an unmarked entry is not a camp item")
+			eq(CampKit.isCampItem({ id = id, camp = true }), true, id .. " as a marked entry is a camp item")
+			eq(CampKit.isCampItem(ItemDb.get(id)), false, id .. " as an ItemDb entry is not a camp item")
 		end
 		eq(CampKit.isCampItem({ id = "gold_watch", camp = true }), true, "camp-marked entry")
+		eq(CampKit.isCampItem({ id = "bandage", camp = false }), false, "camp false is not a camp item")
 		for _, item in { "gold_watch", "machete", "medkit", "cloth" } do
 			eq(CampKit.isCampItem(item), false, item .. " is not a camp item")
 			eq(CampKit.isCampItem({ id = item }), false, item .. " entry is not a camp item")
@@ -90,12 +92,15 @@ return function(ctx: any)
 	test("ot-404: value, sell and salvage answers", function()
 		for id in CampKit.Contents do
 			local base = ItemDb.get(id).value
-			eq(CampKit.value(id, base), 0, id .. " is worth 0")
-			eq(CampKit.value({ id = id }, base), 0, id .. " entry is worth 0")
-			eq(CampKit.canSell(id), false, id .. " cannot be sold")
-			eq(CampKit.canSell({ id = id }), false, id .. " entry cannot be sold")
-			eq(CampKit.canSalvage(id), false, id .. " cannot be salvaged")
-			eq(CampKit.canSalvage({ id = id }), false, id .. " entry cannot be salvaged")
+			eq(CampKit.value(id, base), base, id .. " as a bare id keeps its value")
+			eq(CampKit.value({ id = id }, base), base, id .. " as an unmarked entry keeps its value")
+			eq(CampKit.value({ id = id, camp = true }, base), 0, id .. " as a marked entry is worth 0")
+			eq(CampKit.canSell(id), true, id .. " as a bare id can be sold")
+			eq(CampKit.canSell({ id = id }), true, id .. " as an unmarked entry can be sold")
+			eq(CampKit.canSell({ id = id, camp = true }), false, id .. " as a marked entry cannot be sold")
+			eq(CampKit.canSalvage(id), true, id .. " as a bare id can be salvaged")
+			eq(CampKit.canSalvage({ id = id }), true, id .. " as an unmarked entry can be salvaged")
+			eq(CampKit.canSalvage({ id = id, camp = true }), false, id .. " as a marked entry cannot be salvaged")
 		end
 		for _, id in { "gold_watch", "machete", "medkit" } do
 			local base = ItemDb.get(id).value
@@ -113,10 +118,20 @@ return function(ctx: any)
 
 	test("ot-404: storage allows the stash and refuses the vault for camp items", function()
 		for id in CampKit.Contents do
-			eq(CampKit.canStore(id, "stash"), true, id .. " may enter the stash")
-			eq(CampKit.canStore(id, "vault"), false, id .. " may never enter the vault")
-			eq(CampKit.canStore({ id = id }, "stash"), true, id .. " entry may enter the stash")
-			eq(CampKit.canStore({ id = id }, "vault"), false, id .. " entry may never enter the vault")
+			eq(CampKit.canStore(id, "stash"), true, id .. " as a bare id may enter the stash")
+			eq(CampKit.canStore(id, "vault"), true, id .. " as a bare id may enter the vault")
+			eq(CampKit.canStore({ id = id }, "stash"), true, id .. " as an unmarked entry may enter the stash")
+			eq(CampKit.canStore({ id = id }, "vault"), true, id .. " as an unmarked entry may enter the vault")
+			eq(
+				CampKit.canStore({ id = id, camp = true }, "stash"),
+				true,
+				id .. " as a marked entry may enter the stash"
+			)
+			eq(
+				CampKit.canStore({ id = id, camp = true }, "vault"),
+				false,
+				id .. " as a marked entry may never enter the vault"
+			)
 		end
 		for _, id in { "gold_watch", "machete", "medkit" } do
 			eq(CampKit.canStore(id, "stash"), true, id .. " may enter the stash")
