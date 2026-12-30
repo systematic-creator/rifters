@@ -1,8 +1,8 @@
 # Rifters spec 08: Quests, regions and live ops
 
-**Status:** Approved provisionally by lead under owner overnight authority (D327) 2026-12-29; owner reviews in the morning
+**Status:** Approved by the owner on 2026-12-30 (D393, Game Bible rev 63)
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§18](#18-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §21.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 60, decisions D1 to D359 · **Updated:** 2026-12-30, owner decisions D381 and D383 (Game Bible rev 62); the rest of this spec keeps its provisional status
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 60, decisions D1 to D359 · **Updated:** 2026-12-30, owner decisions D381 and D383 (Game Bible rev 62); **Updated:** 2026-12-30, approved by the owner with D385, D390 and D392 (Game Bible rev 63, D393)
 **Scope:** New places (Sundered Realm and Rift Crossroads), personal region unlocks and region locks for everyone, squad region access before and after parties, carried squadmates, the new multi-route main questline, main quest claims, contracts and their rewards, mob kills in tagged quests, hidden quests, quest bosses later, guide quests and delayed hints, the tutorial, Blood Moon and Rift Surge wired into raids, region tiers, regional and Realm materials, queues and variants, the global community counter, update cadence and retention.
 
 *Sources: D22, D23, D65, D74, D79, D83, D87, D94, D100, D102, D106, D109, D110, D113, D114, D115, D117, D118, D119, D125, D138, D140, D142, D143, D146, D166, D167, D173, D178, D184, D185, D186, D208, D214, D215, D216, D217, D218, D220, D244, D246, D259, D263, D268, D269, D270, D271, D272, D273, D274, D275, D284, D291, D294, D297, D301, D323, D324, D325, D326, D327, D332, D339, D345, D347; [spec 02](02-crafting-and-materials.md) (approved); [spec 05](05-loot-gear-and-economy.md) (provisional); [spec 06](06-combat-raids-and-loss-protection.md) (provisional); [spec 07](07-factions-and-convergence.md) (provisional); [research 12](../research/12-maps-realms-and-hub.md); [research 13](../research/13-quests-contracts-and-events.md); [research 16](../research/16-onboarding.md); [research 17](../research/17-retention-and-live-ops.md); [research 24](../research/24-owner-decisions-consistency-check.md); [`games/extract/docs/quests.md`](../../games/extract/docs/quests.md) sections 4, 7 and 8; [`games/extract/docs/maps_genres.md`](../../games/extract/docs/maps_genres.md) section 2.*
@@ -84,7 +84,28 @@
 ## 6. Contracts and rewards
 
 - **More contracts with smaller rewards** [fixed, D218], rather than one consolidated daily and weekly payout per faction. Research 13's consolidation proposal gives way to D218.
-- *Lead decision under owner authority (D354):* each open faction offers **3 daily and 2 weekly contracts** (today 1 and 1). Each daily contract pays about **half** of today's daily contract reward, and each weekly contract about **half** of today's weekly contract reward, in Credits, materials and FP. The existing caps stay: 3 contract payouts a day, 12 a week, 600 Credits and 120 FP a day, 3 held contracts. So a player claims more contracts over time but earns about the same per payout period [sim].
+- ~~*Lead decision under owner authority (D354):* each open faction offers **3 daily and 2 weekly contracts** (today 1 and 1). Each daily contract pays about **half** of today's daily contract reward, and each weekly contract about **half** of today's weekly contract reward, in Credits, materials and FP. The existing caps stay: 3 contract payouts a day, 12 a week, 600 Credits and 120 FP a day, 3 held contracts. So a player claims more contracts over time but earns about the same per payout period [sim].~~ *(Superseded by D385.)*
+- **Owner decision (D385, 2026-12-30): hub contract board.** Contracts are hosted at the hub on a **contract board with 10 listings** that **refresh on a timer of about 6 hours**. Listings range from **common to legendary**, with matching risk, tasks and rewards.
+  - *Lead interpretation, lead default:* the board **replaces the per-faction daily and weekly contracts**. Each faction's own quest lists stay, including the Ashfall Union's shared rotation of 3 daily and 2 weekly quests (D347).
+  - *Lead default, refresh:* every 6 hours at **00:00, 06:00, 12:00 and 18:00 UTC**. The period is `floor(server Unix time / 21600)`. The listings are seeded by the period, like today's daily and weekly rotation (`Quests.rotationPick`), so every server shows the same board for a period.
+  - *Lead default, view:* one **shared schedule** with a **per-player view**. Listings for regions the player cannot reach are left out, and the view fills up to 10 from that period's ordered pool. Accepted state, progress and claims are per player.
+  - *Lead default, rarity slots* on a full board of 10: **4 common, 3 uncommon, 2 rare, and 1 high slot** that is epic in 80% of periods and legendary in 20%. If no legendary listing rolled in the last 7 periods, the high slot is legendary, so one appears at least every 2 days.
+  - *Lead default, risk and tasks:* common is one short objective in a reachable region; uncommon raises the count to about 1.5x; rare uses a harder objective or a higher reachable tier at about 2x; epic uses defend, escort or about 2.5x counts in the highest reachable tier; legendary uses the hardest available objective at about 3x, or the opt-in survive-while-hunted contract (D339). Each row shows its risk before acceptance. Region tier sets enemy levels (D323); contract rarity never changes enemy stats.
+  - *Lead default, reward bands [sim],* before caps:
+
+    | Rarity | Credits | Materials | FP | Item |
+    | --- | --- | --- | --- | --- |
+    | Common | 20 to 35 C | 2 to 4 | 8 to 12 | none |
+    | Uncommon | 35 to 55 C | 4 to 6 | 12 to 18 | none |
+    | Rare | 55 to 90 C | 6 to 9 | 18 to 28 | chance of 1 Common to Uncommon item |
+    | Epic | 90 to 140 C | 8 to 12 | 28 to 40 | chance of 1 Uncommon to Rare item |
+    | Legendary | 140 to 200 C | 10 to 15 | 40 to 60 | 1 item up to Rare; gear at most once a week |
+
+  - **Legendary rewards need an economy simulation check before they go live.**
+  - *Lead default, claim limits* stay: 3 held contracts, 3 payouts a UTC day, 12 a UTC week, 600 C and 120 FP a UTC day, 1 gear reward a week, 2 freelance payouts a day. Contract FP counts toward the weekly 600 FP cap per faction, which keeps faction progression slow.
+  - *Lead default, refreshes and accepted contracts:* an accepted listing stays with that player across refreshes until it is completed, abandoned or expires. Completed contracts stay claimable for 7 days (D345). A listing can be accepted once per player per period. Contracts already accepted under the old per-faction offers stay until claimed or expired.
+  - *Lead default, phone:* the 10 listings are **one scrolling list**. Each row shows rarity, the map or Realm it needs (PR #101, OT-400), risk and the reward range. No extra tabs or pop-ups.
+  - *Existing code:* today each open faction offers 1 daily and 1 weekly contract from `Config.Quests.Offers`, rotated by UTC day and week in `shared/Quests/init.luau`, held in `QuestService`, shown by `client/ContractBoard.luau` and started by `places/hub/src/server/HubContractBoard.luau`. The board builds on these files and keeps the cap checks in the same save that pays.
 - The D110 and D118 reward template (about 150 to 250C, 5 to 15 of one material, 1 Common to Rare item) stays the format for main, side and hidden quest rewards. Contract rewards are shown as a range line before acceptance.
 - Rewards are rolled once by the server at claim and saved, so retries cannot reroll. A reward that does not fit in storage stays claimable; nothing is lost.
 - Completed quests and contracts can be claimed for **7 days** (D345). Main steps never expire.
@@ -115,7 +136,8 @@
 - **Later systems are taught by delaying hints, not access** [fixed, D270].
 - **Advanced hints and refreshers are delivered as short optional guide quests framed as "filler" quests** [fixed, D271].
 - Guide quests appear on the board under a **Filler** label, are never required, never expire and never block a main quest. Each is one or two short steps that use a system the player has reached (for example salvage, the materials tab, the Safe Pocket or a Rift Challenge).
-- *Lead decision under owner authority (D358):* guide quests **pay no Credits, materials, items, XP or FP**. Completing one marks the lesson as seen. This keeps them outside the income caps and stops filler quests from becoming a farm.
+- ~~*Lead decision under owner authority (D358):* guide quests **pay no Credits, materials, items, XP or FP**. Completing one marks the lesson as seen.~~ *(Superseded by D390.)*
+- **Owner decision (D390, 2026-12-30):** guide quests give **small, encouraging rewards relevant to the guided task**; for example, a gathering guide pays a few of that material. *Lead default:* paid **once per guide quest**: a gathering or salvage guide pays 3 of that material; a station or crafting guide pays 2 of a material that station uses; a raid-system guide pays 15 C. No XP and no FP. Credit rewards count toward the daily income caps. Completing one also marks the lesson as seen.
 - A read-only Guide in the hub keeps every lesson for rereading (research 16).
 
 ## 11. Tutorial
@@ -168,7 +190,8 @@
 - **Planned updates ship every two weeks** [fixed, D274]. *Lead interpretation in D274:* four weeks is the fallback if quality slips. Fixes can ship sooner.
 - Each update has a switch that returns players to normal content, and saved-data changes are checked for rollback safety (research 17).
 - **No retention goals until measured** [fixed, D275]. Research 17's proposed D1, D7 and D30 targets stay unused until a baseline exists.
-- Healthy engagement: no login streaks, no lost earned rewards, recurring cosmetics that return later, and quiet notifications (research 17).
+- Healthy engagement: no login streaks, no lost earned rewards, recurring cosmetics that return later, and quiet notifications (research 17). *(Changed by D392 for login rewards.)*
+- **Owner request (D392, 2026-12-30): daily consecutive-login rewards**, like some mobile games, to encourage players to come back. *Lead defaults:* **free only, never Robux**, and **no FP boosters**. A **7-day cycle** with a bigger day-7 reward [sim]: day 1: 3 common materials; day 2: 25 C; day 3: 4 common materials; day 4: 40 C; day 5: 5 common materials; day 6: 50 C; day 7: 75 C and one cosmetic title. **Claimed by hand in the hub**, server-authoritative, on the UTC day boundary (00:00 UTC), the same reset as the dailies; at most one claim per UTC day. A **missed day restarts the cycle at day 1 and takes nothing away**; after day 7 the cycle starts again. Credit rewards count toward the daily income caps. Copy is calm, with no pressure or loss warnings, and suits 13+ players.
 
 ## 17. Saves, phone and Xbox
 
@@ -201,7 +224,8 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 
 ### Q3. How many contracts, and how much smaller should their rewards be?
 
-- A. Each open faction offers 3 daily and 2 weekly contracts, each paying about half of today's reward, with the existing payout and Credit caps unchanged (recommended, applied, D354).
+- ~~A. Each open faction offers 3 daily and 2 weekly contracts, each paying about half of today's reward, with the existing payout and Credit caps unchanged (recommended, applied, D354).~~ *(Superseded.)*
+- **Owner answer (D385, 2026-12-30):** contracts are hosted at the hub on a contract board with 10 listings that refresh about every 6 hours, ranging from common to legendary with matching risk, tasks and rewards. See §6.
 - B. Each open faction offers 2 daily and 2 weekly contracts, each paying about two thirds of today's reward.
 - C. Keep today's offer counts and lower rewards only for newly added contract types.
 
@@ -225,14 +249,15 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 
 ### Q7. Should guide quests pay a reward?
 
-- A. No reward; completing one marks the lesson as seen (recommended, applied, D358).
+- ~~A. No reward; completing one marks the lesson as seen (recommended, applied, D358).~~ *(Superseded by the owner, D390: small rewards relevant to the guided task.)*
 - B. A small Credits reward inside the income caps.
 - C. A small common material reward.
 
 ## 19. Concerns
 
 - **Existing players lose access to Forest Cabin and Rust Junction** when the locks turn on (D214, confirmed by the owner in D383). The one-time notice and a live main questline before the gates turn on soften this, but some returning players may be surprised.
-- **More contracts with smaller rewards** adds board clutter on phone. The caps keep income flat, but the simulation must confirm that smaller rewards do not make contracts feel pointless.
+- **The hub contract board shows 10 listings** (D385). A scrolling list keeps phone clutter low, but legendary rewards must pass the economy simulation before they go live, and playtests should check that common listings still feel worth taking.
+- **Login rewards (D392)** encourage return visits, but a restart after a missed day can still feel like a lost streak. Keep the copy calm and the rewards small.
 - **Separate variant queues split a small player pool**, more so with manual-only launch. The 90-second merge offer helps, but early variants may sit empty.
 - **The global community counter needs cross-server storage** and an owner-approved target, so it cannot go live on this spec alone.
 - **Sundered Realm and Rift Crossroads wait for the owner to create their places.** Tutorial builds can be written and tested offline, but not played, until the place exists.
@@ -268,18 +293,18 @@ Each is Size S or M. Posted after this spec under D327, staged by dependency.
 
 | # | Listing | Size | Scope | Depends on | Auto-merge |
 | --- | --- | --- | --- | --- | --- |
-| W1 | Region access rules: every member before parties, leader after, carried progress | M | §4, §4.1. | Spec 8 provisional | no (access, saves) |
+| W1 | Region access rules: every member before parties, leader after, carried progress | M | §4, §4.1. | Spec 8 approved (D393) | no (access, saves) |
 | W2 | Multi-route main questline data and route choice rules | M | §5. | W1 | no (quests) |
 | W3 | Main quest claim unlocks the next region, locks for everyone, one-time notice | M | §4, §5. | W2 | no (access, saves) |
-| W4 | More contracts with smaller rewards | M | §6. | Spec 8 provisional | no (economy) |
+| W4 | ~~More contracts with smaller rewards~~ Superseded by D385; see the hub contract board listings | M | §6. | Spec 8 approved (D393) | no (economy) |
 | W5 | Mob kills count toward tagged quests | S | §7. | W4, tag registry core | no (quests) |
 | W6 | Guide quests as optional filler lessons | S | §10. | W4 | no (quests) |
-| W7 | Tutorial skip and daily replay reward rules | S | §11. | Spec 8 provisional | no (economy, saves) |
+| W7 | Tutorial skip and daily replay reward rules | S | §11. | Spec 8 approved (D393) | no (economy, saves) |
 | W8 | Blood Moon and Rift Surge, part 1: raid-start roll and Blood Moon without the lure rule | M | §12. | Spec 06 rare event rules | no (raids) |
 | W9 | Blood Moon and Rift Surge, part 2: Rift Surge pulses and event banners | M | §12. | W8 | no (raids) |
-| W10 | Queue rules: separate variant queues, manual launch, merge offer after 90 s | M | §14. | Spec 8 provisional | no (matchmaking) |
-| W11 | Community counter: pure global goal and cosmetic reward rules | S | §15. | Spec 8 provisional | no (saves) |
+| W10 | Queue rules: separate variant queues, manual launch, merge offer after 90 s | M | §14. | Spec 8 approved (D393) | no (matchmaking) |
+| W11 | Community counter: pure global goal and cosmetic reward rules | S | §15. | Spec 8 approved (D393) | no (saves) |
 | W12 | Region cards: tier warning, favourite materials and unlock requirement | S | §4.2, §13. | W1 | yes (UI only) |
-| W13 | Hidden quests, part 1 (held listing, reopened) | S | §8. | Spec 8 provisional | yes (pure module) |
+| W13 | Hidden quests, part 1 (held listing, reopened) | S | §8. | Spec 8 approved (D393) | yes (pure module) |
 
 Checks skipped: economy simulation; phone and Xbox playtests; play in Sundered Realm and Rift Crossroads (places not created yet).
