@@ -115,7 +115,8 @@ return function(_ExtractTestCtx)
 			},
 			loadoutGear = { "g_0001", "g_0001", "g_zzzz", 7 },
 		}, ItemDb, Config)
-		eq(#p.gear, 2, "the crowbar and the uid-less machete survive")
+		-- OT-443 (D46): the broken machete is kept at durability 0 for repair
+		eq(#p.gear, 3, "the crowbar, the broken machete and the uid-less machete survive")
 		local c = p.gear[1]
 		eq(c.uid, "g_0001", "uid kept")
 		check(c.rarity ~= "legendary", "a spoofed legendary Crowbar is clamped back")
@@ -134,8 +135,20 @@ return function(_ExtractTestCtx)
 		end
 		local maxDur = stashDeps.WeaponAffix.stats(c, stashDeps.Weapons, Config.WeaponAffix).maxDurability
 		eq(c.durability, maxDur, "durability clamped to the maximum")
-		check(Stash.isUid(p.gear[2].uid) and p.gear[2].uid ~= "g_0001", "a missing uid gets a fresh one")
-		eq(p.gear[2].level, 3, "level kept")
+		local brokenMachete, uidless = nil, nil
+		for _, g in p.gear do
+			if g.uid == "g_000a" then
+				brokenMachete = g
+			elseif g.uid ~= "g_0001" then
+				uidless = g
+			end
+		end
+		check(brokenMachete ~= nil, "the broken machete g_000a is kept")
+		eq(brokenMachete and brokenMachete.durability, 0, "the broken machete stays at durability 0")
+		eq(brokenMachete and brokenMachete.level, 4, "the broken machete keeps its level")
+		check(uidless ~= nil, "the uid-less machete survives")
+		check(Stash.isUid(uidless.uid) and uidless.uid ~= "g_0001", "a missing uid gets a fresh one")
+		eq(uidless.level, 3, "level kept")
 		eq(#p.loadoutGear, 1, "packed uids: owned and unique only")
 		-- re-sanitizing never raises anything
 		local again = Stash.sanitize(p, ItemDb, Config)

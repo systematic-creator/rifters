@@ -312,16 +312,16 @@ return function(_ExtractTestCtx)
 			nil,
 			"non-weapons are dropped"
 		)
-		eq(
-			WeaponAffix.sanitizeInstance(
-				{ id = "crowbar", rarity = "common", durability = 0, uid = "g_dead" },
-				ItemDb,
-				Weapons,
-				affixConfig
-			),
-			nil,
-			"broken weapons are removed"
+		-- OT-443 (D46): a broken weapon is kept at durability 0 for repair, not removed
+		local broken = WeaponAffix.sanitizeInstance(
+			{ id = "crowbar", rarity = "common", durability = 0, uid = "g_dead" },
+			ItemDb,
+			Weapons,
+			affixConfig
 		)
+		check(broken ~= nil, "broken weapons are kept")
+		eq(broken and broken.durability, 0, "a broken weapon stays at durability 0")
+		eq(broken and broken.uid, "g_dead", "a broken weapon keeps its uid")
 		-- A legitimate legendary Fire Axe (catalog rare + 2) is kept.
 		local legit = WeaponAffix.sanitizeInstance(
 			inst({
