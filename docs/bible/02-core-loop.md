@@ -34,7 +34,7 @@ Source: `docs/design.md` sections 3 to 6, `shared/src/server/RaidManager.luau`, 
 - **D188 Escalation overtime.** Rift Escalation (D169) overtime lasts **6 minutes with 3 tiers**, adopted after testing. Replaces the 15 minutes and 5 tiers set in code.
 - **D189 Extraction at collapse.** An extraction countdown that has **already started** still finishes when the Rift collapses.
 - **D190 Beginner protection extended.** Loadout protection for **levels 1 to 4** also covers **disconnects and Rift collapse**. Extends D90; loot found in the raid is still lost.
-- **D200 Mixed character XP.** Character XP comes from a **mix of loot value and raid actions**, replacing XP equal to extracted value. The mix is set in the progression spec.
+- **D200 Mixed character XP.** Character XP comes from a **mix of loot value and raid actions**, replacing XP equal to extracted value. The mix is set in the progression spec. *(2026-12-29, spec 4 sign-off: raid actions carry more of the per-raid XP than loot value; about 40% loot and 60% actions, D316.)*
 - **D208 Post-extraction readout.** After extraction a readout shows **XP by source and amount, extracted loot, quest progress, and FP and skill gains**. It reads **server-written results** only; teleport data is never trusted for value.
 - **D220 Invites and parties after launch.** **Friend invites and parties both come after launch.** Keeps D143 and defers D178's invites. *Lead interpretation, pending owner change:* until then co-op squads form only through the matchmaking queue, and D207 and D215 apply to queued squads. *(2026-12-29: see D291.)*
 - **D247 Personal container loot.** **Each squad member gets personal loot** from containers. *Design note:* squad loot totals rise, so this needs an economy simulation.
