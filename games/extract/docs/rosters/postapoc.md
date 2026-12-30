@@ -1,5 +1,9 @@
 # Rust Lands: planned post-apocalyptic roster
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D245 First enemies.** Build the **Warden and the Rust Junction mobs** first.
+
 > **Boss tiers (D67, D68):** the Warden is the **region boss** of the Rust Lands region 1 (formerly Rust Junction);
 >
 > **Rust Lands merge (D120):** this roster now belongs to the merged Rust Lands world (western and post-apoc). Each region keeps its own region boss: the Warden here and the Trapper in Dust Creek (D130). The faction is the Ashfall Union (final name, D136); the Hound Handler is a **boss**. Design: [`../bosses.md`](../bosses.md).

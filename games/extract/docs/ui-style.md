@@ -1,5 +1,17 @@
 # Rifters UI style guide (mobile first)
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D208 Post-extraction readout.** After extraction a readout shows **XP by source and amount, extracted loot, quest progress, and FP and skill gains**. It reads **server-written results** only; teleport data is never trusted for value.
+> - **D213 Codex.** Rifters gets a **codex** combining a **bestiary, glossary and lore journal**. *Lead interpretation, pending owner change:* bestiary entries unlock on first encounter and deepen with defeats; lore comes from hidden quests and bosses; entries start short and grow with each region. Details in research 23 stay proposals except where D285 to D288 decide them.
+> - **D222 Phone layout.** The phone raid layout has **eight action buttons**, with **Character and View at the top right**.
+> - **D248 Quality beside rarity.** Item quality stays and is **shown beside rarity**.
+> - **D262 Accessibility settings.** Add **text size** and **reduced motion** settings.
+> - **D266 Class explanation.** The class pick explains each class by **plain role and skills, with stats hidden by default**. A **toggle shows advanced stat summaries**.
+> - **D267 Skill previews.** Inspecting or hovering a skill shows a **looping preview animation** in the style of Warframe. *Lead interpretation, pending owner change:* previews arrive with finished skill animations, with a text-and-icon fallback until then.
+> - **D280 Rarity markers.** Add **small rarity markers in item panels**, beyond colour.
+> - **D285 Codex tab.** The codex is a **fifth Codex tab** in the Character Menu (D177).
+
 Owner playtest of the dev build (2026-12-04, Android phone, 1024 x 473 landscape): "needs a lot of
 visual work, but fine as a placeholder", things clip, the UI needs styling, toggles have no art, fewer
 boxes and less clutter. Decision D32. Every UI task on the board links here.

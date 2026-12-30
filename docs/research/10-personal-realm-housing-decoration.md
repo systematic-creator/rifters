@@ -1,5 +1,16 @@
 # 10 — Personal Realm, housing and decoration: stations, expansions, decor and trophies
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D197 Hub crafting is for beginners.** Hub crafting is limited to **beginner / tier 1 recipes**. Higher recipes need the **Personal Realm Craft station**. This replaces the card answer (hub recipes plus small perks later) and narrows D61 and D174's Hub Blacksmith as the station for all gear crafting. Which recipes count as tier 1 is set in the crafting spec.
+> - **D201 Resource generators only.** Of the old base generators, keep **capped resource generators only**. Credit generators are dropped. The cap and placement are set in the Personal Realm spec.
+> - **D202 Class change resets the theme only.** A class change resets **only the Personal Realm theme**. Replaces the full base reset and 50% refund in D43 and D103; the rest of those rules stays.
+> - **D203 One general prestige.** **One general prestige**, tied to the character, replaces Realm (base) prestige and its base tier 5 plus level 20 rule. Prestiges 1 to 5 open at character levels **15, 35, 50, 70 and 100**. Prestige **resets character level and Personal Realm upgrades**. *Lead interpretation, pending owner change:* decorations and themes stay. *Design note:* the live level cap is 50 under D60, so the level 70 and 100 gates wait until that cap rises; see the open items in research 24.
+> - **D204 Prestige bonuses.** Each of the first five prestiges offers a **choice of bonuses that stack**. After the fifth, a player may prestige again **any time after level 15** to **swap one earlier bonus**, with no further stacking. Bonuses may raise **XP, skill XP, material yield and Credits**, plus **small combat stats capped at a few percent in total**. Bonuses **never** give FP. *Design note:* small combat bonuses count inside the combined caps (D232) unless the owner says otherwise; exact values come from the spec and simulation.
+> - **D205 Theme unlocks.** A Personal Realm theme unlocks **after the player's first extraction in that Realm**. Defines D179's theme unlock.
+> - **D206 Free theme switching.** Switching among unlocked themes is **free**.
+> - **D250 Phase 2 wing prices.** Phase 2 Personal Realm wings cost **8,000 / 12,000 / 18,000 Credits**, plus matching materials (D183).
+
 **Target file:** `docs/research/10-personal-realm-housing-decoration.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

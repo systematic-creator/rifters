@@ -1,5 +1,9 @@
 # Rifters gameplay analytics
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D275 Retention goals.** Set **no retention goals until measured**.
+
 > Players see the faction currency as **FP** (**Faction Points**); the internal field is still `cp`. Roblox economy events keep the internal currency identifier `"CP"` so existing analytics series stay continuous.
 
 Use first-party [Roblox AnalyticsService](https://create.roblox.com/docs/reference/engine/classes/AnalyticsService) to answer gameplay questions, not to monitor individual players. Studio sends nothing. The local `ENABLED` constant in `shared/src/server/Analytics.luau` is the kill switch; no credentials or external sinks are used. The lead owns enablement through normal review and publishing.

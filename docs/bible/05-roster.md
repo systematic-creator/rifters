@@ -41,3 +41,8 @@ Mob rigs are primitive shape families built from `look` data in `MobRuntime.buil
 **Planned fantasy roster (high fantasy, not in code yet):** Sundered Realm uses the **Hollow Knight** (a grand fallen paladin; region boss of Ashgrove Keep, and a quest boss variant) and the **Runebound Sorcerer** (boss), with **Spectral Sentinels** and **Animated Guardians**; a **Wyvern** is a later grounded or perched presence (region boss of a later fantasy region). The [OT-154 roster brief](../../games/extract/docs/rosters/fantasy.md) sets their silhouettes, encounter bands and readable tells; *Revised (D82):* the Sorcerer's ward bolt **deals damage and marks the player for other bosses**, within the 60-per-hit cap: 24 damage and an 8 s revealing mark, with +15 % on the next bolt (D99). No slapstick, no gore, no alcohol.
 
 **Neon Spire (unified post-launch Sci-Fi / Cyberpunk Realm, D163; named D165):** no roster yet. Boss, elite and mob proposals come from the unified research listing OT-250 and the quest research OT-261 on the internal board, and stay proposals until the lead and the owner approve them.
+
+**Owner decisions, rev 51 (2026-12-29).** These win over older text above. Full text: `games/extract/docs/DECISIONS.md`; open conflicts: [research 24](../research/24-owner-decisions-consistency-check.md).
+
+- **D245 First enemies.** Build the **Warden and the Rust Junction mobs** first.
+- **D283 Undead tag.** The **undead** tag covers creatures designed as undead **plus horror spirits**.

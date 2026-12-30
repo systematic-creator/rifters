@@ -1,5 +1,14 @@
 # Bosses: tiers, knockdowns and respawns (formerly "killers")
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D226 Legendary gear sources.** Legendary gear drops from **region bosses and Legendary Rift Challenges**. Named genre legendaries stay with region bosses (D71).
+> - **D234 No numeric boss target.** The numeric boss-difficulty target (a maxed player loses at least 90% of straight fights) is **dropped**. *Lead interpretation, pending owner change:* judge boss difficulty by playtests on phone and Xbox; bosses still stay dangerous.
+> - **D242 Class strikes and elites.** Class strikes can hit **elites**, but not higher bosses. *Design note:* D86 still bars damage spells against bosses; see research 24.
+> - **D244 No forced boss lures.** **Forced boss lures are removed** and encounters rely on exploration. Replaces D35's timed lure. *Design note:* the combat spec keeps the opt-in "survive while hunted" objective working, since only forced lures were removed.
+> - **D245 First enemies.** Build the **Warden and the Rust Junction mobs** first.
+> - **D259 Quest bosses later.** Quest bosses (D74) come **later, as optional side-line finales**.
+
 > **Status:** approved design (owner, Dec 16, 2026; D67 to D77, D82, D85, D91, D92, D94, D97 to D101, D105, D106, D108, D109), **docs only**. The code still runs the D31 loop for every killer: 3 knockouts, a final death, then a 5-minute respawn, with no tiers. Built or not: [`status.md`](status.md). The older contracts keep their file names because code comments point at them: [`killers.md`](killers.md) (data and AI), [`killer-knockout.md`](killer-knockout.md) (the live D31 loop) and [`killer-balance.md`](killer-balance.md) (balance audit).
 
 ## 1. The change

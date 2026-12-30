@@ -1,5 +1,11 @@
 # 04 — Mobs, bosses and threats: tiers, rosters, pressure and enemy scaling
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D235 Shared mob limit.** Each map has **one shared mob limit** for ambient and challenge mobs.
+> - **D244 No forced boss lures.** **Forced boss lures are removed** and encounters rely on exploration. Replaces D35's timed lure. *Design note:* the combat spec keeps the opt-in "survive while hunted" objective working, since only forced lures were removed.
+> - **D245 First enemies.** Build the **Warden and the Rust Junction mobs** first.
+
 **Target file:** `docs/research/04-mobs-bosses-and-threats.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

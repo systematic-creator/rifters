@@ -1,5 +1,9 @@
 # 01 — Comparable extraction games: what works, what fails, and where Rifters fits
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D186 Build in parallel after research.** After the research pass, build **loss protection and clearer raids**, **Sundered Realm** and **premium purchases** in parallel, each from its signed-off spec. Purchases stay disabled under D181.
+
 **Target file:** `docs/research/01-comparable-extraction-games.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

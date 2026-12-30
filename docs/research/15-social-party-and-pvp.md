@@ -1,5 +1,14 @@
 # 15 — Social play, parties and PvP rules for a 13+ audience
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D187 Co-op for launch.** Rifters launches as a **co-op PvE** game. PvP may be reconsidered later.
+> - **D207 Default visit privacy.** By default, **party members can visit** a Personal Realm (the Party setting of D179's Phase 2 privacy).
+> - **D220 Invites and parties after launch.** **Friend invites and parties both come after launch.** Keeps D143 and defers D178's invites. *Lead interpretation, pending owner change:* until then co-op squads form only through the matchmaking queue, and D207 and D215 apply to queued squads.
+> - **D221 Dropped items.** **Any squadmate can pick up** items a player drops, as today. This is an exception, inside a raid, to the no-transfer rule; there is still no trading system.
+> - **D263 Manual queue launch.** A partly filled queue launches **manually only** (Launch Now); there is no automatic launch.
+> - **D264 Squad revive later.** **Test one free squad revive later.** Revives are never sold.
+
 **Target file:** `docs/research/15-social-party-and-pvp.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**

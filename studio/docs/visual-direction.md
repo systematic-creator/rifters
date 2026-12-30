@@ -1,5 +1,13 @@
 # Rifters visual direction
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D251 Per-region part limits.** Map part limits become **per region, set after phone tests**. Current whole-map limits hold until then.
+> - **D252 Hub Neon per group.** The hub's **40-Neon limit applies per group**, as `hub_budget` counts it, replacing the whole-hub reading. *Design note:* watch phone performance.
+> - **D253 Interior part limit.** The Personal Realm interior part limit is **set after phone tests**.
+> - **D254 Phone graphics default.** Phones default to **Medium** graphics, lowered if tests fail.
+> - **D278 Shared motif.** **Stepped rift shards** are the visual motif shared by all Realms.
+
 Owner request (2026-12-06, t54u): "Game still needs a large visual overhaul... at least on par with
 other Roblox games like 'untitled rpg game' and 'Dungeon Quest'". This page is the art direction every
 visual PR follows. The owner plays on an **Android phone only**, so every rule below is phone first.
@@ -116,7 +124,7 @@ the rest is the preset's value. Rules: night ambient stays below `FlashlightRule
    (clapboard), `Brick`, `Concrete`, `Plaster`; rock `Rock` / `Slate` / `Sandstone` / `Basalt`; metal
    `Metal` / `CorrodedMetal` / `DiamondPlate`; cloth `Fabric`.
 3. Neon only where something emits light (lamps, windows, runes, loot glow), and within the map
-   budget (29 Neon per raid map, 40 in the hub). Glass only where you can see through it.
+   budget (29 Neon per raid map, 40 in the hub; *amended 2026-12-29, D252: per group*). Glass only where you can see through it.
 4. No `MaterialVariant` or `SurfaceAppearance` until the owner approves uploaded texture assets
    (no invented asset ids, `AGENTS.md`).
 5. Colour variety: the same material in 2-4 slightly different tints (like the Dust Creek sand tiles)

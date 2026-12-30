@@ -1,5 +1,15 @@
 # Rifters: design doc
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D187 Co-op for launch.** Rifters launches as a **co-op PvE** game. PvP may be reconsidered later.
+> - **D188 Escalation overtime.** Rift Escalation (D169) overtime lasts **6 minutes with 3 tiers**, adopted after testing. Replaces the 15 minutes and 5 tiers set in code.
+> - **D200 Mixed character XP.** Character XP comes from a **mix of loot value and raid actions**, replacing XP equal to extracted value. The mix is set in the progression spec.
+> - **D220 Invites and parties after launch.** **Friend invites and parties both come after launch.** Keeps D143 and defers D178's invites. *Lead interpretation, pending owner change:* until then co-op squads form only through the matchmaking queue, and D207 and D215 apply to queued squads.
+> - **D221 Dropped items.** **Any squadmate can pick up** items a player drops, as today. This is an exception, inside a raid, to the no-transfer rule; there is still no trading system.
+> - **D239 Storage and squad boosters later.** **Extra storage and squad boosters** may both be sold later. Replaces Bible 14's "selling stash space is not approved". *Lead interpretation, pending owner change:* keep paid storage modest so it is not pay-to-win; squad boosters cover XP and resources only, never FP.
+> - **D279 Lore frame.** Lore uses a **short shared frame**; the origin of the rifts stays **unknown**.
+
 > **Rev 50 update (2026-12-29):** this is the original long-form plan. Sections 1, 2, 5 and 14 are corrected below; other passages that describe the December 4 plan are historical. The [Game Bible](../../../docs/GAME_BIBLE.md) and [`DECISIONS.md`](DECISIONS.md) win where they differ, and [`status.md`](status.md) says what is built.
 
 

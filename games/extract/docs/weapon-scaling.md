@@ -1,5 +1,10 @@
 # Weapon scaling, levels and prefixes
 
+> **Rev 51 addendum (2026-12-29):** these owner decisions win over older text on this page, which is kept as history. Full text in [DECISIONS.md](../../../games/extract/docs/DECISIONS.md); open conflicts in [research 24](../../../docs/research/24-owner-decisions-consistency-check.md). Building waits for signed-off specs.
+>
+> - **D224 One gear system.** **Convert all weapons** to the new gear system. Replaces Bible 3.6's note that existing weapon instances stay as they are. Item ids stay permanent (D15). *Lead interpretation, pending owner change:* the migration must not lose or weaken saved items.
+> - **D232 Higher damage cap against mobs.** The combined damage cap is **raised against mobs only**, an exception to the caps kept by D169. *Lead interpretation, pending owner change:* +25% against mobs; bosses stay at +15% and the damage-taken cap is unchanged.
+
 Weapons are no longer a single catalog stat block. Each weapon **instance** has a
 **rarity**, an **item level** (capped by rarity and quality: 40 / 55 / 70 / 85 / 100, plus or minus 3, D49, [`gear.md`](gear.md) section 3) and zero to two **prefixes**, rolled on the server
 when it is created. Those fields scale damage and durability, change swing and utility,

@@ -1,5 +1,12 @@
 # 11 — Performance, saves and technical limits: budgets, streaming, profiles and anti-cheat
 
+> **Owner decisions (rev 51, 2026-12-29):** the questions below were answered in D185 to D288. Where this report differs, the decisions win. Everything else here stays a proposal until a spec is signed off. See [DECISIONS.md](../../games/extract/docs/DECISIONS.md) and [research 24](24-owner-decisions-consistency-check.md).
+>
+> - **D251 Per-region part limits.** Map part limits become **per region, set after phone tests**. Current whole-map limits hold until then.
+> - **D252 Hub Neon per group.** The hub's **40-Neon limit applies per group**, as `hub_budget` counts it, replacing the whole-hub reading. *Design note:* watch phone performance.
+> - **D254 Phone graphics default.** Phones default to **Medium** graphics, lowered if tests fail.
+> - **D255 Memory targets.** Memory targets come **from baseline device tests**.
+
 **Target file:** `docs/research/11-performance-saves-and-tech.md`
 **Scope:** Rifters only
 **Status:** **This entire report is a proposal pending owner sign-off.**
