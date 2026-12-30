@@ -651,9 +651,7 @@ function HubServer.start(world: World)
 		sendState(player)
 	end)
 
-	-- Salvage bench: BaseAction (OT-178). One table argument; today only action "salvage".
-	-- The same remote will carry every base action (docs/base_plots.md section 9). Rate
-	-- limited like Sell; the server owns the stash change and saves once.
+	-- Shared BaseAction validation and rate limit for salvage and Personal Realms.
 	Remotes.on("BaseAction", 0.2, function(player: Player, raw: any, ...: any)
 		local request = if RemoteArgs.none(...) then RemoteArgs.baseAction(raw, Config.StashItemCap) else nil
 		if not request or (Stash.looksLikeUid(request.id) and not Stash.isUid(request.id)) then
@@ -661,6 +659,13 @@ function HubServer.start(world: World)
 		end
 		local profile = ProfileStore.get(player)
 		if not profile then
+			return
+		end
+		if request.action ~= "salvage" then
+			local service = require(script.Parent.BaseService)
+			local text = service.handle(player, profile, request)
+			message(player, text)
+			sendState(player)
 			return
 		end
 		local ok, text = HubServer.salvage(profile, request.id, request.count, loadSalvage())
@@ -1247,6 +1252,7 @@ function HubServer.start(world: World)
 	task.spawn(function()
 		local ok, err = pcall(function()
 			require(script.Parent.PlotService).start()
+			require(script.Parent.BaseService).start(ProfileStore)
 		end)
 		if not ok then
 			warn(`[Hub] plots failed: {err}`)
