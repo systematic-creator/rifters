@@ -152,7 +152,7 @@ D290 asks the spec to settle these. The owner settled the first four at sign-off
 | Region unlocks | Kept. | Unlocks come from questlines (D167), not level. |
 | Level-based titles | Kept. | Cosmetic. |
 
-**Point-gain scaling [fixed, D310]:** each prestige rank, up to the 5th, raises **stat point and skill point gain per level**. Skill points are the Rift Shards earned per level (D42, 1 per level).
+**Point-gain scaling [fixed, owner decision D310]:** each prestige rank, up to the 5th, raises **stat point and skill point gain per level**. The reset and the per-rank increase are the owner's own decision, not lead defaults; only the size of the increase below is a lead default proposal. Skill points are the Rift Shards earned per level (D42, 1 per level).
 
 - *Lead interpretation, pending owner change:* **+10% per level per rank**, so +50% at rank 5. The owner set the direction, not the value.
 - The rank used is the prestige count, capped at 5. Prestiges after the 5th (bonus swaps, D204) **do not raise it further**.
