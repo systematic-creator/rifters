@@ -128,10 +128,77 @@ local function tryLock(k: string): (string, any)
 	return status, data
 end
 
-local function writeRecord(player: Player, profile: any, release: boolean): boolean
+-- FIFO tickets keep release behind every save already in flight.
+local queues: { [Player]: { issued: number, serving: number } } = {}
+local function queued(player: Player, work: () -> boolean): boolean
+	local queue = queues[player] or { issued = 0, serving = 1 }
+	queues[player] = queue
+	queue.issued += 1
+	local ticket = queue.issued
+	while queue.serving ~= ticket do
+		task.wait()
+	end
+	local ok, result = pcall(work)
+	queue.serving += 1
+	if ticket == queue.issued then
+		queues[player] = nil
+	end
+	if not ok then
+		warn(`[ProfileStore] queued save failed: {result}`)
+		return false
+	end
+	return result
+end
+
+local function mergePurchases(target: any, stored: any)
+	for id, receipt in stored.receipts do
+		target.receipts[id] = receipt
+	end
+	for id, entry in stored.inbox do
+		target.inbox[id] = entry
+	end
+end
+
+-- A false transform result means the stored block already contains the purchase.
+function ProfileStore.updatePremium(player: Player, transform: (any) -> boolean): boolean
+	local profile = profiles[player]
+	if not profile or releasing[player] or useMemory then
+		return false
+	end
+	return queued(player, function()
+		if profiles[player] ~= profile or releasing[player] or useMemory then
+			return false
+		end
+		local observed: any = nil
+		local duplicate = false
+		local ok, result = update(key(player), function(old: any)
+			observed = nil
+			duplicate = false
+			if useMemory or type(old) ~= "table" or type(old.lock) ~= "table" or old.lock.jobId ~= game.JobId then
+				return nil
+			end
+			local block = PremiumStorage.sanitize(old.premium)
+			duplicate = not transform(block)
+			observed = block
+			if duplicate then
+				return nil
+			end
+			old.premium = block
+			return old
+		end)
+		if not ok or useMemory or not observed or (not duplicate and result == nil) then
+			return false
+		end
+		mergePurchases(profile.premium, observed)
+		return true
+	end)
+end
+
+local function saveNow(player: Player, profile: any, release: boolean): boolean
 	local k = key(player)
 	local wrote = false
 	local ok, err = update(k, function(old: any)
+		wrote = false
 		-- Write only while this server still owns the session lock. A record whose lock
 		-- is gone (released or taken over by another server after ours went stale) must
 		-- not be overwritten with this server's older copy: that could restore a raid
@@ -142,6 +209,7 @@ local function writeRecord(player: Player, profile: any, release: boolean): bool
 		end
 		local record = table.clone(profile)
 		record.premium = PremiumStorage.sanitize(profile.premium)
+		mergePurchases(record.premium, PremiumStorage.sanitize(old and old.premium))
 		record.lock = if release then nil else { jobId = game.JobId, placeId = game.PlaceId, time = os.time() }
 		wrote = true
 		return record
@@ -152,6 +220,15 @@ local function writeRecord(player: Player, profile: any, release: boolean): bool
 		warn(`[ProfileStore] save skipped for {player.Name}: another server holds the session lock`)
 	end
 	return ok and wrote
+end
+
+local function writeRecord(player: Player, profile: any, release: boolean): boolean
+	return queued(player, function()
+		if not release and profiles[player] ~= profile then
+			return false
+		end
+		return saveNow(player, profile, release)
+	end)
 end
 
 -- OT-441: give back the session lock this server took on a record it will not use, without
