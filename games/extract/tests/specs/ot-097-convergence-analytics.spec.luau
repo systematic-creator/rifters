@@ -316,12 +316,19 @@ return function(_ExtractTestCtx)
 			end,
 		}
 		local h: any = { handlers = {}, profiles = {}, inRing = {}, players = {}, root = root }
+		-- D382: the ritual needs the acting player's own FP, so the stub registry
+		-- offers three visible factions and ritualReady below gives its own FP.
+		local hubFactions = {
+			loadModule(FACTIONS_DIR .. "/horror.luau"),
+			loadModule(FACTIONS_DIR .. "/fantasy.luau"),
+			loadModule(FACTIONS_DIR .. "/cartoon.luau"),
+		}
 		local deps = {
 			Config = Config,
 			Evolution = Evolution,
 			FactionRegistry = {
 				all = function()
-					return {}
+					return hubFactions
 				end,
 			},
 			ItemDb = ItemDb,
@@ -435,6 +442,10 @@ return function(_ExtractTestCtx)
 
 	local function ritualReady(): any
 		local p = Stash.defaultProfile(EvolutionConfig)
+		-- D382: this player's own FP puts three visible factions at rank 4.
+		for _, id in { "horror", "fantasy", "cartoon" } do
+			p.factions[id] = { cp = 0, cpTotal = 800, quests = {} }
+		end
 		Evolution.start(p, true, 10)
 		for _, map in MapList do
 			p.hub.evolution.chapters.three_fronts[map.id] = true
