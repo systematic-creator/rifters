@@ -154,6 +154,23 @@ local function writeRecord(player: Player, profile: any, release: boolean): bool
 	return ok and wrote
 end
 
+-- OT-441: give back the session lock this server took on a record it will not use, without
+-- changing anything else in it (a record written by a newer build). Clears only our own lock.
+local function releaseUntouched(k: string)
+	local ok, err = update(k, function(old: any)
+		if type(old) ~= "table" or type(old.lock) ~= "table" or old.lock.jobId ~= game.JobId then
+			return nil
+		end
+		old.lock = nil
+		return old
+	end)
+	if not ok then
+		warn(`[ProfileStore] could not release the lock on a newer save: {err}`)
+	end
+end
+
+ProfileStore.NewerSaveMessage = "Your save was made by a newer version of the game. Please rejoin in a few minutes."
+
 local function load(player: Player)
 	local k = key(player)
 	local status, data = "error", nil
@@ -165,6 +182,14 @@ local function load(player: Player)
 		if attempt < Config.LoadRetries then
 			task.wait(Config.LoadRetryDelay)
 		end
+	end
+	-- a record from a newer build is never sanitized or written back here (OT-441)
+	if status == "ok" and Stash.isNewerRecord(data) then
+		releaseUntouched(k)
+		if player.Parent then
+			player:Kick(ProfileStore.NewerSaveMessage)
+		end
+		return
 	end
 	if not player.Parent then
 		if status == "ok" then
