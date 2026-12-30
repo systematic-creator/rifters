@@ -72,7 +72,7 @@ Proposed mix, from research 08 §3, tuned so a steady successful raid still give
 - Existing characters receive the points their current level has earned on first load after the change.
 - Combined caps stay: damage +15% (+25% against mobs, D232), health +15, stamina +25%, search time −25%, cooldowns −20%.
 
-**Prestige [fixed, D310]:** stat points and opened passive slots reset with the level. Each prestige rank, up to the 5th, raises stat and skill point gain per level by **+10% per rank** (*lead interpretation, pending owner change*, spec 03 §10.4). Fractional points accumulate, so totals are deterministic. Skill points are the Rift Shards earned per level (D42).
+**Prestige [fixed, owner decision D310]:** stat points and opened passive slots reset with the level, and each prestige rank, up to the 5th, raises stat and skill point gain per level. Both rules are the owner's own decision, not lead defaults. The size of the increase is not decided: **+10% per rank, so +50% at rank 5, is a lead default proposal** (*lead interpretation, pending owner change*, spec 03 §10.4). Existing stat caps and power caps stay unchanged. Fractional points accumulate, so totals are deterministic. Skill points are the Rift Shards earned per level (D42).
 
 | Rank | 2-point class, total at 100 | 3-point class, total at 100 | Skill points at 100 |
 | --- | --- | --- | --- |
