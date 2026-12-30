@@ -873,6 +873,105 @@ local function issueMissingUids(p: Profile, list: { Gear }, seen: { [string]: bo
 	end
 end
 
+-- OT-441: a stored record written by a newer build (its version is above Stash.Version).
+-- ProfileStore refuses such a record instead of sanitizing it, so fields this build does not
+-- know are never dropped and written back.
+function Stash.isNewerRecord(raw: any): boolean
+	return type(raw) == "table" and type(raw.version) == "number" and raw.version > Stash.Version
+end
+
+-- OT-441: limits for the free-form `base` and `progress` blocks (base_plots.md: under 8 KB).
+Stash.BlockMaxBytes = 8 * 1024
+Stash.BlockMaxDepth = 16
+
+local function isFiniteNumber(v: any): boolean
+	return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
+end
+
+-- JSON-encoded length of a string, counting the escapes JSONEncode would add.
+local function jsonStringBytes(str: string): number
+	local extra = 0
+	for i = 1, #str do
+		local b = string.byte(str, i)
+		if b == 34 or b == 92 then
+			extra += 1 -- \" and \\
+		elseif b < 32 then
+			extra += 5 -- \u00XX
+		end
+	end
+	return #str + extra + 2
+end
+
+-- Deep copy of a JSON-safe table (string or whole-number keys, never both in one table;
+-- nested tables, strings, finite numbers and booleans; no cycles; at most BlockMaxDepth deep),
+-- or nil plus a reason. `budget` is the JSON size left; the copy fails once it is spent.
+local function copyJsonSafe(v: any, depth: number, onPath: { [any]: boolean }, budget: { n: number }): (any, string?)
+	local t = type(v)
+	if t == "string" then
+		budget.n -= jsonStringBytes(v)
+		return v, if budget.n < 0 then "too big" else nil
+	elseif t == "boolean" then
+		budget.n -= 5
+		return v, if budget.n < 0 then "too big" else nil
+	elseif t == "number" then
+		if not isFiniteNumber(v) then
+			return nil, "not a finite number"
+		end
+		budget.n -= #tostring(v)
+		return v, if budget.n < 0 then "too big" else nil
+	elseif t ~= "table" then
+		return nil, "unsupported value"
+	end
+	if depth > Stash.BlockMaxDepth then
+		return nil, "too deep"
+	end
+	if onPath[v] then
+		return nil, "cycle"
+	end
+	onPath[v] = true
+	local out = {}
+	local hasString, hasNumber = false, false
+	budget.n -= 2 -- {} or []
+	for k, child in v do
+		if type(k) == "string" then
+			hasString = true
+			budget.n -= jsonStringBytes(k) + 2 -- "key": and a comma
+		elseif type(k) == "number" and isFiniteNumber(k) and k == math.floor(k) then
+			hasNumber = true
+			budget.n -= 1 -- a comma
+		else
+			onPath[v] = nil
+			return nil, "bad key"
+		end
+		if hasString and hasNumber then
+			onPath[v] = nil
+			return nil, "mixed keys"
+		end
+		local copy, err = copyJsonSafe(child, depth + 1, onPath, budget)
+		if err then
+			onPath[v] = nil
+			return nil, err
+		end
+		out[k] = copy
+	end
+	onPath[v] = nil
+	return out, nil
+end
+
+-- A copy of a reserved profile block (`base`, `progress`) when it is a JSON-safe table within
+-- Stash.BlockMaxBytes, else nil (dropped like a missing block). Unknown keys inside a valid
+-- block are kept: their own listings own what the block holds. Never raises.
+function Stash.cleanBlock(v: any, maxBytes: number?): any
+	if type(v) ~= "table" then
+		return nil
+	end
+	local ok, copy, err = pcall(copyJsonSafe, v, 1, {}, { n = maxBytes or Stash.BlockMaxBytes })
+	if not ok or err ~= nil then
+		return nil
+	end
+	return copy
+end
+
 function Stash.sanitize(raw: any, itemDb: any, config: any): Profile
 	local p = Stash.defaultProfile(config)
 	if type(raw) ~= "table" then
@@ -939,12 +1038,15 @@ function Stash.sanitize(raw: any, itemDb: any, config: any): Profile
 	p.cosmetics = cleanCosmetics(raw.cosmetics)
 	p.quests = Stash.cleanQuests(raw.quests) -- v7; a v6 record has none and gets it empty
 	p.lastDrop = if LastDrop then LastDrop.clean(raw.lastDrop) else {} -- v10; missing or hostile: {}
-	-- reserved v8 / v9 blocks pass through untouched (their listings own their sanitize)
-	if type(raw.base) == "table" then
-		p.base = raw.base
+	-- reserved v8 / v9 blocks: kept whole when JSON-safe and under the size cap (their
+	-- listings own their fields), else dropped like a missing block (OT-441)
+	local base = Stash.cleanBlock(raw.base)
+	if base ~= nil then
+		p.base = base
 	end
-	if type(raw.progress) == "table" then
-		p.progress = raw.progress
+	local progress = Stash.cleanBlock(raw.progress)
+	if progress ~= nil then
+		p.progress = progress
 	end
 	p.skills = Stash.cleanSkills(raw.skills) -- OT-291; an older record has none and gets {}
 	-- a record from a newer build keeps its version (never lowered)
