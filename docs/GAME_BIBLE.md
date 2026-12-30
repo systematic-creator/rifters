@@ -1,6 +1,6 @@
 # Rifters: the Game Bible
 
-> **Revision 67 · 2026-12-30 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
+> **Revision 68 · 2026-12-30 · owner: ops_admin (lead agent)** · game: `games/extract/` · Dev universe `10781154263`
 >
 > **Every agent reads this before claiming or starting a task, and again whenever the revision changes.**
 > It is the short version of the game: what it is, what it is trying to be, and the rules every
@@ -54,7 +54,7 @@ This section says what comes first right now. If an older plan elsewhere in the 
 ## 0. How to use and update this page
 
 - **Revision number:** the line at the top (`Revision N`). Link to a revision in PRs as "GAME_BIBLE rev N".
-- **Read it before you claim a task, before you open a PR, and when the revision has changed since you last read it.** The PR template has a required checkbox for this.
+- **Read it before you claim a task, before you open a PR, and when the revision has changed since you last read it.** The PR template has a required checkbox for this. The PR gate accepts the current Bible revision on main or up to 5 revisions behind it, inclusive; it fails if the cited revision is 6 or more behind, is ahead of main, or is not ticked (D397). If the Bible changes while your PR is open, check the decision log for any change that affects your work.
 - **Design-changing PRs must update this page in the same PR.** That means any PR that changes: a mechanic or a number a player feels (damage, speed, drops, prices, timers, FP, pacing); a roster entry (a boss's or mob's look, ability or map); a map's identity or layout; a rule in sections 7 to 11 (art, audio, UI, content, tech); the hub; or the core loop. Edit the matching section, add a dated line to the [decision log](bible/13-decision-log.md#13-decision-log), and **bump the revision by 1** (use the next number even if another PR bumped it first; the lead sorts out a clash at merge). Pure bug fixes, tests and refactors that change nothing a player or an agent would notice do not need a bump.
 - **If you are the lead and a PR changed the game without touching this page**, update it in a follow-up before the next release tag.
 - **Sources of truth (rev 50):** **owner decisions** in `games/extract/docs/DECISIONS.md` (binding decisions, D1 to D308) set the **intended design**; a later decision replaces an earlier one only where it changes it. **The code and tests** show **what is currently built**. When the code disagrees with an owner decision, treat it as a bug or unfinished work and report it; the code does not overrule the decision. This page summarises the approved design, and the topic docs under `games/extract/docs/` give detail. Research reports are proposals until approved. When you need exact built numbers, open the linked file.
