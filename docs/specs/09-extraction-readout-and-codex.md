@@ -1,8 +1,8 @@
 # Rifters spec 09: Extraction readout and codex
 
-**Status:** Approved provisionally by lead under owner overnight authority (D327) 2026-12-29; owner reviews in the morning
+**Status:** Approved by the owner on 2026-12-30 (D393, Game Bible rev 63)
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§12](#12-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §15.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 61, decisions D1 to D373
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 61, decisions D1 to D373 · **Updated:** 2026-12-30, approved by the owner with D391 (Game Bible rev 63, D393)
 **Scope:** Server-written post-extraction readout (XP by source, extracted loot with quality and rarity, quest progress, FP and skill gains, new codex unlocks), the fifth Character Menu Codex tab (bestiary, glossary, lore journal and learned knowledge), bestiary survival on failed raids and lore extraction requirement, undead tag coverage for horror spirits (Phantom Bride and Glimmer), codex completion rewards (titles and small Credits inside income caps), item quality beside rarity with small rarity shape markers, and the text-and-icon skill preview fallback.
 
 *Sources: D15, D25, D26, D44, D49, D67, D112, D121, D143, D167, D177, D208, D212, D213, D248, D279, D280, D283, D285, D286, D287, D288, D297, D302, D327; [spec 01](01-tag-registry.md) (approved); [spec 04](04-progression.md) (approved); [spec 05](05-loot-gear-and-economy.md) (provisional); [spec 08](08-quests-regions-and-live-ops.md) (provisional); [research 22](../research/22-universal-tag-registry.md); [research 23](../research/23-codex-bestiary-glossary-lore.md); [research 24](../research/24-owner-decisions-consistency-check.md); [`games/extract/docs/glossary.md`](../../games/extract/docs/glossary.md).*
@@ -94,7 +94,8 @@
   - Per-Realm Bestiary milestones at **25%**, **50%** and **100%** (counting Stage 2+ or Stage 3 for 100% of released creatures in that Realm).
   - Per-Realm Lore milestones at **50%** and **100%** (excluding hidden-quest pages and unreleased bosses from the denominator).
   - Each milestone awards a one-time cosmetic **title** (integrated with `shared/Titles.luau` and `TitleNotice.luau`) plus **50 to 150 Credits [sim]** (50 C at 25%, 100 C at 50%, 150 C at 100%).
-  - Credit payouts count inside the player's existing daily Credit income caps and must be checked in the economy simulation (D297).
+  - ~~Credit payouts count inside the player's existing daily Credit income caps and must be checked in the economy simulation (D297).~~ *(Superseded by D391.)*
+  - **Owner decision (D391, 2026-12-30):** codex milestone rewards are **not affected by daily or economy caps**. They are paid in full, stay one-time and never give FP.
 
 ## 9. Item quality beside rarity and rarity markers (D248, D280)
 
@@ -138,7 +139,7 @@ Under the owner's overnight authority (D327), the lead applied the recommended a
 
 ### Q3. How is codex completion rewarded with titles and small Credits inside the income caps?
 
-- A. One-time milestone rewards per Realm bestiary (25%, 50%, 100%) and lore set (50%, 100%) granting a cosmetic title plus 50–150 Credits [sim], counted toward the daily Credit cap and never granting FP (recommended, applied, D362).
+- A. One-time milestone rewards per Realm bestiary (25%, 50%, 100%) and lore set (50%, 100%) granting a cosmetic title plus 50–150 Credits [sim], counted toward the daily Credit cap and never granting FP (recommended, applied, D362). *(Cap counting superseded by the owner, D391: codex milestone rewards are exempt from caps.)*
 - B. Titles only at 100% completion, and 10 Credits per individual entry unlocked.
 - C. One-time reward only when the entire game's codex reaches 100%.
 
@@ -165,7 +166,7 @@ Under the owner's overnight authority (D327), the lead applied the recommended a
 - **Tag registry dependency:** the codex catalog reads public tags directly from spec 01's tag registry, so the codex catalog build stays staged until the tag registry core merges.
 - **Writing load:** starting with ~59 entries (14 creatures × 3 stages, 30 glossary terms, 15 lore pages) is roughly 2,200 words of player-facing copy that must stay 13+, alcohol-free, and consistent with the shared lore frame.
 - **Rust Junction boss gap:** Rust Junction currently has no region boss, so its 100% lore milestone must exclude a boss page until one is added, and must not break saved completion when a boss arrives later.
-- **Small Credit milestones vs. daily cap:** if a player hits a codex milestone on the same day they already capped contract Credits, the daily Credit cap could clip the milestone payout unless the UI clearly warns or queues it; the economy simulation should check the 50–150 C amounts.
+- ~~**Small Credit milestones vs. daily cap:** if a player hits a codex milestone on the same day they already capped contract Credits, the daily Credit cap could clip the milestone payout unless the UI clearly warns or queues it; the economy simulation should check the 50–150 C amounts.~~ *(Resolved by D391: codex milestone rewards are exempt from caps.)*
 - **UI polish timing:** full visual polish of the Codex tab and readout screens will be harmonized in spec 10 once the cross-platform UI research finishes.
 
 ## 14. Cross-check
@@ -192,13 +193,13 @@ Each is Size S or M. Posted after this spec under D327, staged by dependency.
 
 | # | Listing | Size | Scope | Depends on | Auto-merge |
 | --- | --- | --- | --- | --- | --- |
-| X1 | Pure post-extraction readout formatter and validator (server-written only) | M | §3, §9. | Spec 9 provisional | no (payouts) |
+| X1 | Pure post-extraction readout formatter and validator (server-written only) | M | §3, §9. | Spec 9 approved (D393) | no (payouts) |
 | X2 | Server-written `lastExtract` snapshot on extraction and profile sanitizer field | M | §3. | X1 | no (saves, raids) |
 | X3 | Pure codex catalog and save model (bestiary, glossary, lore, learned knowledge) | M | §4, §6. | Tag registry core (spec 01) | no (saves, data) |
 | X4 | Bestiary encounter/defeat tracking, squad credit, lore extraction commit, unread state | M | §5, §7, §11. | X3 | no (saves, raids) |
 | X5 | Codex completion milestone rewards (titles + small Credits inside daily cap, never FP) | S | §8. | X4 | no (economy) |
 | X6 | Fifth Character Menu tab (Codex) view model and phone/Xbox panel | M | §4, §11. | X3 | yes (UI only) |
-| X7 | Item panel quality-beside-rarity formatter and compact rarity shape markers | S | §9. | Spec 9 provisional | yes (UI only) |
-| X8 | Skill preview text-and-icon fallback model | S | §10. | Spec 9 provisional | yes (UI only) |
+| X7 | Item panel quality-beside-rarity formatter and compact rarity shape markers | S | §9. | Spec 9 approved (D393) | yes (UI only) |
+| X8 | Skill preview text-and-icon fallback model | S | §10. | Spec 9 approved (D393) | yes (UI only) |
 
 Checks skipped: economy simulation; phone and Xbox playtests; live extraction teleport round-trip in Roblox.
