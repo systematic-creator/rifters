@@ -152,6 +152,46 @@ return function(ctx)
 		eq(Faction.standing(late, f.id).quests[key], nil, "pruned")
 	end)
 
+	test("OT-514 a contracts swap takes slots once from the shared rotation", function()
+		local Quests = ctx.loadModule(SHARED .. "Quests/init.luau")
+		local take = Config.Quests.Offers
+		local function swapped(f: any): any
+			local copy = table.clone(f)
+			copy.rotation = Quests.swappedRotation(f, Config)
+			return copy
+		end
+		local w, p = swapped(western), swapped(postapoc)
+		for _, rotation in { "daily", "weekly" } do
+			local want = math.max(0, Faction.AshfallRotation[rotation] - take[rotation])
+			eq(Faction.ashfallCount(w, rotation), want, rotation .. ": the swap is taken once for the Union")
+			eq(Faction.ashfallCount(western, rotation), Faction.AshfallRotation[rotation], "unswapped: 3 + 2")
+			for n = 0, 20 do
+				local period = (if rotation == "daily" then 20000 else 2850) + n
+				local a = Faction.rotationPick(w, rotation, period, ItemDb, MapList)
+				local b = Faction.rotationPick(p, rotation, period, ItemDb, MapList)
+				eq(#a + #b, want, `{rotation} {n}: the swapped shared rotation`)
+				-- both records compute the same swapped pick, and it is part of the normal one
+				local viaW = Faction.ashfallPick(w, rotation, period, ItemDb, MapList)
+				local viaP = Faction.ashfallPick(p, rotation, period, ItemDb, MapList)
+				local full = Faction.ashfallPick(western, rotation, period, ItemDb, MapList)
+				eq(#viaW, #viaP, "same size from either record")
+				for i, entry in viaW do
+					eq(viaP[i].quest.id, entry.quest.id, "same swapped pick from either record")
+					eq(full[i].quest.id, entry.quest.id, "the swap removes slots, it does not reshuffle")
+				end
+			end
+		end
+		-- other factions swap from their own rotation, as before
+		for _, f in others do
+			local copy = swapped(f)
+			for _, rotation in { "daily", "weekly" } do
+				local a = Faction.rotationPick(copy, rotation, 20005, ItemDb, MapList)
+				local b = Faction.legacyPick(copy, rotation, 20005, ItemDb, MapList)
+				eq(#a, #b, f.id .. ": its own swapped rotation")
+			end
+		end
+	end)
+
 	test("OT-514 other factions keep their own rotation", function()
 		for _, f in others do
 			for d = 0, 20 do

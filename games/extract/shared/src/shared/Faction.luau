@@ -222,6 +222,16 @@ Faction.AshfallSeed = "ashfall_union"
 
 local mergedRecords: { [string]: any } = { western = western, postapoc = postapoc }
 
+-- How many quests the shared rotation offers in a period: Faction.AshfallRotation, less the
+-- slots a contracts swap takes (Quests.swappedRotation lowers `faction.rotation`). Each record
+-- carries the same rotation counts as the shared rotation, so the swap is taken once for the
+-- whole Union, and both records compute the same pick.
+function Faction.ashfallCount(faction: any, rotation: string): number
+	local shared = Faction.AshfallRotation[rotation] or 0
+	local own = faction.rotation and faction.rotation[rotation]
+	return if type(own) == "number" then math.max(0, math.min(shared, own)) else shared
+end
+
 -- The shared Ashfall Union pick for a period: { { quest, source } } in pick order. `faction`
 -- (one of the two records) supplies its own quest list; the other comes from its data file.
 function Faction.ashfallPick(faction: any, rotation: string, period: number, itemDb: any, mapList: { any }): { any }
@@ -234,7 +244,7 @@ function Faction.ashfallPick(faction: any, rotation: string, period: number, ite
 			end
 		end
 	end
-	return pick(Faction.AshfallSeed, pool, Faction.AshfallRotation[rotation] or 0, rotation, period)
+	return pick(Faction.AshfallSeed, pool, Faction.ashfallCount(faction, rotation), rotation, period)
 end
 
 -- The quests on offer for one rotation ("daily" | "weekly") in a period. For the Ashfall

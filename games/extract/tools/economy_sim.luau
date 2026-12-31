@@ -282,6 +282,7 @@ function Sim.load(): any
 	data.Shop = loadModule(SHARED .. "Shop.luau")
 	data.MapList = loadModule(SHARED .. "MapList.luau")
 	data.Faction = loadModule(SHARED .. "Faction.luau")
+	data.Merge = loadModule(SHARED .. "RustLandsMerge.luau")
 	data.Weapons = loadModule(SHARED .. "Weapons.luau")
 	data.WeaponAffix = loadModule(SHARED .. "WeaponAffix.luau")
 	local gearDeps =
@@ -844,7 +845,16 @@ function Sim.contractPrices(
 		for _, tier in { "daily", "weekly" } do
 			local periods = if tier == "daily" then base.days else base.days / 7
 			local slots = (f.rotation and f.rotation[tier] or 0) * players * periods
-			local rate = math.min(1, (claims[`{avg.faction}:{tier}`] or 0) / math.max(1, slots))
+			local claimed = claims[`{avg.faction}:{tier}`] or 0
+			-- OT-514: the Union's one shared rotation, claimed on either record
+			if data.Merge.isMergedId(f.id) then
+				slots = data.Faction.ashfallCount(f, tier) * players * periods
+				claimed = 0
+				for _, id in data.Merge.Ids do
+					claimed += claims[`{id}:{tier}`] or 0
+				end
+			end
+			local rate = math.min(1, claimed / math.max(1, slots))
 			-- the CP goes on the seven dailies: a weekly lump paid on day one reaches tiers
 			-- early even when the week's total is lower (the weekly contract pays coins)
 			local cp = if tier == "daily" then cpWeek / 7 else 0
@@ -856,6 +866,24 @@ function Sim.contractPrices(
 		end
 	end
 	return out
+end
+
+-- OT-514 (D132, D347, spec 07 section 11): the Ashfall Union's two records are one faction.
+-- Its ranks, CP per day and contracts are reported once, under the first record's id
+-- (RustLandsMerge.Ids[1]); every other faction is its own unit.
+function Sim.unitId(data: any, id: string): string
+	return if data.Merge.isMergedId(id) then data.Merge.Ids[1] else id
+end
+
+-- A faction's standing for ranks and shop checks: the combined Union ledger for the Ashfall
+-- records (as Faction.buy and the hub do, RustLandsMerge.combinedStanding), else its own.
+function Sim.unitStanding(data: any, profile: any, f: any): (number, number, number)
+	if data.Merge.isMergedId(f.id) then
+		local merged = data.Merge.combinedStanding(profile.factions)
+		return merged.cp, merged.cpTotal, merged.tier
+	end
+	local s = profile.factions[f.id] or { cp = 0, cpTotal = 0 }
+	return s.cp, s.cpTotal, data.Faction.tierOf(f, s.cpTotal)
 end
 
 -- The swapped rotation; with `prices` (Sim.contractPrices) also the contracts.
@@ -889,6 +917,10 @@ function Sim.withContracts(data: any, prices: { [string]: any }?): any
 	out.contractById = {}
 	out.factionById = swapped
 	for _, f in (if prices then data.open else {}) :: { any } do
+		-- OT-514: the Union's contracts are offered once, on its first record
+		if Sim.unitId(data, f.id) ~= f.id then
+			continue
+		end
 		for _, tier in { "daily", "weekly" } do
 			local price = (prices :: any)[`{f.id}:{tier}`]
 			local c = {
@@ -960,8 +992,8 @@ function Sim.contractStep(data: any, profile: any, now: number, mapId: string?, 
 	end)
 	for _, o in offers do
 		local f = data.factionById[o.contract.faction]
-		local s = profile.factions[f.id]
-		Quests.accept(block, o, now, Config, Faction.tierOf(f, if s then s.cpTotal else 0))
+		local _, _, tier = Sim.unitStanding(data, profile, f)
+		Quests.accept(block, o, now, Config, tier)
 	end
 end
 
@@ -1293,10 +1325,10 @@ local function playPlayer(
 		end
 		-- end of day: milestones (first day reached)
 		for _, f in data.open do
-			local s = profile.factions[f.id] or { cp = 0, cpTotal = 0 }
-			local tier = Faction.tierOf(f, s.cpTotal)
+			-- OT-514: the Union's ranks and shop checks use its combined ledger, one rank row
+			local cpNow, _, tier = Sim.unitStanding(data, profile, f)
 			for t = 1, tier do
-				local key = `{f.id}#{t}`
+				local key = `{Sim.unitId(data, f.id)}#{t}`
 				if track.tier[key] == nil then
 					track.tier[key] = day + 1
 				end
@@ -1307,7 +1339,7 @@ local function playPlayer(
 					track.offer[key] == nil
 					and tier >= o.tier
 					and profile.coins >= Sim.offerPrice(data, o, catalogWeapons)
-					and s.cp >= (o.cpPrice or 0)
+					and cpNow >= (o.cpPrice or 0)
 				then
 					track.offer[key] = day + 1
 				end
@@ -1376,7 +1408,8 @@ function Sim.run(data: any, players: number, days: number, withMobs: boolean?, c
 			end
 			finalCoins += profile.coins
 			for id, s in profile.factions do
-				cpByFaction[id] = (cpByFaction[id] or 0) + s.cpTotal
+				local unit = Sim.unitId(data, id) -- OT-514: the Union's two records add up
+				cpByFaction[unit] = (cpByFaction[unit] or 0) + s.cpTotal
 			end
 			for key, d in track.tier do
 				tierDays[key] = tierDays[key] or {}
@@ -1433,7 +1466,8 @@ function Sim.run(data: any, players: number, days: number, withMobs: boolean?, c
 		-- median day to reach each tier / afford each offer, among players who did (the
 		-- share that did is reported next to it); nil = nobody in DAYS days
 		for _, f in data.open do
-			for t, tierInfo in f.tiers do
+			-- OT-514: one rank row per Union rank, under its first record
+			for t, tierInfo in if Sim.unitId(data, f.id) == f.id then f.tiers else {} do
 				local key = `{f.id}#{t}`
 				table.insert(a.tiers, {
 					faction = f.id,
