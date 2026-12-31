@@ -66,6 +66,8 @@ local function place(player: Player, target: CFrame)
 	local character = player.Character
 	local root = rootOf(player)
 	if character and root then
+		-- every server move tells AntiCheat first, as HubSafety does, so it is not undone
+		AntiCheat.allowTeleport(player)
 		root.AssemblyLinearVelocity = Vector3.zero
 		root.AssemblyAngularVelocity = Vector3.zero
 		character:PivotTo(target)

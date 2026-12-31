@@ -152,6 +152,17 @@ return function(ctx: any)
 		local moveAt = server:find("place(player, spawnFor(s))", 1, true)
 		check(checkAt ~= nil and moveAt ~= nil and checkAt < moveAt, "checked before the server moves it")
 		check(server:find("character:PivotTo(target)", 1, true) ~= nil, "the server moves the character")
+		-- every server move (enter, return, fall recovery, rejoin) goes through place(), which
+		-- tells AntiCheat before the move, so the move is not flagged and undone
+		local placeBody = server:match("local function place%(.-\nend\n")
+		check(placeBody ~= nil, "place() found")
+		if placeBody then
+			local graceAt = placeBody:find("AntiCheat.allowTeleport(player)", 1, true)
+			local pivotAt = placeBody:find("character:PivotTo(target)", 1, true)
+			check(graceAt ~= nil and pivotAt ~= nil and graceAt < pivotAt, "teleport grace before the move")
+		end
+		local _, pivots = server:gsub("PivotTo%(", "")
+		eq(pivots, 1, "no server move bypasses place()")
 		check(server:find("player:SetAttribute(Service.InsideAttribute, s)", 1, true) ~= nil, "records inside")
 		check(server:find("Rules.disconnect(book, player.UserId)", 1, true) ~= nil, "disconnects recorded")
 		check(server:find("Rules.rejoin(book, player.UserId)", 1, true) ~= nil, "rejoin handled")
