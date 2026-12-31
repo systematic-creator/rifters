@@ -93,4 +93,79 @@ return function(ctx)
 		check(client:find("ClassKits.slotSkill(", 1, true) ~= nil, "the client draws the same slot rule")
 		check(client:find('readyIn(player, "VanishReadyAt")', 1, true) ~= nil, "Vanish shows its shared cooldown")
 	end)
+
+	test("OT-486 one swap control walks every placement and comes back to slot 3", function()
+		local seen = {}
+		local at = K.DefaultVanishSlot
+		for _ = 1, 4 do
+			table.insert(seen, at)
+			at = K.nextVanishSlot(at)
+		end
+		eq(table.concat(seen, ","), "3,2,1,0", "slot 3, 2, 1, then swapped out")
+		eq(at, 3, "and back to the default")
+		eq(K.nextVanishSlot(nil), 2, "an unset placement counts as slot 3")
+		eq(K.nextVanishSlot("x"), 2, "so does a bad one")
+		for _ = 1, 20 do
+			at = K.nextVanishSlot(at)
+			check(at == 0 or table.find(K.VanishSlots, at) ~= nil, "never outside 0 to 3: " .. at)
+		end
+	end)
+
+	test("OT-486 the SetVanishSlot request is rate-limited, validated and keeps cooldowns", function()
+		-- Net.luau needs the engine, so it is read as text (16-coverage checks the list itself)
+		local net = ctx.fs.readFile(SHARED .. "Net.luau")
+		local clientAt = net:find("-- client -> server", 1, true) :: number
+		check(net:find('"SetVanishSlot"', clientAt, true) ~= nil, "a client -> server request")
+
+		local code = noComments(ctx.fs.readFile(SERVER .. "ClassSkills.luau"))
+		local at = code:find('Remotes.on("SetVanishSlot", 0.5,', 1, true)
+		check(at ~= nil, "rate-limited to one swap every half second")
+		local body = code:sub(at :: number, code:find("local function watch", at :: number, true) :: number)
+		check(
+			body:find(
+				"RemoteArgs.integer(rawSlot, ClassKits.NoVanish, ClassKits.VanishSlots[#ClassKits.VanishSlots])",
+				1,
+				true
+			) ~= nil,
+			"only whole numbers 0 to 3"
+		)
+		check(body:find('select("#", ...) > 0', 1, true) ~= nil, "nothing else rides along")
+		check(body:find('AntiCheat.flag(player, "bad_args", "SetVanishSlot")', 1, true) ~= nil, "bad args flagged")
+		check(body:find("ClassSkills.setVanishSlot(player, slot)", 1, true) ~= nil, "goes through the swap rule")
+
+		-- a swap republishes the running cooldowns; it never starts or clears one
+		local swapAt = code:find("function ClassSkills.setVanishSlot(", 1, true) :: number
+		local swap = code:sub(swapAt, code:find("\nend\n", swapAt, true) :: number)
+		check(swap:find("publishReadyAt(player, s)", 1, true) ~= nil, "cooldowns are republished")
+		check(swap:find("s.used", 1, true) == nil, "the swap never touches a skill's last use")
+		check(swap:find("Stealth.", 1, true) == nil, "nor Vanish's own cooldown")
+		local pubAt = code:find("local function publishReadyAt(", 1, true) :: number
+		local pub = code:sub(pubAt, code:find("\nend\n", pubAt, true) :: number)
+		check(pub:find("ClassKits.cooldownLeft(placed, now, s.used[placed.id])", 1, true) ~= nil, "skills keep theirs")
+		check(pub:find('GetAttribute("VanishReadyAt")', 1, true) ~= nil, "Vanish keeps its shared one")
+		check(not pub:find("s%.used%[[^%]]+%]%s*="), "and only reads them")
+	end)
+
+	test("OT-486 the swap works on phone, controller and keyboard", function()
+		local client = noComments(ctx.fs.readFile(CLIENT .. "ClassKitClient.luau"))
+		check(
+			client:find(
+				'Net.get("SetVanishSlot"):FireServer(ClassKits.nextVanishSlot(player:GetAttribute("VanishSlot")))',
+				1,
+				true
+			) ~= nil,
+			"the request carries the next slot only"
+		)
+		check(client:find("Move Vanish", 1, true) ~= nil, "a touch button in the Skills fan")
+		check(client:find("ClassKitClient.SwapKey = Enum.KeyCode.V", 1, true) ~= nil, "V on a keyboard")
+		check(client:find("ClassKitClient.SwapPad = Enum.KeyCode.ButtonL1", 1, true) ~= nil, "RB + LB on a controller")
+		check(client:find("ClassKitClient.SwapPad\n", 1, true) ~= nil, "LB is bound in the hold-RB layer")
+		check(client:find('Device.glyph("ButtonL1")', 1, true) ~= nil, "an on-screen hint for the controller")
+		-- no clash with the old Vanish control (T, RB + Y) or the other RB layers (LS, RS)
+		local stealth = ctx.fs.readFile(CLIENT .. "StealthClient.luau")
+		check(stealth:find("VanishKey = Enum.KeyCode.T", 1, true) ~= nil, "the old control keeps T")
+		check(not stealth:find("ButtonL1", 1, true), "StealthClient's RB layer has no LB")
+		check(not ctx.fs.readFile(CLIENT .. "MapClient.luau"):find("ButtonL1", 1, true), "nor the map's")
+		check(not stealth:find("KeyCode.V", 1, true), "V is free")
+	end)
 end

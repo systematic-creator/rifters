@@ -245,6 +245,16 @@ function ClassKits.vanishSlot(v: any): number
 	return ClassKits.DefaultVanishSlot
 end
 
+-- The swap control's next placement: slot 3, then 2, then 1, then swapped out (0), then 3
+-- again, so one button walks every choice and always comes back to the default.
+function ClassKits.nextVanishSlot(current: any): number
+	local at = ClassKits.vanishSlot(current)
+	if at == ClassKits.NoVanish then
+		return ClassKits.DefaultVanishSlot
+	end
+	return at - 1
+end
+
 -- The skill a slot casts with Vanish placed at `vanishSlot` (default slot 3): Vanish in its
 -- slot when that slot is open, otherwise the kit's signature skill (ClassKits.skillAt).
 function ClassKits.slotSkill(k: Kit, slot: number, level: number, vanishSlot: any): Skill?

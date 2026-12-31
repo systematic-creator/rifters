@@ -147,6 +147,25 @@ function ClassSkills.vanishSlotOf(player: Player): number
 	return state(player).vanishSlot
 end
 
+-- Republish SkillReadyAt1..4 for what each slot now holds, from the cooldowns already
+-- running: a swap moves skills between slots but never starts or clears a cooldown.
+local function publishReadyAt(player: Player, s: State)
+	local kit = ClassSkills.kitOf(player)
+	local level = ClassSkills.levelOf(player)
+	local now = os.clock()
+	for slot = 1, #ClassKits.SlotLevels do
+		local placed = ClassKits.slotSkill(kit, slot, level, s.vanishSlot)
+		local left = 0
+		if placed and placed.effect.kind == "vanish" then
+			local at = player:GetAttribute("VanishReadyAt")
+			left = if type(at) == "number" then math.max(0, at - serverNow()) else 0
+		elseif placed then
+			left = ClassKits.cooldownLeft(placed, now, s.used[placed.id])
+		end
+		player:SetAttribute("SkillReadyAt" .. slot, serverNow() + left)
+	end
+end
+
 function ClassSkills.setVanishSlot(player: Player, slot: any): (boolean, number)
 	local s = state(player)
 	if slot ~= ClassKits.NoVanish and not (type(slot) == "number" and table.find(ClassKits.VanishSlots, slot)) then
@@ -154,6 +173,7 @@ function ClassSkills.setVanishSlot(player: Player, slot: any): (boolean, number)
 	end
 	s.vanishSlot = slot
 	player:SetAttribute("VanishSlot", slot)
+	publishReadyAt(player, s)
 	return true, slot
 end
 
@@ -335,6 +355,29 @@ function ClassSkills.start()
 			Remotes.fire("Message", player, `Slot {slot} opens at level {ClassKits.SlotLevels[slot]}.`)
 		elseif why == "resource" then
 			Remotes.fire("Message", player, `Not enough {ClassSkills.poolOf(player).name}.`)
+		end
+	end)
+	Remotes.on("SetVanishSlot", 0.5, function(player: Player, rawSlot: any, ...: any)
+		local slot = RemoteArgs.integer(rawSlot, ClassKits.NoVanish, ClassKits.VanishSlots[#ClassKits.VanishSlots])
+		if slot == nil or select("#", ...) > 0 then
+			AntiCheat.flag(player, "bad_args", "SetVanishSlot")
+			return
+		end
+		local was = ClassSkills.vanishSlotOf(player)
+		local ok, at = ClassSkills.setVanishSlot(player, slot)
+		if not ok then
+			return
+		end
+		if at == ClassKits.NoVanish then
+			-- the signature skill Vanish was standing in for is back in its slot
+			local back = ClassKits.skillAt(ClassSkills.kitOf(player), was, math.huge)
+			Remotes.fire(
+				"Message",
+				player,
+				if back then `Vanish swapped out: {back.name} is back in slot {was}.` else "Vanish swapped out."
+			)
+		else
+			Remotes.fire("Message", player, `Vanish is in slot {at}.`)
 		end
 	end)
 	local function watch(player: Player)
