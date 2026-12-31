@@ -41,6 +41,16 @@ step("HubServer", function()
 	HubServer.start(HubWorld.build())
 end)
 
+-- OT-467: server-validated Personal Realm entry and return (waits for the Homestead slots).
+-- Indexed like HubBlacksmith: a missing module is skipped quietly instead of yielding the boot.
+step("PersonalRealmService", function()
+	local module = (ServerScriptService:WaitForChild("Framework") :: any).PersonalRealmService
+	if module then
+		local requireModule: (any) -> any = require :: any
+		task.spawn(step, "PersonalRealmService.start", requireModule(module).start)
+	end
+end)
+
 -- OT-289: the Hub Blacksmith (station, remotes and the server Blacksmith), after HubServer.
 -- Indexed like HubDressing: a missing module is skipped quietly instead of yielding the boot.
 step("HubBlacksmith", function()
