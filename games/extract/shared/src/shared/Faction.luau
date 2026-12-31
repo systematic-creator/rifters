@@ -23,8 +23,15 @@ local postapoc = if script then require(script.Parent.Factions.postapoc) else of
 -- OT-510: the weekly FP allowance (spec 07 section 3, D209, D345). Every FP source but the
 -- Convergence reward (Evolution, D292) pays through it.
 local Cap = if script then require(script.Parent.FactionWeeklyCap) else offlineModule("FactionWeeklyCap")
+-- OT-512: the D41 genre FP multiplier (spec 07 section 4, D210), off by default.
+local Config = if script then require(script.Parent.Config) else offlineModule("Config")
+local GenreMatrix = if script then require(script.Parent.GenreMatrix) else offlineModule("GenreMatrix")
+local ClassKits = if script then require(script.Parent.ClassKits) else offlineModule("ClassKits")
 
 local Faction = {}
+
+-- The config the genre FP flag is read from (Config.GenreFpMultiplier). Tests may swap it.
+Faction.Config = Config
 
 Faction.DaySeconds = 86400
 Faction.WeekSeconds = 7 * 86400
@@ -72,13 +79,48 @@ end
 -- the profile (`profile.fpWeek`, Stash.cleanFpWeek) and changes in the same record as the FP,
 -- so one save holds both or neither. Returns the FP paid (never above what is left this week;
 -- the Ashfall Union's two ledgers share one allowance).
+--
+-- OT-512 (spec 07 section 4, D41, D210, D292): with Config.GenreFpMultiplier on, the FP the
+-- cap lets through is then multiplied by the player's class genre against the faction's
+-- genre (GenreMatrix: own genre 1.10, hostile down to 0.60). The cap counts the base FP, so
+-- an own-genre pairing can earn up to 660 FP a week and a hostile one up to 360.
 function Faction.earnCp(profile: any, factionId: string, amount: number, now: number?): number
 	local pay, counts = Cap.pay(profile.fpWeek, factionId, amount, now or os.time())
 	profile.fpWeek = counts
-	if pay.paid > 0 then
-		Faction.addCp(Faction.standing(profile, factionId), pay.paid)
+	local gain = Faction.applyGenre(profile, factionId, pay.paid)
+	if gain > 0 then
+		Faction.addCp(Faction.standing(profile, factionId), gain)
 	end
-	return pay.paid
+	return gain
+end
+
+-- Fusion FP is never multiplied (D41); it keeps its own ledger.
+Faction.UnmultipliedFactions = table.freeze({ fusion = true })
+
+-- The genre FP multiplier for a profile and faction: 1 while the flag is off, for Fusion,
+-- and for an unpicked, unknown or genre-less class (GenreMatrix gives 1 for those). Faction
+-- ids are their genre ids, so the faction's genre is its id.
+function Faction.genreMultiplier(profile: any, factionId: string): number
+	local cfg = Faction.Config
+	if type(cfg) ~= "table" or cfg.GenreFpMultiplier ~= true then
+		return 1
+	end
+	if Faction.UnmultipliedFactions[factionId] then
+		return 1
+	end
+	local classId = if type(profile) == "table" then profile.class else nil
+	return GenreMatrix.multiplier(ClassKits.forClass(classId).genre, factionId)
+end
+
+-- The FP a capped base amount pays after the genre multiplier, as a whole number.
+function Faction.applyGenre(profile: any, factionId: string, paid: number): number
+	local base = math.max(0, math.floor(paid))
+	local m = Faction.genreMultiplier(profile, factionId)
+	if m == 1 then
+		return base
+	end
+	-- small epsilon so 100 * 1.10 stays 110 despite floating point
+	return math.max(0, math.floor(base * m + 1e-9))
 end
 
 -- FP a faction can still pay this week.
@@ -560,7 +602,8 @@ function Faction.sellPreview(
 		coins = item.value * count
 	end
 	local cpFull = math.floor(coins * faction.cpPerCoin)
-	return coins, cpFull, math.min(cpFull, Faction.fpLeft(profile, faction.id, now))
+	local capped = math.min(cpFull, Faction.fpLeft(profile, faction.id, now))
+	return coins, cpFull, Faction.applyGenre(profile, faction.id, capped)
 end
 
 -- Sell a genre item to the faction: the trader's price in coins plus CP.
