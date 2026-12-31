@@ -64,6 +64,13 @@ local function itemCategory(id: any): string?
 	return if def and type(def.category) == "string" then def.category else nil
 end
 
+-- Faction healing and battery items are consumables wherever their genre files them
+-- (spec 01 section 8.2).
+local function fieldUse(id: any): boolean
+	local def = itemDef(id)
+	return def ~= nil and (def.use == "heal" or def.use == "battery")
+end
+
 local function sortedCounts(v: any): { { id: string, n: number, name: string } }
 	local out: { { id: string, n: number, name: string } } = {}
 	for id, raw in record(v) do
@@ -316,7 +323,7 @@ local function inventoryPages(snapshot: { [string]: any }): { any }
 			if n <= 0 then
 				continue
 			end
-		elseif category == "consumable" or category == "supply" then
+		elseif category == "consumable" or category == "supply" or fieldUse(entry.id) then
 			bucket = "Consumables"
 		elseif category == "component" then
 			bucket = "Materials"

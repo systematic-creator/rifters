@@ -12,6 +12,16 @@ function MobRules.clampDamage(health: number, amount: number, floor: number): nu
 	return math.max(0, math.min(amount, health - floor))
 end
 
+-- Damage a mob or elite hit deals (spec 06, D384): the full amount, never more than the
+-- player's health and never negative, so a hit can take a player to 0 and kill them.
+-- There is no health floor for mob hits; dodge immunity is checked by the caller.
+function MobRules.lethalDamage(health: number, amount: number): number
+	if amount ~= amount or health ~= health then
+		return 0
+	end
+	return MobRules.clampDamage(health, amount, 0)
+end
+
 function MobRules.attackersAllowed(currentAttackers: number, max: number): boolean
 	return currentAttackers < max
 end
