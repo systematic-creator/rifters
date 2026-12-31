@@ -17,7 +17,7 @@
 --     prompt while RB is held); Q / R / Z on a keyboard; one Skills touch button: tap for
 --     slot 1, hold for a short fan with the other open slots.
 --   * Vanish swap (OT-486, D319): Vanish sits in slot 3 by default. Hold RB and press LB, press
---     V, or tap "Move Vanish" in the touch fan to move it to slot 2, then 1, then swap it out
+--     H, or tap "Move Vanish" in the touch fan to move it to slot 2, then 1, then swap it out
 --     (the signature skill comes back), then back to slot 3. The server (SetVanishSlot)
 --     validates the slot and keeps every cooldown running.
 -- Every bind steps aside while a panel is open (Nav.active).
@@ -43,7 +43,7 @@ ClassKitClient.DodgeAction = "EX_Dodge"
 ClassKitClient.SkillsAction = "EX_Skills"
 ClassKitClient.PadLayerAction = "EX_SkillPad"
 ClassKitClient.SwapAction = "EX_VanishSwap"
-ClassKitClient.SwapKey = Enum.KeyCode.V -- T is the old Vanish control (StealthClient)
+ClassKitClient.SwapKey = Enum.KeyCode.H -- T is the old Vanish control (StealthClient), V the camera
 ClassKitClient.SwapPad = Enum.KeyCode.ButtonL1 -- with RB held (RB + Y is the old Vanish)
 ClassKitClient.HoldSeconds = 0.3 -- touch: hold the Skills button this long for the fan
 ClassKitClient.FanSeconds = 3 -- the fan closes on its own after this
@@ -146,7 +146,7 @@ function ClassKitClient.start()
 		ClassKitClient.SwapPad
 	)
 
-	-- Keyboard: V moves Vanish.
+	-- Keyboard: H moves Vanish.
 	ContextActionService:BindActionAtPriority(
 		ClassKitClient.SwapAction,
 		function(_name: string, inputState: Enum.UserInputState)
@@ -429,7 +429,9 @@ function ClassKitClient.start()
 			swapHint.Visible = show and not Device.isTouch()
 			if swapHint.Visible then
 				local at = ClassKits.vanishSlot(player:GetAttribute("VanishSlot"))
-				local keys = if Device.isGamepad() then `{Device.glyph("ButtonR1")}+{Device.glyph("ButtonL1")}` else "V"
+				local keys = if Device.isGamepad()
+					then `{Device.glyph("ButtonR1")}+{Device.glyph("ButtonL1")}`
+					else ClassKitClient.SwapKey.Name
 				swapHint.Text = `{keys} Move Vanish ({placementText(at)})`
 			end
 			drawResource(show)

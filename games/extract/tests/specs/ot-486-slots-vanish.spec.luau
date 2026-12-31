@@ -157,7 +157,22 @@ return function(ctx)
 			"the request carries the next slot only"
 		)
 		check(client:find("Move Vanish", 1, true) ~= nil, "a touch button in the Skills fan")
-		check(client:find("ClassKitClient.SwapKey = Enum.KeyCode.V", 1, true) ~= nil, "V on a keyboard")
+		check(client:find("ClassKitClient.SwapKey = Enum.KeyCode.H", 1, true) ~= nil, "H on a keyboard")
+		check(client:find("else ClassKitClient.SwapKey.Name", 1, true) ~= nil, "the keyboard hint names the same key")
+		local CameraRules = ctx.loadModule(SHARED .. "CameraRules.luau")
+		check(CameraRules.KeyboardKey ~= "H", "the swap key is not the camera toggle")
+		-- no other bind in the game uses H
+		for _, dir in { ctx.GAME .. "/shared/src/client/", SHARED } do
+			for _, name in ctx.fs.readDir(dir) do
+				if name:match("%.luau$") and name ~= "ClassKitClient.luau" then
+					local src = ctx.fs.readFile(dir .. name)
+					check(
+						not src:find("KeyCode.H", 1, true) and not src:find('Key = "H"', 1, true),
+						"H is free: " .. name
+					)
+				end
+			end
+		end
 		check(client:find("ClassKitClient.SwapPad = Enum.KeyCode.ButtonL1", 1, true) ~= nil, "RB + LB on a controller")
 		check(client:find("ClassKitClient.SwapPad\n", 1, true) ~= nil, "LB is bound in the hold-RB layer")
 		check(client:find('Device.glyph("ButtonL1")', 1, true) ~= nil, "an on-screen hint for the controller")
@@ -166,6 +181,8 @@ return function(ctx)
 		check(stealth:find("VanishKey = Enum.KeyCode.T", 1, true) ~= nil, "the old control keeps T")
 		check(not stealth:find("ButtonL1", 1, true), "StealthClient's RB layer has no LB")
 		check(not ctx.fs.readFile(CLIENT .. "MapClient.luau"):find("ButtonL1", 1, true), "nor the map's")
-		check(not stealth:find("KeyCode.V", 1, true), "V is free")
+		check(stealth:find("Nav.active()", 1, true) ~= nil, "panels still win")
+		local swapAt = client:find("ClassKitClient.SwapAction,", 1, true) :: number
+		check(client:find("if Nav.active() then", swapAt, true) ~= nil, "no swap while a panel is open")
 	end)
 end
