@@ -48,6 +48,7 @@ Net.Events = {
 	"UseSkill", -- (slot: number) cast the class skill in an active slot, 1..4 (ClassSkills, OT-286)
 	"Crouch", -- (on: boolean) crouch on or off (Stealth, OT-293)
 	"Vanish", -- () a smoke-step vanish, on a short cooldown (Stealth, OT-293)
+	"SetVanishSlot", -- (slot: number) place Vanish in active slot 1..3, or 0 to swap it out (ClassSkills, OT-486)
 }
 
 function Net.get(name: string): RemoteEvent

@@ -36,6 +36,7 @@ local Noise = require(script.Parent.Noise)
 local ProfileStore = require(script.Parent.ProfileStore)
 local Remotes = require(script.Parent.Remotes)
 local SoundFx = require(script.Parent.SoundFx)
+local Stealth = require(script.Parent.Stealth)
 local Zones = require(script.Parent.Zones)
 
 local ClassSkills = {}
@@ -45,13 +46,14 @@ type State = {
 	healing: number,
 	pool: ClassResources.Pool?,
 	tickAt: number,
+	vanishSlot: number, -- OT-486: where Vanish sits (1 to 3, 0 = swapped out)
 }
 local states: { [Player]: State } = setmetatable({}, { __mode = "k" }) :: any
 
 local function state(player: Player): State
 	local s = states[player]
 	if not s then
-		s = { used = {}, healing = 0, pool = nil, tickAt = os.clock() }
+		s = { used = {}, healing = 0, pool = nil, tickAt = os.clock(), vanishSlot = ClassKits.DefaultVanishSlot }
 		states[player] = s
 	end
 	return s :: State
@@ -138,9 +140,47 @@ function ClassSkills.basicHit(player: Player, swing: any): number
 	return got
 end
 
+-- OT-486 (spec 04 section 10, D243, D319): where Vanish sits for this Rifter (slot 3 by
+-- default), and the swap: 1 to 3 places it in place of that signature skill, 0 swaps it
+-- back out. Any other value is refused. Returns the placement now in force.
+function ClassSkills.vanishSlotOf(player: Player): number
+	return state(player).vanishSlot
+end
+
+-- Republish SkillReadyAt1..4 for what each slot now holds, from the cooldowns already
+-- running: a swap moves skills between slots but never starts or clears a cooldown.
+local function publishReadyAt(player: Player, s: State)
+	local kit = ClassSkills.kitOf(player)
+	local level = ClassSkills.levelOf(player)
+	local now = os.clock()
+	for slot = 1, #ClassKits.SlotLevels do
+		local placed = ClassKits.slotSkill(kit, slot, level, s.vanishSlot)
+		local left = 0
+		if placed and placed.effect.kind == "vanish" then
+			local at = player:GetAttribute("VanishReadyAt")
+			left = if type(at) == "number" then math.max(0, at - serverNow()) else 0
+		elseif placed then
+			left = ClassKits.cooldownLeft(placed, now, s.used[placed.id])
+		end
+		player:SetAttribute("SkillReadyAt" .. slot, serverNow() + left)
+	end
+end
+
+function ClassSkills.setVanishSlot(player: Player, slot: any): (boolean, number)
+	local s = state(player)
+	if slot ~= ClassKits.NoVanish and not (type(slot) == "number" and table.find(ClassKits.VanishSlots, slot)) then
+		return false, s.vanishSlot
+	end
+	s.vanishSlot = slot
+	player:SetAttribute("VanishSlot", slot)
+	publishReadyAt(player, s)
+	return true, slot
+end
+
 local function publish(player: Player)
 	local kit = ClassSkills.kitOf(player)
 	player:SetAttribute("ClassKit", kit.id)
+	player:SetAttribute("VanishSlot", state(player).vanishSlot)
 	player:SetAttribute("SkillSlots", math.min(#kit.skills, ClassKits.slotsOpen(ClassSkills.levelOf(player))))
 end
 
@@ -227,10 +267,22 @@ function ClassSkills.use(player: Player, slot: number): (ClassKits.Skill?, strin
 	end
 	local kit = ClassSkills.kitOf(player)
 	local skill = ClassKits.skillAt(kit, slot, ClassSkills.levelOf(player))
+	local s = state(player)
+	-- OT-486: Vanish in its slot replaces that signature skill. Stealth owns its cooldown
+	-- and stealth rules (shared with the old Vanish control, so one cooldown for both), and
+	-- it costs no class resource, as before.
+	local placed = ClassKits.slotSkill(kit, slot, ClassSkills.levelOf(player), s.vanishSlot)
+	if placed and placed.effect.kind == "vanish" then
+		local ok, why = Stealth.vanish(player)
+		if not ok then
+			return nil, why
+		end
+		player:SetAttribute("SkillReadyAt" .. slot, serverNow() + placed.cooldown)
+		return placed, nil
+	end
 	if not skill then
 		return nil, "locked"
 	end
-	local s = state(player)
 	local now = os.clock()
 	if ClassKits.cooldownLeft(skill, now, s.used[skill.id]) > 0 then
 		return nil, "cooldown"
@@ -303,6 +355,29 @@ function ClassSkills.start()
 			Remotes.fire("Message", player, `Slot {slot} opens at level {ClassKits.SlotLevels[slot]}.`)
 		elseif why == "resource" then
 			Remotes.fire("Message", player, `Not enough {ClassSkills.poolOf(player).name}.`)
+		end
+	end)
+	Remotes.on("SetVanishSlot", 0.5, function(player: Player, rawSlot: any, ...: any)
+		local slot = RemoteArgs.integer(rawSlot, ClassKits.NoVanish, ClassKits.VanishSlots[#ClassKits.VanishSlots])
+		if slot == nil or select("#", ...) > 0 then
+			AntiCheat.flag(player, "bad_args", "SetVanishSlot")
+			return
+		end
+		local was = ClassSkills.vanishSlotOf(player)
+		local ok, at = ClassSkills.setVanishSlot(player, slot)
+		if not ok then
+			return
+		end
+		if at == ClassKits.NoVanish then
+			-- the signature skill Vanish was standing in for is back in its slot
+			local back = ClassKits.skillAt(ClassSkills.kitOf(player), was, math.huge)
+			Remotes.fire(
+				"Message",
+				player,
+				if back then `Vanish swapped out: {back.name} is back in slot {was}.` else "Vanish swapped out."
+			)
+		else
+			Remotes.fire("Message", player, `Vanish is in slot {at}.`)
 		end
 	end)
 	local function watch(player: Player)

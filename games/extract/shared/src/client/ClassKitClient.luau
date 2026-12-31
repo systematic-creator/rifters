@@ -16,6 +16,10 @@
 --   * Skills: hold RB, then A / X / B for slots 1 to 3 (A does not jump and X does not open a
 --     prompt while RB is held); Q / R / Z on a keyboard; one Skills touch button: tap for
 --     slot 1, hold for a short fan with the other open slots.
+--   * Vanish swap (OT-486, D319): Vanish sits in slot 3 by default. Hold RB and press LB, press
+--     H, or tap "Move Vanish" in the touch fan to move it to slot 2, then 1, then swap it out
+--     (the signature skill comes back), then back to slot 3. The server (SetVanishSlot)
+--     validates the slot and keeps every cooldown running.
 -- Every bind steps aside while a panel is open (Nav.active).
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -38,6 +42,9 @@ local ClassKitClient = {}
 ClassKitClient.DodgeAction = "EX_Dodge"
 ClassKitClient.SkillsAction = "EX_Skills"
 ClassKitClient.PadLayerAction = "EX_SkillPad"
+ClassKitClient.SwapAction = "EX_VanishSwap"
+ClassKitClient.SwapKey = Enum.KeyCode.H -- T is the old Vanish control (StealthClient), V the camera
+ClassKitClient.SwapPad = Enum.KeyCode.ButtonL1 -- with RB held (RB + Y is the old Vanish)
 ClassKitClient.HoldSeconds = 0.3 -- touch: hold the Skills button this long for the fan
 ClassKitClient.FanSeconds = 3 -- the fan closes on its own after this
 
@@ -65,14 +72,34 @@ function ClassKitClient.start()
 		local n = player:GetAttribute("SkillSlots")
 		return if type(n) == "number" then n else 1
 	end
+	-- OT-486: the skill a slot casts, with Vanish where the server placed it (VanishSlot,
+	-- slot 3 by default). The server decides; this only draws it.
+	local function slotSkill(slot: number): ClassKits.Skill?
+		return ClassKits.slotSkill(kit(), slot, math.huge, player:GetAttribute("VanishSlot"))
+	end
+	-- Vanish shares one cooldown with the old Vanish control (Stealth's VanishReadyAt).
+	local function slotReadyIn(slot: number): number
+		local s = slotSkill(slot)
+		if s and s.effect.kind == "vanish" then
+			return math.max(readyIn(player, "SkillReadyAt" .. slot), readyIn(player, "VanishReadyAt"))
+		end
+		return readyIn(player, "SkillReadyAt" .. slot)
+	end
 	local function cast(slot: number)
-		if slot < 1 or slot > openSlots() or slot > #kit().skills then
+		if slot < 1 or slot > openSlots() or not slotSkill(slot) then
 			return
 		end
-		if readyIn(player, "SkillReadyAt" .. slot) > 0 then
+		if slotReadyIn(slot) > 0 then
 			return
 		end
 		Net.get("UseSkill"):FireServer(slot)
+	end
+	-- OT-486: move Vanish to its next placement (3, 2, 1, swapped out, 3 ...). Only a request.
+	local function placementText(at: number): string
+		return if at == ClassKits.NoVanish then "off" else `slot {at}`
+	end
+	local function swapVanish()
+		Net.get("SetVanishSlot"):FireServer(ClassKits.nextVanishSlot(player:GetAttribute("VanishSlot")))
 	end
 	local function dodge()
 		local character = player.Character
@@ -103,7 +130,9 @@ function ClassKitClient.start()
 			end
 			if inputState == Enum.UserInputState.Begin then
 				local slot = padSlots[input.KeyCode]
-				if slot then
+				if input.KeyCode == ClassKitClient.SwapPad then
+					swapVanish() -- RB + LB: LB stays the light when RB is up
+				elseif slot then
 					cast(slot)
 				end
 			end
@@ -113,7 +142,25 @@ function ClassKitClient.start()
 		Enum.ContextActionPriority.High.Value + 50,
 		Enum.KeyCode.ButtonA,
 		Enum.KeyCode.ButtonX,
-		Enum.KeyCode.ButtonB
+		Enum.KeyCode.ButtonB,
+		ClassKitClient.SwapPad
+	)
+
+	-- Keyboard: H moves Vanish.
+	ContextActionService:BindActionAtPriority(
+		ClassKitClient.SwapAction,
+		function(_name: string, inputState: Enum.UserInputState)
+			if Nav.active() then
+				return Enum.ContextActionResult.Pass
+			end
+			if inputState == Enum.UserInputState.Begin then
+				swapVanish()
+			end
+			return Enum.ContextActionResult.Sink
+		end,
+		false,
+		Enum.ContextActionPriority.Medium.Value,
+		ClassKitClient.SwapKey
 	)
 
 	-- Dodge: B (world), C, and a touch button.
@@ -175,6 +222,14 @@ function ClassKitClient.start()
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		Padding = UDim.new(0, 6),
 		Parent = strip,
+	})
+	-- the swap hint for keyboard and controller (touch has the fan button)
+	local swapHint = Ui.label(gui, "", UDim2.fromOffset(160, 20), {
+		Name = "VanishSwapHint",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -64),
+		TextColor3 = Ui.Colors.Dim,
+		Visible = false,
 	})
 	local chips: { TextLabel } = {}
 	for i = 1, ClassKits.MaxSkills + 1 do
@@ -296,18 +351,21 @@ function ClassKitClient.start()
 				child:Destroy()
 			end
 		end
-		local k = kit()
-		local shown = 0
-		for slot = 2, math.min(openSlots(), #k.skills) do
-			shown += 1
-			Ui.button(fan, k.skills[slot].name, UDim2.fromOffset(150, 52), function()
-				cast(slot)
-				closeFan()
-			end)
+		for slot = 2, math.min(openSlots(), ClassKits.MaxSkills) do
+			local s = slotSkill(slot)
+			if s then
+				Ui.button(fan, s.name, UDim2.fromOffset(150, 52), function()
+					cast(slot)
+					closeFan()
+				end)
+			end
 		end
-		if shown == 0 then
-			return
-		end
+		-- touch: the Vanish swap lives in the fan, shown with where Vanish sits now
+		local at = ClassKits.vanishSlot(player:GetAttribute("VanishSlot"))
+		Ui.button(fan, `Move Vanish ({placementText(at)})`, UDim2.fromOffset(150, 52), function()
+			swapVanish()
+			closeFan()
+		end)
 		fanToken += 1
 		local token = fanToken
 		fan.Visible = true
@@ -364,11 +422,18 @@ function ClassKitClient.start()
 	end
 	task.spawn(function()
 		while gui.Parent do
-			local k = kit()
 			local character = player.Character
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 			local show = humanoid ~= nil and humanoid.Health > 0 and not Nav.active()
 			strip.Visible = show
+			swapHint.Visible = show and not Device.isTouch()
+			if swapHint.Visible then
+				local at = ClassKits.vanishSlot(player:GetAttribute("VanishSlot"))
+				local keys = if Device.isGamepad()
+					then `{Device.glyph("ButtonR1")}+{Device.glyph("ButtonL1")}`
+					else ClassKitClient.SwapKey.Name
+				swapHint.Text = `{keys} Move Vanish ({placementText(at)})`
+			end
 			drawResource(show)
 			if show then
 				local dodgeLeft = readyIn(player, "DodgeReadyAt")
@@ -378,19 +443,20 @@ function ClassKitClient.start()
 				local open = openSlots()
 				for slot = 1, ClassKits.MaxSkills do
 					local chip = chips[slot + 1]
-					local s = k.skills[slot]
+					local s = slotSkill(slot)
 					chip.Visible = s ~= nil
 					if s then
 						if slot > open then
 							chip.Text = `{s.name}: level {ClassKits.SlotLevels[slot]}`
 							chip.TextColor3 = Ui.Colors.Dim
 						else
-							local left = readyIn(player, "SkillReadyAt" .. slot)
+							local left = slotReadyIn(slot)
 							local prefix = if Device.isGamepad()
 								then `{Device.glyph("ButtonR1")}+{Device.glyph(Controls.SkillPad[slot])} `
 								else hint(nil, Controls.SkillKeys[slot])
 							local value, _, _, family = poolNow()
-							local cost = ClassResources.costOf(family, s)
+							-- Vanish costs no class resource (OT-486)
+							local cost = if s.effect.kind == "vanish" then 0 else ClassResources.costOf(family, s)
 							local short = value >= 0 and value < cost
 							chip.Text = if left <= 0 and short
 								then `{prefix}{s.name} ({cost})`
