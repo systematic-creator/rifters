@@ -942,7 +942,7 @@ end
 -- One hub visit: commit the raid (mapId nil when the player did not extract), claim what is
 -- ready inside the caps, then accept the most valuable current offers up to the open limit.
 function Sim.contractStep(data: any, profile: any, now: number, mapId: string?, totals: any)
-	local Quests, Config, Faction = data.Quests, data.Config, data.Faction
+	local Quests, Config = data.Quests, data.Config
 	local block = Quests.block(profile)
 	Quests.prune(block, now)
 	local function contractOf(key: string): any
