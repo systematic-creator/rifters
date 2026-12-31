@@ -42,6 +42,7 @@ local ContainerTypes = require(Shared:WaitForChild("ContainerTypes"))
 local AntiCheat = require(script.Parent.AntiCheat)
 local Analytics = require(script.Parent.Analytics)
 local Atmosphere = require(script.Parent.Atmosphere)
+local ClassSkills = require(script.Parent.ClassSkills)
 local Containers = require(script.Parent.Containers)
 local Doors = require(script.Parent.Doors)
 local Evolution = require(Shared:WaitForChild("Evolution"))
@@ -676,6 +677,7 @@ function RaidManager.start(manifest: any, build: (Folder, any) -> ())
 		end, function(text)
 			Remotes.fire("Message", player, text)
 		end)
+		ClassSkills.basicHit(player, swing)
 		if swing and swing.result and swing.result.finished then
 			if swing.result.retreated then
 				r.driveOffs += 1
