@@ -14,6 +14,9 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ClassProfile = require(Shared:WaitForChild("ClassProfile"))
 local Config = require(Shared:WaitForChild("Config"))
+-- OT-532. Always present in Roblox; a test loader that stubs only the older modules gets
+-- nil and loads profiles without a snapshot.
+local ExtractionReadout: any = require(Shared:WaitForChild("ExtractionReadout"))
 local ItemDb = require(Shared:WaitForChild("ItemDb"))
 local PremiumStorage = require(Shared:WaitForChild("PremiumStorage"))
 local Settings = require(Shared:WaitForChild("Settings"))
@@ -42,6 +45,14 @@ local function clean(data: any): any
 	profile.settings = Settings.sanitize(raw and raw.settings)
 	profile.class = ClassProfile.sanitize(raw and raw.class)
 	profile.premium = PremiumStorage.sanitize(raw and raw.premium)
+	-- OT-532 (spec 09 section 3): the server-written post-extraction readout. Kept only when
+	-- it is a server-stamped snapshot, rebuilt bounded by ExtractionReadout so unknown or
+	-- corrupt fields are dropped; anything else loads as none (no version bump).
+	local lastExtract = nil
+	if ExtractionReadout then
+		lastExtract = ExtractionReadout.sanitize(raw and raw.lastExtract)
+	end
+	profile.lastExtract = lastExtract
 	return profile
 end
 
