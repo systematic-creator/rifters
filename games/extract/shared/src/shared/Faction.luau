@@ -20,8 +20,18 @@ end
 local Merge = if script then require(script.Parent.RustLandsMerge) else offlineModule("RustLandsMerge")
 local western = if script then require(script.Parent.Factions.western) else offlineModule("Factions/western")
 local postapoc = if script then require(script.Parent.Factions.postapoc) else offlineModule("Factions/postapoc")
+-- OT-510: the weekly FP allowance (spec 07 section 3, D209, D345). Every FP source but the
+-- Convergence reward (Evolution, D292) pays through it.
+local Cap = if script then require(script.Parent.FactionWeeklyCap) else offlineModule("FactionWeeklyCap")
+-- OT-512: the D41 genre FP multiplier (spec 07 section 4, D210), off by default.
+local Config = if script then require(script.Parent.Config) else offlineModule("Config")
+local GenreMatrix = if script then require(script.Parent.GenreMatrix) else offlineModule("GenreMatrix")
+local ClassKits = if script then require(script.Parent.ClassKits) else offlineModule("ClassKits")
 
 local Faction = {}
+
+-- The config the genre FP flag is read from (Config.GenreFpMultiplier). Tests may swap it.
+Faction.Config = Config
 
 Faction.DaySeconds = 86400
 Faction.WeekSeconds = 7 * 86400
@@ -63,6 +73,59 @@ function Faction.addCp(s: Standing, amount: number)
 	amount = math.max(0, math.floor(amount))
 	s.cp += amount
 	s.cpTotal += amount
+end
+
+-- OT-510: pays FP to a faction's standing through the weekly allowance. The counter lives on
+-- the profile (`profile.fpWeek`, Stash.cleanFpWeek) and changes in the same record as the FP,
+-- so one save holds both or neither. Returns the FP paid (never above what is left this week;
+-- the Ashfall Union's two ledgers share one allowance).
+--
+-- OT-512 (spec 07 section 4, D41, D210, D292): with Config.GenreFpMultiplier on, the FP the
+-- cap lets through is then multiplied by the player's class genre against the faction's
+-- genre (GenreMatrix: own genre 1.10, hostile down to 0.60). The cap counts the base FP, so
+-- an own-genre pairing can earn up to 660 FP a week and a hostile one up to 360.
+function Faction.earnCp(profile: any, factionId: string, amount: number, now: number?): number
+	local pay, counts = Cap.pay(profile.fpWeek, factionId, amount, now or os.time())
+	profile.fpWeek = counts
+	local gain = Faction.applyGenre(profile, factionId, pay.paid)
+	if gain > 0 then
+		Faction.addCp(Faction.standing(profile, factionId), gain)
+	end
+	return gain
+end
+
+-- Fusion FP is never multiplied (D41); it keeps its own ledger.
+Faction.UnmultipliedFactions = table.freeze({ fusion = true })
+
+-- The genre FP multiplier for a profile and faction: 1 while the flag is off, for Fusion,
+-- and for an unpicked, unknown or genre-less class (GenreMatrix gives 1 for those). Faction
+-- ids are their genre ids, so the faction's genre is its id.
+function Faction.genreMultiplier(profile: any, factionId: string): number
+	local cfg = Faction.Config
+	if type(cfg) ~= "table" or cfg.GenreFpMultiplier ~= true then
+		return 1
+	end
+	if Faction.UnmultipliedFactions[factionId] then
+		return 1
+	end
+	local classId = if type(profile) == "table" then profile.class else nil
+	return GenreMatrix.multiplier(ClassKits.forClass(classId).genre, factionId)
+end
+
+-- The FP a capped base amount pays after the genre multiplier, as a whole number.
+function Faction.applyGenre(profile: any, factionId: string, paid: number): number
+	local base = math.max(0, math.floor(paid))
+	local m = Faction.genreMultiplier(profile, factionId)
+	if m == 1 then
+		return base
+	end
+	-- small epsilon so 100 * 1.10 stays 110 despite floating point
+	return math.max(0, math.floor(base * m + 1e-9))
+end
+
+-- FP a faction can still pay this week.
+function Faction.fpLeft(profile: any, factionId: string, now: number?): number
+	return Cap.remaining(profile.fpWeek, factionId, now or os.time())
 end
 
 -- Day or week number for a rotation.
@@ -162,6 +225,47 @@ function Faction.activeQuests(faction: any, now: number, itemDb: any, mapList: {
 	return out
 end
 
+-- OT-510 (D345): a completed quest stays claimable for 7 days after its period, so a player
+-- at the weekly FP cap can wait for the reset: daily quests of the last 7 days and weekly
+-- quests of the last week. Past the active window (activeQuests), only a quest finished by
+-- raid progress and not yet claimed can be claimed; a deliver quest is completed when its
+-- items are handed in, so it follows the active window as before.
+Faction.ClaimDays = 7
+
+-- Splits a quest key into its rotation and period ("<id>@d<n>" or "<id>@w<n>").
+function Faction.parseQuestKey(key: string): (string?, string?, number?)
+	local id, tag, n = string.match(key, "^(.+)@([dw])(%-?%d+)$")
+	if not id then
+		return nil, nil, nil
+	end
+	return id, if tag == "w" then "weekly" else "daily", tonumber(n)
+end
+
+-- Whether a key's period is still inside the claim window at `now`.
+function Faction.inClaimWindow(key: string, now: number): boolean
+	local _, rotation, period = Faction.parseQuestKey(key)
+	if not rotation or not period then
+		return false
+	end
+	local back = Faction.period(rotation, now) - period
+	return back >= 0 and back <= (if rotation == "weekly" then 1 else Faction.ClaimDays)
+end
+
+-- An older quest (past the active window, inside the claim window) for a key, or nil.
+-- The entry is { quest, key, current = false, older = true }.
+function Faction.olderQuest(faction: any, key: string, now: number, itemDb: any, mapList: { any }): any
+	if not Faction.inClaimWindow(key, now) then
+		return nil
+	end
+	local id, rotation, period = Faction.parseQuestKey(key)
+	for _, q in Faction.rotationPick(faction, rotation :: string, period :: number, itemDb, mapList) do
+		if q.id == id and q.kind ~= "deliver_items" then
+			return { quest = q, key = key, current = false, older = true }
+		end
+	end
+	return nil
+end
+
 -- Drop progress for quests that are no longer active or claimable.
 function Faction.prune(profile: any, factions: { any }, now: number, itemDb: any, mapList: { any })
 	for _, f in factions do
@@ -171,8 +275,10 @@ function Faction.prune(profile: any, factions: { any }, now: number, itemDb: any
 			for _, a in Faction.activeQuests(f, now, itemDb, mapList) do
 				keep[a.key] = true
 			end
-			for key in s.quests do
-				if not keep[key] then
+			for key, e in s.quests do
+				-- OT-510: unclaimed progress stays for the claim window; claimed markers go
+				-- with the active window, as before
+				if not keep[key] and (e.claimed or not Faction.inClaimWindow(key, now)) then
 					s.quests[key] = nil
 				end
 			end
@@ -221,7 +327,7 @@ local function findActive(faction: any, key: string, now: number, itemDb: any, m
 			return a
 		end
 	end
-	return nil
+	return Faction.olderQuest(faction, key, now, itemDb, mapList)
 end
 
 -- How far a quest is: deliver quests count the matching items in the stash.
@@ -239,7 +345,8 @@ function Faction.progressOf(profile: any, faction: any, a: any): number
 	return if e then math.min(q.count, e.progress) else 0
 end
 
--- Claim a finished quest. Returns ok, error text.
+-- Claim a finished quest. Returns ok, error text, and what was paid { coins, cp, cpFull }:
+-- at the weekly cap the Credits and items are paid in full and only the FP left (OT-510).
 function Faction.claim(
 	profile: any,
 	faction: any,
@@ -248,7 +355,7 @@ function Faction.claim(
 	itemDb: any,
 	mapList: { any },
 	cap: number
-): (boolean, string?)
+): (boolean, string?, any)
 	if faction.status ~= "open" then
 		return false, "This faction is not open yet."
 	end
@@ -258,6 +365,9 @@ function Faction.claim(
 	end
 	local q = a.quest
 	local s = Faction.standing(profile, faction.id)
+	if a.older and s.quests[key] == nil then
+		return false, "That quest has expired."
+	end
 	local e: { progress: number, claimed: boolean } = s.quests[key] or { progress = 0, claimed = false }
 	if e.claimed then
 		return false, "Already claimed."
@@ -294,13 +404,14 @@ function Faction.claim(
 	s.quests[key] = e
 	local r = q.rewards or {}
 	profile.coins += r.coins or 0
-	Faction.addCp(s, r.cp or 0)
+	local cpFull = math.max(0, math.floor(r.cp or 0))
+	local cpPaid = Faction.earnCp(profile, faction.id, cpFull, now)
 	for id, n in r.items or {} do
 		if itemDb.get(id) then
 			profile.stash[id] = math.min(cap, (profile.stash[id] or 0) + n)
 		end
 	end
-	return true, nil
+	return true, nil, { coins = r.coins or 0, cp = cpPaid, cpFull = cpFull }
 end
 
 local function offerKind(offer: any, item: any): string
@@ -448,8 +559,56 @@ function Faction.equipCosmetic(profile: any, cosmeticId: string, cosmetics: any)
 	return true
 end
 
+-- What a sale would pay now, without changing anything (OT-510, D345): the Credits in full,
+-- the FP before and after the weekly cap. The hub shows the reduced FP before the player
+-- confirms. Returns coins, cpFull, cpPaid (all 0 if the sale is not allowed).
+function Faction.sellPreview(
+	profile: any,
+	faction: any,
+	itemId: string,
+	count: number,
+	itemDb: any,
+	gear: any?,
+	now: number?
+): (number, number, number)
+	if faction.status ~= "open" or count < 1 then
+		return 0, 0, 0
+	end
+	local coins = 0
+	if gear and (gear.isUid(itemId) or gear.isWeapon(itemId)) then
+		local sold: { any } = {}
+		if gear.isUid(itemId) then
+			local g = gear.findGear(profile.gear, itemId)
+			if g and not g.bound then
+				sold = { g }
+			end
+		else
+			sold = gear.cheapestGear(profile, itemId, count, itemDb, nil, true)
+			if #sold < count then
+				return 0, 0, 0
+			end
+		end
+		if #sold == 0 or not table.find(faction.sellItems or {}, sold[1].id) then
+			return 0, 0, 0
+		end
+		for _, g in sold do
+			coins += gear.gearValue(g, itemDb)
+		end
+	else
+		local item = itemDb.get(itemId)
+		if not table.find(faction.sellItems or {}, itemId) or not item or (profile.stash[itemId] or 0) < count then
+			return 0, 0, 0
+		end
+		coins = item.value * count
+	end
+	local cpFull = math.floor(coins * faction.cpPerCoin)
+	local capped = math.min(cpFull, Faction.fpLeft(profile, faction.id, now))
+	return coins, cpFull, Faction.applyGenre(profile, faction.id, capped)
+end
+
 -- Sell a genre item to the faction: the trader's price in coins plus CP.
--- Returns coins, cp (0, 0 if not allowed).
+-- Returns coins, cp (0, 0 if not allowed). OT-510: the Credits are paid in full and the CP
+-- only up to what the weekly allowance has left; the returned cp is the CP actually paid.
 -- `itemId` may be a gear uid (with `gear`): that one instance sells at its instance value.
 -- A weapon catalog id sells the cheapest unpacked instances first.
 function Faction.sell(
@@ -458,7 +617,8 @@ function Faction.sell(
 	itemId: string,
 	count: number,
 	itemDb: any,
-	gear: any?
+	gear: any?,
+	now: number?
 ): (number, number)
 	if gear and (gear.isUid(itemId) or gear.isWeapon(itemId)) then
 		if faction.status ~= "open" or count < 1 then
@@ -484,10 +644,8 @@ function Faction.sell(
 			coins += gear.gearValue(g, itemDb)
 			gear.takeGear(profile, g.uid)
 		end
-		local cp = math.floor(coins * faction.cpPerCoin)
 		profile.coins += coins
-		Faction.addCp(Faction.standing(profile, faction.id), cp)
-		return coins, cp
+		return coins, Faction.earnCp(profile, faction.id, math.floor(coins * faction.cpPerCoin), now)
 	end
 	if faction.status ~= "open" or not table.find(faction.sellItems or {}, itemId) then
 		return 0, 0
@@ -499,10 +657,8 @@ function Faction.sell(
 	local left = profile.stash[itemId] - count
 	profile.stash[itemId] = if left > 0 then left else nil
 	local coins = item.value * count
-	local cp = math.floor(coins * faction.cpPerCoin)
 	profile.coins += coins
-	Faction.addCp(Faction.standing(profile, faction.id), cp)
-	return coins, cp
+	return coins, Faction.earnCp(profile, faction.id, math.floor(coins * faction.cpPerCoin), now)
 end
 
 -- Display data for the hub UI (sent to the owning client; no secrets).
@@ -533,7 +689,26 @@ function Faction.view(profile: any, faction: any, now: number, itemDb: any, mapL
 	end
 	local quests = {}
 	if faction.status == "open" then
-		for _, a in Faction.activeQuests(faction, now, itemDb, mapList) do
+		local listed = Faction.activeQuests(faction, now, itemDb, mapList)
+		local seen: { [string]: boolean } = {}
+		for _, a in listed do
+			seen[a.key] = true
+		end
+		-- OT-510: finished, unclaimed quests from earlier in the claim window
+		local older: { string } = {}
+		for key, e in s.quests do
+			if not seen[key] and not e.claimed then
+				table.insert(older, key)
+			end
+		end
+		table.sort(older)
+		for _, key in older do
+			local a = Faction.olderQuest(faction, key, now, itemDb, mapList)
+			if a then
+				table.insert(listed, a)
+			end
+		end
+		for _, a in listed do
 			local e = s.quests[a.key]
 			local claimed = e ~= nil and e.claimed
 			if a.current or (not claimed and Faction.progressOf(profile, faction, a) >= a.quest.count) then
@@ -570,6 +745,8 @@ function Faction.view(profile: any, faction: any, now: number, itemDb: any, mapL
 		offers = offers,
 		shopLists = if Merge.isMergedId(faction.id) then Merge.shopLists(western, postapoc) else nil,
 		quests = quests,
+		fpLeft = Faction.fpLeft(profile, faction.id, now), -- OT-510: FP this faction can still pay this week
+		fpAllowance = Cap.Allowance,
 	}
 end
 

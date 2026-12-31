@@ -260,6 +260,11 @@ local Config = {
 		ConvergenceEpicUpgrade = 0.50,
 	},
 
+	-- OT-512 (spec 07 section 4, D41, D210): apply the GenreMatrix FP multiplier (class genre
+	-- against faction genre) after the weekly FP cap. Off until the economy simulation runs and
+	-- the owner turns it on; with it off, every reward is unchanged.
+	GenreFpMultiplier = false,
+
 	-- Contracts (OT-137, docs/quests.md sections 4 and 8). Caps are per profile, per UTC day
 	-- or week, checked in the same save that pays (Quests.claim). Offers are the swap: each
 	-- open faction gives up one daily and one weekly quest slot for one contract of each.
