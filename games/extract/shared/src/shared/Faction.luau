@@ -182,17 +182,10 @@ function Faction.mapCounts(faction: any, q: any, mapId: string, mapList: { any }
 	return false
 end
 
--- The quests on offer for one rotation ("daily" | "weekly") in a period: a deterministic
--- pick of faction.rotation[rotation] quests (seeded by faction id, rotation and period).
-function Faction.rotationPick(faction: any, rotation: string, period: number, itemDb: any, mapList: { any }): { any }
-	local pool = {}
-	for _, q in faction.quests or {} do
-		if q.rotation == rotation and Faction.questAvailable(faction, q, itemDb, mapList) then
-			table.insert(pool, q)
-		end
-	end
-	local want = math.min(#pool, (faction.rotation and faction.rotation[rotation]) or 0)
-	local seed = (hash(faction.id .. rotation) + period * 7919) % 2147483647
+-- A deterministic pick of `want` entries from `pool` (seeded by `seedId`, rotation and period).
+local function pick(seedId: string, pool: { any }, want: number, rotation: string, period: number): { any }
+	want = math.min(#pool, want)
+	local seed = (hash(seedId .. rotation) + period * 7919) % 2147483647
 	local function nextRandom(): number
 		seed = (seed * 48271) % 2147483647
 		return seed
@@ -205,6 +198,67 @@ function Faction.rotationPick(faction: any, rotation: string, period: number, it
 	local out = {}
 	for i = 1, want do
 		table.insert(out, pool[i])
+	end
+	return out
+end
+
+-- One faction's own pick (every faction but the Ashfall Union, and the Ashfall Union's two
+-- records before OT-514): faction.rotation[rotation] quests from its own list.
+function Faction.legacyPick(faction: any, rotation: string, period: number, itemDb: any, mapList: { any }): { any }
+	local pool = {}
+	for _, q in faction.quests or {} do
+		if q.rotation == rotation and Faction.questAvailable(faction, q, itemDb, mapList) then
+			table.insert(pool, q)
+		end
+	end
+	return pick(faction.id, pool, (faction.rotation and faction.rotation[rotation]) or 0, rotation, period)
+end
+
+-- OT-514 (spec 07, D120, D136): the Ashfall Union offers one shared rotation, 3 daily and 2
+-- weekly quests drawn from both old records' lists. Each quest stays on the record it came
+-- from (its progress, claim and FP), so lifetime FP and quest keys keep their original ids.
+Faction.AshfallRotation = table.freeze({ daily = 3, weekly = 2 })
+Faction.AshfallSeed = "ashfall_union"
+
+local mergedRecords: { [string]: any } = { western = western, postapoc = postapoc }
+
+-- How many quests the shared rotation offers in a period: Faction.AshfallRotation, less the
+-- slots a contracts swap takes (Quests.swappedRotation lowers `faction.rotation`). Each record
+-- carries the same rotation counts as the shared rotation, so the swap is taken once for the
+-- whole Union, and both records compute the same pick.
+function Faction.ashfallCount(faction: any, rotation: string): number
+	local shared = Faction.AshfallRotation[rotation] or 0
+	local own = faction.rotation and faction.rotation[rotation]
+	return if type(own) == "number" then math.max(0, math.min(shared, own)) else shared
+end
+
+-- The shared Ashfall Union pick for a period: { { quest, source } } in pick order. `faction`
+-- (one of the two records) supplies its own quest list; the other comes from its data file.
+function Faction.ashfallPick(faction: any, rotation: string, period: number, itemDb: any, mapList: { any }): { any }
+	local pool = {}
+	for _, id in Merge.Ids do
+		local record = if id == faction.id then faction else mergedRecords[id]
+		for _, q in (record and record.quests) or {} do
+			if q.rotation == rotation and Faction.questAvailable(record, q, itemDb, mapList) then
+				table.insert(pool, { quest = q, source = id })
+			end
+		end
+	end
+	return pick(Faction.AshfallSeed, pool, Faction.ashfallCount(faction, rotation), rotation, period)
+end
+
+-- The quests on offer for one rotation ("daily" | "weekly") in a period. For the Ashfall
+-- Union's records, the shared pick's quests that belong to this record; for every other
+-- faction, its own deterministic pick (seeded by faction id, rotation and period).
+function Faction.rotationPick(faction: any, rotation: string, period: number, itemDb: any, mapList: { any }): { any }
+	if not Merge.isMergedId(faction.id) then
+		return Faction.legacyPick(faction, rotation, period, itemDb, mapList)
+	end
+	local out = {}
+	for _, entry in Faction.ashfallPick(faction, rotation, period, itemDb, mapList) do
+		if entry.source == faction.id then
+			table.insert(out, entry.quest)
+		end
 	end
 	return out
 end
@@ -253,6 +307,11 @@ end
 
 -- An older quest (past the active window, inside the claim window) for a key, or nil.
 -- The entry is { quest, key, current = false, older = true }.
+--
+-- OT-514: an Ashfall Union quest saved from a record's own pick before the shared rotation
+-- (Faction.legacyPick) is carried: `carried = true`, and `current` while its period is the
+-- current one, so it keeps taking raid progress until it is finished or expires. Like every
+-- older quest, it is claimable only with a saved entry (Faction.claim).
 function Faction.olderQuest(faction: any, key: string, now: number, itemDb: any, mapList: { any }): any
 	if not Faction.inClaimWindow(key, now) then
 		return nil
@@ -263,7 +322,43 @@ function Faction.olderQuest(faction: any, key: string, now: number, itemDb: any,
 			return { quest = q, key = key, current = false, older = true }
 		end
 	end
+	if Merge.isMergedId(faction.id) then
+		for _, q in Faction.legacyPick(faction, rotation :: string, period :: number, itemDb, mapList) do
+			if q.id == id and q.kind ~= "deliver_items" then
+				local current = period == Faction.period(rotation :: string, now)
+				return { quest = q, key = key, current = current, older = true, carried = true }
+			end
+		end
+	end
 	return nil
+end
+
+-- OT-514: the Ashfall Union quests this profile carries from before the shared rotation that
+-- are still in their period and unfinished: saved, unclaimed entries not in the active list.
+function Faction.carriedQuests(profile: any, faction: any, now: number, itemDb: any, mapList: { any }): { any }
+	local out = {}
+	local s = profile.factions[faction.id]
+	if not s or not Merge.isMergedId(faction.id) then
+		return out
+	end
+	local active: { [string]: boolean } = {}
+	for _, a in Faction.activeQuests(faction, now, itemDb, mapList) do
+		active[a.key] = true
+	end
+	local keys: { string } = {}
+	for key, e in s.quests do
+		if not active[key] and not e.claimed then
+			table.insert(keys, key)
+		end
+	end
+	table.sort(keys)
+	for _, key in keys do
+		local a = Faction.olderQuest(faction, key, now, itemDb, mapList)
+		if a and a.carried and a.current then
+			table.insert(out, a)
+		end
+	end
+	return out
 end
 
 -- Drop progress for quests that are no longer active or claimable.
@@ -295,7 +390,12 @@ function Faction.recordRaid(profile: any, factions: { any }, info: any, now: num
 	end
 	for _, f in factions do
 		if f.status == "open" then
-			for _, a in Faction.activeQuests(f, now, itemDb, mapList) do
+			local entries = Faction.activeQuests(f, now, itemDb, mapList)
+			-- OT-514: carried Ashfall Union quests keep taking progress until finished
+			for _, a in Faction.carriedQuests(profile, f, now, itemDb, mapList) do
+				table.insert(entries, a)
+			end
+			for _, a in entries do
 				local q = a.quest
 				if a.current and q.kind ~= "deliver_items" then
 					local add = 0

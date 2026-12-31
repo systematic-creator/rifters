@@ -214,11 +214,13 @@ return function(_ExtractTestCtx)
 	end)
 
 	test("economy: pooled income stays in band and all General Store spend is accounted for", function()
-		-- Pinned from the unmodified simulator at 30 players and 30 days on the OT-083 base.
+		-- Pinned from the unmodified simulator at 30 players and 30 days on the OT-083 base;
+		-- re-pinned for OT-514 (D347: the Ashfall Union offers one shared rotation of 3 daily and
+		-- 2 weekly quests, and the simulator models the Union as one faction, D132).
 		local prior = {
-			cautious = { 595.357, 4465.179, 4167.500 },
-			steady = { 950.282, 4751.412, 4751.412 },
-			greedy = { 1108.203, 5113.253, 4434.042 },
+			cautious = { 563.693, 4227.698, 3945.851 },
+			steady = { 898.585, 4492.927, 4492.927 },
+			greedy = { 998.102, 4611.251, 3994.624 },
 		}
 		local focusedReport = EconomySim.runFocused(econData, 7, 5)
 		for _, a in econReport.archetypes do
