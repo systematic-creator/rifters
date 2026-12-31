@@ -65,11 +65,24 @@ function ClassKitClient.start()
 		local n = player:GetAttribute("SkillSlots")
 		return if type(n) == "number" then n else 1
 	end
+	-- OT-486: the skill a slot casts, with Vanish where the server placed it (VanishSlot,
+	-- slot 3 by default). The server decides; this only draws it.
+	local function slotSkill(slot: number): ClassKits.Skill?
+		return ClassKits.slotSkill(kit(), slot, math.huge, player:GetAttribute("VanishSlot"))
+	end
+	-- Vanish shares one cooldown with the old Vanish control (Stealth's VanishReadyAt).
+	local function slotReadyIn(slot: number): number
+		local s = slotSkill(slot)
+		if s and s.effect.kind == "vanish" then
+			return math.max(readyIn(player, "SkillReadyAt" .. slot), readyIn(player, "VanishReadyAt"))
+		end
+		return readyIn(player, "SkillReadyAt" .. slot)
+	end
 	local function cast(slot: number)
-		if slot < 1 or slot > openSlots() or slot > #kit().skills then
+		if slot < 1 or slot > openSlots() or not slotSkill(slot) then
 			return
 		end
-		if readyIn(player, "SkillReadyAt" .. slot) > 0 then
+		if slotReadyIn(slot) > 0 then
 			return
 		end
 		Net.get("UseSkill"):FireServer(slot)
@@ -296,14 +309,16 @@ function ClassKitClient.start()
 				child:Destroy()
 			end
 		end
-		local k = kit()
 		local shown = 0
-		for slot = 2, math.min(openSlots(), #k.skills) do
-			shown += 1
-			Ui.button(fan, k.skills[slot].name, UDim2.fromOffset(150, 52), function()
-				cast(slot)
-				closeFan()
-			end)
+		for slot = 2, math.min(openSlots(), ClassKits.MaxSkills) do
+			local s = slotSkill(slot)
+			if s then
+				shown += 1
+				Ui.button(fan, s.name, UDim2.fromOffset(150, 52), function()
+					cast(slot)
+					closeFan()
+				end)
+			end
 		end
 		if shown == 0 then
 			return
@@ -364,7 +379,6 @@ function ClassKitClient.start()
 	end
 	task.spawn(function()
 		while gui.Parent do
-			local k = kit()
 			local character = player.Character
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 			local show = humanoid ~= nil and humanoid.Health > 0 and not Nav.active()
@@ -378,19 +392,20 @@ function ClassKitClient.start()
 				local open = openSlots()
 				for slot = 1, ClassKits.MaxSkills do
 					local chip = chips[slot + 1]
-					local s = k.skills[slot]
+					local s = slotSkill(slot)
 					chip.Visible = s ~= nil
 					if s then
 						if slot > open then
 							chip.Text = `{s.name}: level {ClassKits.SlotLevels[slot]}`
 							chip.TextColor3 = Ui.Colors.Dim
 						else
-							local left = readyIn(player, "SkillReadyAt" .. slot)
+							local left = slotReadyIn(slot)
 							local prefix = if Device.isGamepad()
 								then `{Device.glyph("ButtonR1")}+{Device.glyph(Controls.SkillPad[slot])} `
 								else hint(nil, Controls.SkillKeys[slot])
 							local value, _, _, family = poolNow()
-							local cost = ClassResources.costOf(family, s)
+							-- Vanish costs no class resource (OT-486)
+							local cost = if s.effect.kind == "vanish" then 0 else ClassResources.costOf(family, s)
 							local short = value >= 0 and value < cost
 							chip.Text = if left <= 0 and short
 								then `{prefix}{s.name} ({cost})`

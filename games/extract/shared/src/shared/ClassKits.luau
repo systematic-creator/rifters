@@ -221,6 +221,41 @@ function ClassKits.skillAt(k: Kit, slot: number, level: number): Skill?
 	return k.skills[slot]
 end
 
+-- OT-486 (spec 04 section 10, D243, D319): Vanish is a replaceable skill that takes an
+-- active slot instead of a separate control. It can sit in slots 1 to 3 in place of a
+-- signature skill (it is not a Movement skill, so never slot 4), and it starts in slot 3,
+-- replacing the third signature skill; slot 0 swaps it back out. Its cooldown and stealth
+-- rules stay StealthRules' (VanishCooldown 30 s, VanishSeconds 2.5 s), applied by Stealth.
+ClassKits.Vanish = skill(
+	"vanish",
+	"Vanish",
+	"Smoke-step: unseen by creatures for a moment, and a boss loses you briefly.",
+	30, -- StealthRules.VanishCooldown
+	{ kind = "vanish" }
+)
+ClassKits.VanishSlots = table.freeze({ 1, 2, 3 })
+ClassKits.DefaultVanishSlot = 3
+ClassKits.NoVanish = 0
+
+-- A placement for Vanish: 1 to 3, 0 for swapped out, or the default for anything else.
+function ClassKits.vanishSlot(v: any): number
+	if v == ClassKits.NoVanish or (type(v) == "number" and table.find(ClassKits.VanishSlots, v) ~= nil) then
+		return v
+	end
+	return ClassKits.DefaultVanishSlot
+end
+
+-- The skill a slot casts with Vanish placed at `vanishSlot` (default slot 3): Vanish in its
+-- slot when that slot is open, otherwise the kit's signature skill (ClassKits.skillAt).
+function ClassKits.slotSkill(k: Kit, slot: number, level: number, vanishSlot: any): Skill?
+	local signature = ClassKits.skillAt(k, slot, level)
+	local at = ClassKits.vanishSlot(vanishSlot)
+	if at ~= ClassKits.NoVanish and slot == at and slot <= ClassKits.slotsOpen(level) then
+		return ClassKits.Vanish
+	end
+	return signature
+end
+
 -- Seconds until a skill is ready again (0 when ready).
 function ClassKits.cooldownLeft(s: Skill, now: number, lastAt: number?): number
 	if not lastAt then
