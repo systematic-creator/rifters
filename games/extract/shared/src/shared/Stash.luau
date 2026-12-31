@@ -22,6 +22,20 @@ if script ~= nil then
 	end)
 	LastDrop = if ok then mod else nil
 end
+-- OT-501 free Camp Kit rules (CampKit, OT-404). Guarded like LastDrop: a stub loader gets the
+-- same file offline, or no kit at all (never an error).
+local CampKit: any = nil
+do
+	local function usable(mod: any): boolean
+		return type(mod) == "table" and type(mod.canClaim) == "function" and type(mod.Contents) == "table"
+	end
+	if script ~= nil then
+		local ok, mod = pcall(function(): any
+			return require(script.Parent.CampKit)
+		end)
+		CampKit = if ok and usable(mod) then mod else nil
+	end
+end
 -- OT-510 weekly FP allowance (FactionWeeklyCap). Roblox requires it; a stub loader (tests
 -- that supply only some modules) or a tool gets the same file loaded offline. Only a loader
 -- with neither pays knockout FP uncapped.
@@ -97,6 +111,8 @@ export type Gear = {
 	seed: number,
 	durability: number,
 	bound: boolean?,
+	-- OT-501: a free Camp Kit weapon (worth 0, never sold, salvaged, delivered or vaulted)
+	camp: boolean?,
 }
 -- `items` is what the raider carries as of the last checkpoint (the loadout at deploy).
 -- `gear` holds the weapon instances in the raid. Until the raid backpack itself holds
@@ -117,6 +133,9 @@ export type Raid = {
 	pendingCoins: number?,
 	pendingCp: number?,
 	pendingFaction: string?,
+	-- OT-501: the free Camp Kit units this raid started with, by catalog id. Of what is
+	-- carried, up to this many of each id are kit units; they return to `campStash`.
+	camp: Counts?,
 }
 export type LastRaid = { mapId: string, result: string, value: number, at: number }
 export type Profile = {
@@ -165,6 +184,12 @@ export type Profile = {
 	-- Optional: a record without it loads with none (no version bump). Written in the same
 	-- record as the FP it counts.
 	fpWeek: { week: number, counted: { [string]: number } }?,
+	-- OT-501 (spec 06 section 4.2): a free Camp Kit claimed for the next raid (claimed at the
+	-- stash with no weapon packed; it becomes the kit's items when the raid starts), and the
+	-- kit items brought back, kept apart from `stash`: worth 0, never sold, salvaged,
+	-- delivered or vaulted. Both optional: a record without them loads with none (no bump).
+	campKit: boolean?,
+	campStash: Counts?,
 }
 
 local Stash = {}
@@ -691,7 +716,7 @@ function Stash.cheapestGear(
 	local db = itemDb or ItemDb
 	local list = {}
 	for _, g in p.gear do
-		if g.id == id and (not sellableOnly or not g.bound) then
+		if g.id == id and (not sellableOnly or (not g.bound and g.camp ~= true)) then
 			table.insert(list, g)
 		end
 	end
@@ -719,6 +744,9 @@ end
 
 -- What the trader (and a faction vendor) pays for an instance.
 function Stash.gearValue(g: Gear, itemDb: any?, config: any?): number
+	if g.camp == true then
+		return 0 -- OT-501: Camp Kit items are worth 0
+	end
 	return WeaponAffix.instanceValue(g, itemDb or ItemDb, affixConfig(config))
 end
 
@@ -918,6 +946,7 @@ local function cleanGearList(raw: any, p: Profile, itemDb: any, config: any, see
 					seed = inst.seed,
 					durability = inst.durability,
 					bound = inst.bound,
+					camp = if type(raw[i]) == "table" and raw[i].camp == true then true else nil,
 				})
 				if uid then
 					seen[uid] = true
@@ -1117,6 +1146,8 @@ function Stash.sanitize(raw: any, itemDb: any, config: any): Profile
 			startedAt = int(raw.raid.startedAt, 0, 1e12, 0),
 			checkpointAt = int(raw.raid.checkpointAt, 0, 1e12, 0),
 		}
+		local camp = cleanCounts(raw.raid.camp, itemDb, config.StashItemCap)
+		raid.camp = if next(camp) ~= nil then camp else nil
 		-- pending knockout rewards (OT-059): clamped to the per-raid caps, faction id checked
 		local ko = config.Knockout
 		local pc = int(raw.raid.pendingCoins, 0, if ko then ko.CoinCapPerPlayer else 1e6, 0)
@@ -1174,6 +1205,10 @@ function Stash.sanitize(raw: any, itemDb: any, config: any): Profile
 	p.skills = Stash.cleanSkills(raw.skills) -- OT-291; an older record has none and gets {}
 	-- OT-482: convert cleaned skills once to the D343 curve and record the curve with them
 	p.skills, p.skillCurve = Stash.convertSkills(p.skills, raw.skillCurve)
+	-- OT-501: the claimed kit and the kit items brought back (optional, nil when absent)
+	p.campKit = if raw.campKit == true then true else nil
+	local campStash = Stash.withoutWeapons(cleanCounts(raw.campStash, itemDb, config.StashItemCap))
+	p.campStash = if next(campStash) ~= nil then campStash else nil
 	p.fpWeek = Stash.cleanFpWeek(raw.fpWeek) -- OT-510; optional, nil when absent or hostile
 	-- a record from a newer build keeps its version (never lowered)
 	p.version = math.max(Stash.Version, int(raw.version, 0, 1e6, 0))
@@ -1324,6 +1359,89 @@ end
 -- gear instances (loadoutGear) into raid.gear. While the raid backpack is count-based, the
 -- raid's items also count each packed weapon (the mirror). Returns false (and leaves the
 -- profile untouched) if the stash does not hold the loadout.
+-- OT-501 (spec 06 section 4.2, D89, D107): the free Camp Kit. A player claims one at the stash
+-- whenever nothing packed is a weapon; it becomes the kit's items when the next raid starts.
+-- Kit items are worth 0, are never sold, salvaged, delivered or vaulted, and the ones brought
+-- back go to `campStash`, apart from the stash a trader, a bench or a quest reads.
+Stash.CampKitContents = if CampKit then CampKit.Contents else table.freeze({})
+
+local function packedHasNoWeapon(p: Profile): boolean
+	return CampKit ~= nil and CampKit.canClaim({ loadout = p.loadout, loadoutGear = p.loadoutGear })
+end
+
+-- Whether a Camp Kit can be claimed now: no raid under way, none claimed already, and no
+-- weapon packed. Returns the reason when it cannot ("in_raid", "claimed", "has_weapon").
+function Stash.canClaimCampKit(p: Profile): (boolean, string?)
+	if p.raid then
+		return false, "in_raid"
+	elseif p.campKit then
+		return false, "claimed"
+	elseif not packedHasNoWeapon(p) then
+		return false, "has_weapon"
+	end
+	return true, nil
+end
+
+function Stash.claimCampKit(p: Profile): (boolean, string?)
+	local ok, why = Stash.canClaimCampKit(p)
+	if ok then
+		p.campKit = true
+	end
+	return ok, why
+end
+
+function Stash.isCampGear(g: any): boolean
+	return type(g) == "table" and g.camp == true
+end
+
+-- Camp Kit units may sit in the stash, never in the vault (D107). `id` is a gear uid or a
+-- catalog id: a kit weapon (its uid) is refused; stash counts hold no kit units (they are
+-- in `campStash`), so a catalog id is allowed when the stash has it.
+function Stash.mayVault(p: Profile, id: string): boolean
+	if Stash.isUid(id) then
+		local g = Stash.findGear(p.gear, id)
+		return g ~= nil and not Stash.isCampGear(g)
+	end
+	return (p.stash[id] or 0) > 0
+end
+
+-- Splits carried counts into the normal ones and the kit units among them (up to `camp`).
+function Stash.splitCamp(counts: Counts, camp: Counts?): (Counts, Counts)
+	local normal: Counts = table.clone(counts)
+	local kit: Counts = {}
+	if camp then
+		for id, n in camp do
+			local have = normal[id] or 0
+			local k = math.min(have, n)
+			if k > 0 then
+				kit[id] = k
+				local left = have - k
+				normal[id] = if left > 0 then left else nil :: any
+			end
+		end
+	end
+	return normal, kit
+end
+
+local function withoutCampGear(list: { Gear }): { Gear }
+	local out = {}
+	for _, g in list do
+		if g.camp ~= true then
+			table.insert(out, g)
+		end
+	end
+	return out
+end
+
+local function bankCamp(p: Profile, kit: Counts, cap: number)
+	local n = Stash.withoutWeapons(kit)
+	if next(n) ~= nil then
+		local into = p.campStash or {}
+		Stash.add(into, n, cap)
+		p.campStash = into
+	end
+end
+
 function Stash.beginRaid(p: Profile, mapId: string, raidId: string, now: number): boolean
 	Stash.normalizeGear(p)
 	if not Stash.has(p.stash, p.loadout) then
@@ -1344,6 +1462,27 @@ function Stash.beginRaid(p: Profile, mapId: string, raidId: string, now: number)
 		end
 	end
 	local items: Counts = table.clone(p.loadout)
+	-- OT-501: a claimed Camp Kit joins the raid (only while nothing packed is a weapon)
+	local camp: Counts? = nil
+	if p.campKit then
+		p.campKit = nil
+		if packedHasNoWeapon(p) then
+			local kit: Counts = {}
+			camp = kit
+			for id, n in Stash.CampKitContents do
+				if Stash.isWeapon(id) then
+					for _ = 1, n do
+						local g = Stash.newGear(p, id)
+						g.camp = true
+						table.insert(gear, g)
+					end
+				else
+					items[id] = (items[id] or 0) + n
+				end
+				kit[id] = n
+			end
+		end
+	end
 	Stash.add(items, Stash.gearCounts(gear), math.huge)
 	p.raid = {
 		id = raidId,
@@ -1353,6 +1492,7 @@ function Stash.beginRaid(p: Profile, mapId: string, raidId: string, now: number)
 		mirror = true,
 		startedAt = now,
 		checkpointAt = now,
+		camp = camp,
 	}
 	p.stats.raids += 1
 	return true
@@ -1382,8 +1522,13 @@ end
 function Stash.cancelRaid(p: Profile, cap: number)
 	local raid = p.raid
 	if raid then
-		Stash.add(p.stash, if raid.mirror then Stash.withoutWeapons(raid.items) else raid.items, cap)
-		addGear(p, raid.gear)
+		-- OT-501: the kit's items are not the player's; the claim goes back instead
+		local back = Stash.splitCamp(if raid.mirror then Stash.withoutWeapons(raid.items) else raid.items, raid.camp)
+		Stash.add(p.stash, back, cap)
+		addGear(p, withoutCampGear(raid.gear))
+		if raid.camp then
+			p.campKit = true
+		end
 		p.raid = nil
 		p.stats.raids = math.max(0, p.stats.raids - 1)
 		Stash.normalizeGear(p)
@@ -1412,7 +1557,10 @@ function Stash.extract(
 	else
 		out = Stash.settleGear(p, {}, carried)
 	end
-	Stash.add(p.stash, Stash.withoutWeapons(carried), cap)
+	-- OT-501: kit units carried out go to the camp stash, never the stash
+	local normal, kit = Stash.splitCamp(Stash.withoutWeapons(carried), raid and raid.camp)
+	Stash.add(p.stash, normal, cap)
+	bankCamp(p, kit, cap)
 	addGear(p, out)
 	prunePacked(p)
 	p.xp += value
@@ -1482,12 +1630,14 @@ function Stash.recover(p: Profile, now: number, cap: number, reason: string?): n
 		return 0
 	end
 	local gear = carriedGear(p, raid, raid.items)
-	local counts = if raid.mirror then Stash.withoutWeapons(raid.items) else raid.items
+	local all = if raid.mirror then Stash.withoutWeapons(raid.items) else raid.items
+	local counts, kit = Stash.splitCamp(all, raid.camp) -- OT-501: kit units to the camp stash
 	local n = #gear
-	for _, c in counts do
+	for _, c in all do
 		n += c
 	end
 	Stash.add(p.stash, counts, cap)
+	bankCamp(p, kit, cap)
 	addGear(p, gear)
 	-- D18: the checkpointed knockout rewards are banked here, once (the raid is cleared below)
 	Stash.bankPending(p, raid.pendingCoins, raid.pendingCp, raid.pendingFaction, now)

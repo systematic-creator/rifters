@@ -273,6 +273,17 @@ end
 -- changes: the item can be salvaged (no component, bound, crafted or faction-exclusive
 -- stock), the player owns that many, and a keepsake that breaks down in pairs is salvaged
 -- in pairs. Returns whether it happened and the message to show; the caller saves once.
+-- OT-501 (spec 06 section 4.2, D89, D107): the free Camp Kit is claimed at the stash whenever
+-- nothing packed is a weapon. The kit (crowbar, 2 bandages, 1 battery, 1 Zip Soda) joins the
+-- next raid; what comes back stays in the camp stash, worth 0 and never sold, salvaged,
+-- delivered or vaulted. Deploying from the stash with no weapon packed claims it.
+HubServer.CampKitNoSale = "Camp Kit items cannot be sold."
+HubServer.CampKitNoSalvage = "Camp Kit items cannot be salvaged."
+function HubServer.claimCampKit(profile: any): (boolean, string?)
+	Stash.normalizeGear(profile, Config)
+	return Stash.claimCampKit(profile)
+end
+
 function HubServer.salvage(profile: any, id: string, count: number, salvage: any): (boolean, string)
 	Stash.normalizeGear(profile, Config)
 	local gained: { [string]: number } = {}
@@ -289,6 +300,8 @@ function HubServer.salvage(profile: any, id: string, count: number, salvage: any
 				return false, "You do not have that."
 			elseif g.bound then
 				return false, "Bound to you."
+			elseif Stash.isCampGear(g) then
+				return false, HubServer.CampKitNoSalvage
 			end
 			list = { g }
 		else
@@ -480,6 +493,7 @@ function HubServer.start(world: World)
 			ownedGear = ownedGear,
 			equipped = equipped,
 			loadoutGear = profile.loadoutGear,
+			campStash = profile.campStash or {}, -- OT-501: kit items brought back (stash only)
 			lastRaid = profile.lastRaid,
 			stats = profile.stats,
 			offers = offers,
@@ -620,6 +634,9 @@ function HubServer.start(world: World)
 				local g = Stash.findGear(profile.gear, itemId)
 				if g and g.bound then
 					message(player, "Bound to you.")
+					return
+				elseif g and Stash.isCampGear(g) then
+					message(player, HubServer.CampKitNoSale)
 					return
 				end
 				sold = if g then { g } else {}
@@ -981,6 +998,7 @@ function HubServer.start(world: World)
 			local profile = ProfileStore.get(player)
 			if player.Parent and profile then
 				clampLoadout(profile)
+				HubServer.claimCampKit(profile) -- OT-501: no weapon packed, a free Camp Kit
 				if Stash.beginRaid(profile, squad.mapId, HttpService:GenerateGUID(false), os.time()) then
 					Onboarding.onDeploy(profile) -- saved with the raid record below
 					if ProfileStore.save(player) then
