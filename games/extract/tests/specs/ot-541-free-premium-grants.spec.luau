@@ -172,7 +172,7 @@ return function(ctx)
 		local good = G.sanitize({ xpWeek = 2973, resourceWeek = -1, cosmeticMonth = 24323 })
 		eq(good.xpWeek, 2973, "kept")
 		eq(good.cosmeticMonth, 24323, "kept")
-		local okS = G.claim({ xpWeek = 1 / 0 } :: any, "xp_booster", MON)
+		local okS = G.claim({ xpWeek = math.huge } :: any, "xp_booster", MON)
 		check(okS, "a hostile saved state is cleaned before the check")
 	end)
 end
