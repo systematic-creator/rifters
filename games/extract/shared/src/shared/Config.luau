@@ -99,7 +99,7 @@ local Config = {
 
 	-- Lesser enemies: raid-wide caps, balance, and mobile budgets.
 	Mobs = {
-		PlayerHealthFloor = 15,
+		PlayerHealthFloor = 15, -- not applied since OT-553: mob hits can kill (spec 06, D384)
 		MaxAttackersPerTarget = 3,
 		LootKillCap = 10,
 		LootDecay = 0.9,
