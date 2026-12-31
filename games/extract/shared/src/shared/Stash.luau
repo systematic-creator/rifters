@@ -46,6 +46,30 @@ do
 	end
 end
 
+-- OT-482 skill curve (SkillLevels, D343). Loaded like FactionWeeklyCap: Roblox requires it,
+-- an offline loader reads the same file. A loader with neither leaves skill XP as it is and
+-- writes no curve version, so the record still converts on its next real load.
+local SkillCurve: any = nil
+do
+	local function usable(mod: any): boolean
+		return type(mod) == "table" and type(mod.migrateSkills) == "function" and type(mod.CurveVersion) == "number"
+	end
+	if script ~= nil then
+		local ok, mod = pcall(function(): any
+			return require(script.Parent.SkillLevels)
+		end)
+		SkillCurve = if ok and usable(mod) then mod else nil
+	end
+	if SkillCurve == nil then
+		local ok, mod = pcall(function(): any
+			local luneRequire: any = require
+			local path = "games/extract/shared/src/shared/SkillLevels.luau"
+			return luneRequire("@lune/luau").load(luneRequire("@lune/fs").readFile(path), { debugName = path })()
+		end)
+		SkillCurve = if ok and usable(mod) then mod else nil
+	end
+end
+
 -- As with LevelCurve, old standalone loaders only supply the v5 dependencies.
 local GearSlots = if script == nil or (type(script.Parent) == "table" and not script.Parent.GearSlots)
 	then nil
@@ -133,6 +157,10 @@ export type Profile = {
 	-- skill XP, { [skillId] = xp } (SkillLevels.luau, OT-291); levels and unlocks are derived.
 	-- Optional in the format: a record without it loads with {} (no version bump).
 	skills: { [string]: number },
+	-- OT-482: the skill curve `skills` is stored on (SkillLevels.CurveVersion). A record
+	-- without it is on the original cap-50 curve and is converted once on load, keeping each
+	-- skill's level and progress; a newer value is kept and never lowered.
+	skillCurve: number?,
 	-- OT-510: the weekly FP counter (spec 07 section 3), { week, counted = { [key] = FP } }.
 	-- Optional: a record without it loads with none (no version bump). Written in the same
 	-- record as the FP it counts.
@@ -196,6 +224,7 @@ function Stash.defaultProfile(config: any): Profile
 		quests = Stash.emptyQuests(),
 		lastDrop = {},
 		skills = {},
+		skillCurve = if SkillCurve then SkillCurve.CurveVersion else nil, -- new profiles start on it
 		hub = {
 			evolution = {
 				state = "locked",
@@ -212,6 +241,30 @@ local function int(v: any, min: number, max: number, default: number): number
 		return default
 	end
 	return math.clamp(math.floor(v), min, max)
+end
+
+-- OT-482: the skill curve a record is on. Missing or malformed is the original cap-50 curve
+-- (0); a whole number at or above 1 is kept as it is.
+function Stash.skillCurveOf(raw: any): number
+	if type(raw) ~= "number" or raw ~= raw or raw < 1 or raw ~= math.floor(raw) or raw >= 2 ^ 31 then
+		return 0
+	end
+	return raw
+end
+
+-- Cleaned skills and the curve they are now on. A record already on this curve or a newer
+-- one is returned as it is (never converted twice, never lowered). Without SkillLevels (a
+-- stub loader) nothing changes and the curve stays unset, so the next real load converts.
+function Stash.convertSkills(skills: { [string]: number }, rawCurve: any): ({ [string]: number }, number?)
+	local curve = Stash.skillCurveOf(rawCurve)
+	if SkillCurve == nil then
+		return skills, if curve > 0 then curve else nil
+	end
+	if curve >= SkillCurve.CurveVersion then
+		return skills, curve
+	end
+	local converted, version = SkillCurve.migrateSkills(skills, nil)
+	return converted, version
 end
 
 -- The skills block (OT-291): { [skillId] = xp }. Kept dependency-free: any well-formed id is
@@ -1119,6 +1172,8 @@ function Stash.sanitize(raw: any, itemDb: any, config: any): Profile
 		p.progress = progress
 	end
 	p.skills = Stash.cleanSkills(raw.skills) -- OT-291; an older record has none and gets {}
+	-- OT-482: convert cleaned skills once to the D343 curve and record the curve with them
+	p.skills, p.skillCurve = Stash.convertSkills(p.skills, raw.skillCurve)
 	p.fpWeek = Stash.cleanFpWeek(raw.fpWeek) -- OT-510; optional, nil when absent or hostile
 	-- a record from a newer build keeps its version (never lowered)
 	p.version = math.max(Stash.Version, int(raw.version, 0, 1e6, 0))
