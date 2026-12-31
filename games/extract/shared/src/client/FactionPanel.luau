@@ -17,6 +17,7 @@ local UiTheme = require(Shared:WaitForChild("UiTheme"))
 local WeaponAffix = require(Shared:WaitForChild("WeaponAffix"))
 local Weapons = require(Shared:WaitForChild("Weapons"))
 local Net = require(Shared:WaitForChild("Net"))
+local FactionWeeklyCap = require(Shared:WaitForChild("FactionWeeklyCap"))
 
 local ContractBoard = require(script.Parent.ContractBoard)
 local Device = require(script.Parent.Device)
@@ -24,6 +25,57 @@ local Ui = require(script.Parent.Ui)
 
 local Sounds = require(Shared:WaitForChild("Sounds"))
 local FactionPanel = {}
+
+-- OT-510/OT-511 (spec 07 section 3, D209, D344, D345): the weekly FP allowance. The server
+-- view carries `fpLeft` (FP this faction can still pay this week; the Ashfall Union's two
+-- records share one count) and `fpAllowance`. These helpers turn that into panel text; they
+-- are pure, so the panel model is testable without a client.
+
+local WEEKDAYS = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
+
+-- The next weekly reset after `now`: Monday 00:00 UTC.
+function FactionPanel.weekReset(now: number): number
+	return FactionWeeklyCap.weekStart(FactionWeeklyCap.weekOf(now) + 1)
+end
+
+-- "Weekly FP resets Monday 7:00 PM" in the player's local time. `localTime` turns a time into
+-- an os.date("*t") table; it defaults to the device clock's time zone.
+function FactionPanel.resetText(now: number, localTime: ((number) -> any)?): string
+	local at = FactionPanel.weekReset(now)
+	local t = if localTime then localTime(at) else os.date("*t", at) :: any
+	local hour = t.hour % 12
+	local clock = `{if hour == 0 then 12 else hour}:{string.format("%02d", t.min)} {if t.hour < 12 then "AM" else "PM"}`
+	return `Weekly FP resets {WEEKDAYS[t.wday]} {clock}`
+end
+
+-- Whether a faction's FP is counted with another faction's (the Ashfall Union).
+function FactionPanel.sharedAllowance(f: any): boolean
+	return FactionWeeklyCap.Shared[f.id] ~= nil
+end
+
+-- The weekly allowance line, or nil when the server sent no allowance (an older server).
+function FactionPanel.weeklyText(f: any): string?
+	local left, allowance = f.fpLeft, f.fpAllowance
+	if type(left) ~= "number" or type(allowance) ~= "number" then
+		return nil
+	end
+	local shared = if FactionPanel.sharedAllowance(f) then " (shared by the Ashfall Union)" else ""
+	if left <= 0 then
+		return `Weekly FP limit reached{shared}: sales and claims pay Credits and items only`
+	end
+	return `{left} of {allowance} FP left this week{shared}`
+end
+
+-- The FP a sale or claim worth `fp` pays now, and the reduced-FP text when the weekly limit
+-- cuts it (nil when it pays in full).
+function FactionPanel.capPreview(f: any, fp: number): (number, string?)
+	local left = f.fpLeft
+	if type(left) ~= "number" or fp <= left then
+		return fp, nil
+	end
+	local paid = math.max(0, left)
+	return paid, `{paid} of {fp} FP (weekly limit)`
+end
 
 local cache: { [string]: Sound } = {}
 local function play(name: string)
@@ -464,8 +516,12 @@ local function showSell(f: any, ctx: any, start: number)
 			local cp = math.floor(item.value * f.cpPerCoin)
 			local frame = card(list, "Sell_" .. id, 114, start + sold)
 			label(frame, `{item.name} ×{count}`, 6, 23, PAD, Ui.rarityColor(ItemDb, item.rarity), true)
-			label(frame, `Each: {item.value} Credits + {cp} FP`, 30, 18, PAD, Ui.Colors.Dim, false)
-			label(frame, `All: {item.value * count} Credits + {cp * count} FP`, 49, 18, PAD, Ui.Colors.Warn, false)
+			local _, reducedOne = FactionPanel.capPreview(f, cp)
+			local eachFp = reducedOne or `{cp} FP`
+			label(frame, `Each: {item.value} Credits + {eachFp}`, 30, 18, PAD, Ui.Colors.Dim, false)
+			local _, reduced = FactionPanel.capPreview(f, cp * count)
+			local allFp = reduced or `{cp * count} FP`
+			label(frame, `All: {item.value * count} Credits + {allFp}`, 49, 18, PAD, Ui.Colors.Warn, false)
 			local one = Ui.button(frame, "Sell 1", UDim2.new(0.5, -14, 0, 44), function()
 				FactionPanel.sell(id)
 				Net.get("FactionSell"):FireServer(f.id, id, 1)
@@ -487,6 +543,15 @@ end
 local function questCard(list: Instance, f: any, q: any, order: number)
 	local chips = rewardChips(q.rewards)
 	local ready = not q.claimed and q.progress >= q.count
+	if ready then
+		-- OT-511: show the FP the claim pays now when the weekly limit cuts it
+		local fp = q.rewards.cp or 0
+		local _, reduced = FactionPanel.capPreview(f, fp)
+		local index = table.find(chips, `{fp} FP`)
+		if reduced and index then
+			chips[index] = reduced
+		end
+	end
 	local chipRows = math.ceil(#chips / 2)
 	local bottom = 109 + 29 * chipRows
 	local frame = card(list, "Quest_" .. q.key, bottom + (if ready then 49 else 6), order)
@@ -494,6 +559,7 @@ local function questCard(list: Instance, f: any, q: any, order: number)
 	if q.expiring then
 		state ..= "  •  Expires soon"
 	end
+
 	label(frame, q.name, 6, 25, PAD, Ui.Colors.Text, true)
 	label(frame, q.text, 33, 43, PAD, Ui.Colors.Dim, false)
 	label(frame, state, 78, 19, PAD, if ready or q.expiring then Ui.Colors.Warn else Ui.Colors.Dim, true)
@@ -583,7 +649,8 @@ function FactionPanel.render(f: any, ctx: any)
 		return
 	end
 
-	local standing = card(list, "FactionStanding", 78, 2)
+	local weekly = FactionPanel.weeklyText(f)
+	local standing = card(list, "FactionStanding", if weekly then 118 else 78, 2)
 	label(standing, f.description, 4, 26, PAD, Ui.Colors.Dim, false)
 	label(standing, `{f.cp} FP to spend`, 31, 18, PAD, Ui.Colors.Text, true)
 	local next = f.nextTierCp
@@ -593,6 +660,10 @@ function FactionPanel.render(f: any, ctx: any)
 		else `{f.cpTotal} lifetime FP · Max rank`
 	label(standing, detail, 49, 17, PAD, Ui.Colors.Warn, false)
 	bar(standing, 68, progress)
+	if weekly then
+		label(standing, weekly, 80, 18, PAD, if (f.fpLeft or 0) <= 0 then Ui.Colors.Warn else Ui.Colors.Text, false)
+		label(standing, FactionPanel.resetText(os.time()), 98, 17, PAD, Ui.Colors.Dim, false)
+	end
 
 	if ctx.tab == "sell" then
 		showSell(f, ctx, 2)
