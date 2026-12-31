@@ -15,14 +15,24 @@
 -- the hub's StashGrid and LoadoutGrid packs or unpacks that uid. These are the only remotes
 -- the grid fires, and only for gear slots; the raid backpack gets no gear list, so it is
 -- unchanged.
+--
+-- One gear inventory (OT-489, spec 05 section 2, D328 step 1): the hub stash grid also draws
+-- the rolled pieces (`ownedGear`, from `view.ownedGear` or the HubState `ownedGear` list)
+-- beside the catalog weapons, through Inventory.gearView, with no save change. A rolled
+-- piece shows its rarity, base, item level, slot and affixes, and "Equipped" when it is in
+-- its slot; its inspect popup has no actions yet (the server's pack and sell requests take
+-- catalog weapon uids only).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local GearAffixes = require(Shared:WaitForChild("GearAffixes"))
+local GearSlots = require(Shared:WaitForChild("GearSlots"))
 local GridLayout = require(Shared:WaitForChild("GridLayout"))
 local ItemDb = require(Shared:WaitForChild("ItemDb"))
+local Inventory = require(Shared:WaitForChild("Inventory"))
 local ItemIcons = require(Shared:WaitForChild("ItemIcons"))
 local Net = require(Shared:WaitForChild("Net"))
 local UiTheme = require(Shared:WaitForChild("UiTheme"))
@@ -53,11 +63,19 @@ export type Gear = {
 	value: number?,
 	bound: boolean?,
 	packed: boolean?,
+	-- OT-489: a rolled piece (ownedGear) drawn in the same grid
+	kind: string?, -- "gear" for a rolled piece; nil for a catalog weapon
+	name: string?,
+	slot: string?,
+	affixes: { { id: string, value: number } }?,
+	equipped: boolean?,
 }
 export type View = {
 	selected: string?,
 	marks: { [string]: number }?, -- itemId -> number shown in the corner marker (packed count)
 	gear: { Gear }?, -- weapon instances; default: the latest HubState gear list
+	ownedGear: { any }?, -- OT-489: rolled pieces; default: the latest HubState ownedGear list
+	equipped: { [string]: string }?, -- OT-489: { [slot] = uid }; default: HubState equipped
 }
 export type Grid = {
 	frame: ScrollingFrame,
@@ -112,18 +130,67 @@ type Live = {
 }
 local live: { [ScrollingFrame]: Live } = {}
 local hubGear: { Gear }? = nil
+local hubOwned: { any }? = nil
+local hubEquipped: { [string]: string }? = nil
 local watching = false
 
+-- A rolled piece's lines: its slot, each affix with its saved value, and Equipped.
+local function pieceDisplay(g: Gear): any
+	local lines: { string } = { `{GearSlots.SlotNames[g.slot or ""] or "Gear"} slot` }
+	local affixes: { { id: string, value: number } } = g.affixes or {}
+	for _, r in affixes do
+		local a = GearAffixes.get(r.id)
+		local text = if a then string.gsub(a.name, "{v}", tostring(r.value)) else `{r.id} {r.value}`
+		table.insert(lines, text)
+	end
+	if g.equipped then
+		table.insert(lines, "Equipped")
+	end
+	local rarity = g.rarity or "common"
+	return {
+		title = `{GearSlots.RarityNames[rarity] or rarity} {g.name or g.id}`,
+		color = rarityRgb(rarity),
+		level = g.level or 1,
+		rarity = rarity,
+		lines = lines,
+	}
+end
+
 local function display(g: Gear): any
+	if g.kind == "gear" then
+		return pieceDisplay(g)
+	end
 	return WeaponAffix.display(g, ItemDb, Config.WeaponAffix, Weapons)
 end
 
 local function gearKey(list: { Gear }): string
 	local parts = table.create(#list)
 	for i, g in list do
-		parts[i] = `{g.uid}:{g.rarity}:{g.level}:{g.durability}:{g.packed}:{g.bound}`
+		parts[i] = `{g.kind}:{g.uid}:{g.rarity}:{g.level}:{g.durability}:{g.packed}:{g.bound}:{g.equipped}`
 	end
 	return table.concat(parts, ",")
+end
+
+-- OT-489: the rolled pieces as grid gear (one slot each), through the shared gear view.
+local function ownedSlots(owned: { any }?, equipped: { [string]: string }?): { Gear }
+	local out: { Gear } = {}
+	for _, row in Inventory.gearView(nil, owned, equipped, ItemDb, GearSlots) do
+		table.insert(out, {
+			uid = row.uid,
+			id = row.base,
+			rarity = row.rarity,
+			level = row.level,
+			durability = row.durability,
+			bound = row.bound,
+			packed = false,
+			kind = "gear",
+			name = row.name,
+			slot = row.slot,
+			affixes = row.affixes,
+			equipped = row.equipped,
+		})
+	end
+	return out
 end
 
 -- Each grid draws the latest HubState gear list; a grid whose gear changed after the screen
@@ -141,6 +208,8 @@ local function watchHubGear()
 		end
 		event.OnClientEvent:Connect(function(s: any)
 			hubGear = if type(s) == "table" and type(s.gear) == "table" then s.gear else nil
+			hubOwned = if type(s) == "table" and type(s.ownedGear) == "table" then s.ownedGear else nil
+			hubEquipped = if type(s) == "table" and type(s.equipped) == "table" then s.equipped else nil
 			task.defer(function()
 				for _, g in live do
 					g.refresh()
@@ -255,6 +324,9 @@ end
 type Action = { text: string, send: () -> () }
 
 local function gearActions(g: Gear, role: string?, stashTab: boolean): { Action }
+	if g.kind == "gear" then
+		return {} -- a rolled piece: inspect only until the server takes its uid
+	end
 	local packIt = {
 		text = "Pack",
 		send = function()
@@ -658,6 +730,9 @@ function InventoryGrid.new(parent: Instance, opts: Options): Grid
 	-- A gear slot dropped on the other hub grid packs (stash -> loadout, Stash tab only) or
 	-- unpacks (loadout -> stash) that instance.
 	local function dropGear(g: Gear, at: Vector2)
+		if g.kind == "gear" then
+			return -- rolled pieces are not packed by drag yet
+		end
 		for _, other in live do
 			if other.frame ~= frame and other.role and onScreen(other.frame) and other.contains(at) then
 				if role == "stash" and other.role == "loadout" and stashTab() and not g.packed then
@@ -671,10 +746,12 @@ function InventoryGrid.new(parent: Instance, opts: Options): Grid
 	end
 
 	local function buildGearSlot(g: Gear, order: number, view: View?, marksLeft: { [string]: number })
-		local item = ItemDb.get(g.id)
-		if not item then
+		local catalogItem = ItemDb.get(g.id)
+		if not catalogItem and g.kind ~= "gear" then
 			return
 		end
+		-- a rolled base (Rift Edge ...) has no catalog entry: its row name stands in
+		local item = catalogItem or { name = g.name or g.id }
 		local d = display(g)
 		local c = d.color
 		local selected = view ~= nil and view.selected == g.uid
@@ -733,6 +810,34 @@ function InventoryGrid.new(parent: Instance, opts: Options): Grid
 		end
 	end
 
+	-- OT-489: the stash grid (or a grid given ownedGear) shows the rolled pieces too, merged
+	-- with the catalog weapons best rarity first.
+	local function withOwned(gear: { Gear }, view: View?): { Gear }
+		local owned = if view and view.ownedGear then view.ownedGear elseif role == "stash" then hubOwned else nil
+		if not owned or #owned == 0 then
+			return gear
+		end
+		local merged = table.clone(gear)
+		for _, g in ownedSlots(owned, if view and view.equipped then view.equipped else hubEquipped) do
+			table.insert(merged, g)
+		end
+		local titles: { [Gear]: string } = {}
+		for _, g in merged do
+			titles[g] = display(g).title
+		end
+		table.sort(merged, function(a: Gear, b: Gear): boolean
+			local ra, rb = rarityOrder(a.rarity), rarityOrder(b.rarity)
+			if ra ~= rb then
+				return ra > rb
+			end
+			if titles[a] ~= titles[b] then
+				return titles[a] < titles[b]
+			end
+			return `{a.kind}:{a.uid}` < `{b.kind}:{b.uid}`
+		end)
+		return merged
+	end
+
 	local function set(items: { [string]: number }, view: View?)
 		lastItems, lastView = items, view
 		lastColumns = columns()
@@ -746,6 +851,7 @@ function InventoryGrid.new(parent: Instance, opts: Options): Grid
 		end
 		table.clear(connections)
 		local rest, gear = splitGear(items, if view and view.gear then view.gear else hubGear)
+		gear = withOwned(gear, view)
 		lastGearKey = gearKey(gear)
 		local stacks = GridLayout.cells(rest, ItemDb, nil, nil, opts.split)
 		local marksLeft: { [string]: number } = if view and view.marks then table.clone(view.marks) else {}
@@ -800,6 +906,7 @@ function InventoryGrid.new(parent: Instance, opts: Options): Grid
 			return
 		end
 		local _, gear = splitGear(lastItems, hubGear)
+		gear = withOwned(gear, lastView)
 		if gearKey(gear) ~= lastGearKey then
 			Nav.rebuild(frame, function()
 				set(lastItems, lastView)
