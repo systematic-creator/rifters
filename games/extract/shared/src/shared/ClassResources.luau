@@ -22,6 +22,8 @@ export type Family = {
 	start: number, -- the share of the pool a raid starts with (build_spend also rests there)
 	regen: number, -- per second (steady_regen)
 	gainHit: number, -- per skill hit (build_spend)
+	gainBasic: number, -- per basic hit (build_spend, OT-485)
+	basicPerPip: number, -- basic hits per pip (charges, OT-485)
 	gainDodge: number,
 	gainParry: number,
 	decay: number, -- per second once out of combat (build_spend)
@@ -38,6 +40,8 @@ ClassResources.Families = table.freeze({
 		start = 1,
 		regen = 4,
 		gainHit = 0,
+		gainBasic = 0,
+		basicPerPip = 0,
 		gainDodge = 0,
 		gainParry = 0,
 		decay = 0,
@@ -52,6 +56,8 @@ ClassResources.Families = table.freeze({
 		start = 0.3,
 		regen = 0,
 		gainHit = 12,
+		gainBasic = 4, -- a third of a skill hit (spec 04 section 8, D318)
+		basicPerPip = 0,
 		gainDodge = 10,
 		gainParry = 15,
 		decay = 4,
@@ -66,6 +72,8 @@ ClassResources.Families = table.freeze({
 		start = 1,
 		regen = 0,
 		gainHit = 0,
+		gainBasic = 0,
+		basicPerPip = 3, -- 3 basic hits restore a pip (spec 04 section 8, D318)
 		gainDodge = 0,
 		gainParry = 0,
 		decay = 0,
@@ -239,14 +247,19 @@ function ClassResources.spend(pool: Pool, cost: number, now: number): boolean
 	return true
 end
 
--- Combat gains: "hit" (a skill hit, per mob), "dodge", "parry" build Build & Spend pools;
--- "crit" and "stealth" bank half a pip's time for Charges pools. Steady pools ignore them.
+-- Combat gains: "hit" (a skill hit, per mob), "basic" (a basic hit), "dodge", "parry" build
+-- Build & Spend pools; "crit" and "stealth" bank half a pip's time, and "basic" a third of
+-- a pip's time (scaled by the gain modifier), for Charges pools. Steady pools ignore them.
 function ClassResources.gain(pool: Pool, kind: string, now: number): number
 	local f = ClassResources.family(pool.family)
 	local before = pool.value
 	if f.pips then
-		if (kind == "crit" or kind == "stealth") and pool.value < pool.max then
-			pool.pipClock += f.pipSeconds / 2
+		local bank = if kind == "crit" or kind == "stealth"
+			then f.pipSeconds / 2
+			elseif kind == "basic" and f.basicPerPip > 0 then f.pipSeconds / f.basicPerPip * pool.gainMult
+			else 0
+		if bank > 0 and pool.value < pool.max then
+			pool.pipClock += bank
 			while pool.pipClock >= f.pipSeconds and pool.value < pool.max do
 				pool.pipClock -= f.pipSeconds
 				pool.value += 1
@@ -255,6 +268,7 @@ function ClassResources.gain(pool: Pool, kind: string, now: number): number
 	elseif f.gainHit > 0 then
 		local base = if kind == "hit"
 			then f.gainHit
+			elseif kind == "basic" then f.gainBasic
 			elseif kind == "dodge" then f.gainDodge
 			elseif kind == "parry" then f.gainParry
 			else 0
@@ -264,6 +278,17 @@ function ClassResources.gain(pool: Pool, kind: string, now: number): number
 		end
 	end
 	return pool.value - before
+end
+
+-- OT-485 (spec 04 section 8, D318): whether a basic hit builds class resource. Only a hit
+-- that damaged an enemy (a mob or a killer) that was alive when it landed counts; a swing
+-- at nothing, at an ally or at an already dead enemy, or a hit the target ignored, gives
+-- nothing. `info` = { landed, target = "mob" | "killer" | other, wasAlive }.
+function ClassResources.basicHitCounts(info: any): boolean
+	if type(info) ~= "table" or info.landed ~= true or info.wasAlive ~= true then
+		return false
+	end
+	return info.target == "mob" or info.target == "killer"
 end
 
 return table.freeze(ClassResources)

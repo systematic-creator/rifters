@@ -116,6 +116,28 @@ local function gain(player: Player, kind: string, times: number)
 	player:SetAttribute("ClassResource", ClassResources.shown(pool))
 end
 
+-- OT-485 (spec 04 section 8, D318): a basic (weapon) hit that damaged an enemy builds class
+-- resource on the server: 4 for Build & Spend, a third of a pip for Charges, scaled by the
+-- capped gain modifier. `swing` is the result of Melee.swing (nil, a miss, a hit the target
+-- ignored, a mob hit or a killer hit); Melee only aims at living mobs and targetable killers,
+-- never at players, so a landed hit was on a living enemy. Returns the amount gained.
+function ClassSkills.basicHit(player: Player, swing: any): number
+	if type(swing) ~= "table" then
+		return 0
+	end
+	local target = if swing.mob ~= nil then "mob" elseif swing.killer ~= nil then "killer" else nil
+	if not ClassResources.basicHitCounts({ landed = swing.hit == true, target = target, wasAlive = true }) then
+		return 0
+	end
+	local pool = ClassSkills.poolOf(player)
+	local before = ClassResources.shown(pool)
+	local got = ClassResources.gain(pool, "basic", os.clock())
+	if ClassResources.shown(pool) ~= before then
+		player:SetAttribute("ClassResource", ClassResources.shown(pool))
+	end
+	return got
+end
+
 local function publish(player: Player)
 	local kit = ClassSkills.kitOf(player)
 	player:SetAttribute("ClassKit", kit.id)
