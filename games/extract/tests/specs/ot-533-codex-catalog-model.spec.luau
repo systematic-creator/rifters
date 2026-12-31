@@ -193,7 +193,8 @@ return function(ctx)
 		local fresh = Model.default()
 		eq(fresh.v, 1, "version")
 		eq(next(fresh.b), nil, "no bestiary rows")
-		eq(fresh.l.hub_intro, 0, "hub intro unlocked, unread")
+		eq(fresh.lore.hub_intro, 0, "hub intro unlocked, unread")
+		eq(fresh.l, nil, "default writes no short lore key")
 		eq(Model.unreadCount(fresh), 1, "one unread row")
 		check(Model.jsonSize(fresh) < 700, "default under 700 bytes")
 
@@ -206,7 +207,15 @@ return function(ctx)
 				mystery_mob = "3:10:1",
 				glimmer = "junk",
 			},
-			l = { hub_intro = 1, phantom_bride_lore = 1, boss_phantom_bride = 1, hidden_secret = 1 },
+			lore = {
+				hub_intro = 1,
+				boss_phantom_bride = 1,
+				hidden_secret = 1,
+				retired_page = 0,
+				["Bad-Id"] = 1,
+				["has space"] = 1,
+				[42] = 1,
+			},
 		}, Catalog)
 		eq(cleaned.b.gremlin, "3:10:0", "stage, defeats and read clamped to the mob cap")
 		eq(cleaned.b.phantom_bride, "2:1:1", "table rows stored compactly")
@@ -214,28 +223,91 @@ return function(ctx)
 		eq(cleaned.b.windup_mayor, nil, "unreleased creature dropped")
 		eq(cleaned.b.mystery_mob, nil, "unknown creature dropped")
 		eq(cleaned.b.glimmer, nil, "malformed row dropped")
-		eq(cleaned.l.hub_intro, 1, "read flag kept")
-		eq(cleaned.l.boss_phantom_bride, 1, "boss lore kept")
-		eq(cleaned.l.hidden_secret, nil, "unknown lore dropped")
+		eq(cleaned.lore.hub_intro, 1, "read flag kept")
+		eq(cleaned.lore.boss_phantom_bride, 1, "boss lore kept")
+		eq(cleaned.lore.hidden_secret, 1, "hidden-quest lore absent from the catalog is kept")
+		eq(cleaned.lore.retired_page, 0, "retired lore absent from the catalog is kept, unread")
+		eq(cleaned.lore["Bad-Id"], nil, "malformed lore id dropped")
+		eq(cleaned.lore["has space"], nil, "lore id with a space dropped")
+		eq(cleaned.lore[42], nil, "non-string lore id dropped")
+		eq(cleaned.l, nil, "sanitize writes no short lore key")
 		eq(Model.stage(cleaned, "gremlin"), 3, "stage readback")
 		eq(Model.defeats(cleaned, "gremlin"), 10, "defeat readback")
 		check(not Model.isRead(cleaned, "gremlin"), "read readback")
 		check(Model.hasLore(cleaned, "boss_phantom_bride"), "lore readback")
 		check(Model.isLoreRead(cleaned, "boss_phantom_bride"), "lore read flag")
+		check(Model.hasLore(cleaned, "hidden_secret"), "hidden lore readback")
+		check(Model.isLoreRead(cleaned, "hidden_secret"), "hidden lore read flag")
+		check(Model.hasLore(cleaned, "retired_page"), "retired lore readback")
+		check(not Model.isLoreRead(cleaned, "retired_page"), "retired lore unread flag")
 		-- Without a catalog, internal and excluded rows still never survive.
 		local bare = Model.sanitize({ b = { training_dummy = "3:10:1" } })
 		eq(bare.b.training_dummy, nil, "dummy dropped without a catalog")
-		eq(Model.sanitize(nil, Catalog).l.hub_intro, 0, "malformed save gets the hub page")
+		eq(Model.sanitize(nil, Catalog).lore.hub_intro, 0, "malformed save gets the hub page")
 		eq(Model.sanitize("junk", Catalog).v, 1, "malformed save gets the default")
 	end)
 
+	test("OT-533 legacy short lore key migrates into lore and is never written back", function()
+		local migrated = Model.sanitize({
+			l = { hub_intro = 1, hidden_secret = 1, retired_page = 0 },
+		}, Catalog)
+		eq(migrated.lore.hub_intro, 1, "legacy hub intro migrated, read")
+		eq(migrated.lore.hidden_secret, 1, "legacy hidden lore migrated")
+		eq(migrated.lore.retired_page, 0, "legacy retired lore migrated, unread")
+		eq(migrated.l, nil, "short lore key is not written back out")
+		check(Model.hasLore(migrated, "hidden_secret"), "migrated lore is readable")
+		eq(Model.unreadCount(migrated), 1, "migrated unread count uses lore")
+		-- When both keys are present, lore wins and l is ignored.
+		local both = Model.sanitize({
+			lore = { hub_intro = 0 },
+			l = { hidden_secret = 1 },
+		}, Catalog)
+		eq(both.lore.hub_intro, 0, "present lore key wins")
+		eq(both.lore.hidden_secret, nil, "legacy rows not merged when lore is present")
+		eq(both.l, nil, "short lore key dropped when lore is present")
+	end)
+
+	test("OT-533 a newer version and its extra data survive sanitize", function()
+		local future = Model.sanitize({
+			v = Model.Version + 1,
+			b = { gremlin = "1:2:1" },
+			lore = { hub_intro = 1, future_page = 1, hidden_secret = 0 },
+			futureSection = { note = "keep me", count = 3, flags = { "a", "b" } },
+			futureLabel = "from a newer version",
+		}, Catalog)
+		eq(future.v, Model.Version + 1, "newer version is not rewritten to 1")
+		eq(future.lore.future_page, 1, "lore only a newer version knows is kept")
+		eq(future.lore.hidden_secret, 0, "hidden lore kept in a newer save, unread")
+		eq(future.futureLabel, "from a newer version", "extra top-level field kept")
+		eq(future.futureSection.note, "keep me", "extra nested data kept")
+		eq(future.futureSection.count, 3, "extra nested number kept")
+		eq(future.futureSection.flags[2], "b", "extra nested list kept")
+		eq(future.l, nil, "newer save writes no short lore key")
+		eq(future.b.gremlin, "1:2:1", "known bestiary row still sanitized")
+		-- A newer shape carrying only the legacy key still migrates, and the
+		-- legacy key itself is not preserved as an unknown field.
+		local futureLegacy = Model.sanitize({
+			v = 99,
+			l = { hidden_secret = 1 },
+			anotherFuture = true,
+		}, Catalog)
+		eq(futureLegacy.v, 99, "far-newer version kept")
+		eq(futureLegacy.lore.hidden_secret, 1, "legacy lore migrated in a newer save")
+		eq(futureLegacy.anotherFuture, true, "extra field kept beside migrated lore")
+		eq(futureLegacy.l, nil, "legacy key itself is never preserved")
+		-- Current-version saves keep the strict whitelist: no stray fields.
+		local current = Model.sanitize({ v = 1, lore = { hub_intro = 1 }, stray = "drop" }, Catalog)
+		eq(current.v, 1, "current version stays 1")
+		eq(current.stray, nil, "unknown field of a current save is dropped")
+	end)
+
 	test("OT-533 a full codex stays under 700 bytes as JSON", function()
-		local raw: { [string]: any } = { b = {}, l = {} }
+		local raw: { [string]: any } = { b = {}, lore = {} }
 		for _, entry in Catalog.creatures() do
 			raw.b[entry.enemyId] = if entry.namespace == "boss" then "3:3:1" else "3:10:1"
 		end
 		for _, page in Catalog.lore() do
-			raw.l[page.id] = 1
+			raw.lore[page.id] = 1
 		end
 		local full = Model.sanitize(raw, Catalog)
 		eq(Model.unreadCount(full), 0, "a full read codex has no unread rows")

@@ -4,27 +4,35 @@
 -- the profile save, and nothing live loads this yet.
 --
 -- Save shape (short keys keep a full codex under 700 bytes as JSON):
---   { v = 1, b = { [enemyId] = "stage:defeats:read" }, l = { [loreId] = 0|1 } }
+--   { v = 1, b = { [enemyId] = "stage:defeats:read" },
+--     lore = { [loreId] = 0|1 } }
 -- `b` holds one bestiary row per encountered creature: stage 0 to 3, a
 -- defeat count capped per namespace (10 for a mob, 3 for a boss or elite,
 -- the stage 3 thresholds of spec 09 section 5), and a read flag (1 once
--- the row's detail has been opened). `l` holds one row per unlocked lore
--- page, its value the read flag. Glossary terms save nothing: they are
--- readable from the start (D287). Learned knowledge saves nothing either:
--- `deriveLearnedKnowledge` rebuilds it live from the profile (D363).
+-- the row's detail has been opened). `lore` (profile.codex.lore, spec 09
+-- section 7) holds one row per unlocked lore page, its value the read flag.
+-- Glossary terms save nothing: they are readable from the start (D287).
+-- Learned knowledge saves nothing either: `deriveLearnedKnowledge` rebuilds
+-- it live from the profile (D363).
 --
 -- `sanitize` takes the CodexCatalog module as its second argument so the
--- whitelist always matches the catalog: unknown, internal, unreleased and
--- Training Dummy (`internal.noncounting`) rows are dropped, stages and
--- counts are clamped, and malformed rows never survive. Without a catalog
--- it still drops internal and excluded ids and malformed rows, but only a
--- catalog can drop ids that were never released.
+-- bestiary whitelist always matches the catalog: unknown, internal,
+-- unreleased and Training Dummy (`internal.noncounting`) bestiary rows are
+-- dropped, stages and counts are clamped, and malformed rows never survive.
+-- Without a catalog it still drops internal and excluded bestiary ids and
+-- malformed rows, but only a catalog can drop ids that were never released.
+-- Lore rows are different: a well-formed lore id is kept even when it is
+-- absent from the catalog, because hidden-quest pages are intentionally
+-- omitted from the catalog and retired pages may also be absent. Only
+-- malformed lore ids are dropped. A save from a newer version keeps its
+-- version number and its unknown top-level fields, so loading it here and
+-- rolling back cannot discard data this version does not understand.
 local CodexModel = {}
 
 export type CodexSave = {
 	v: number,
 	b: { [string]: string },
-	l: { [string]: number },
+	lore: { [string]: number },
 }
 
 export type LearnedEntry = {
@@ -62,15 +70,29 @@ local function catalogCreature(catalog: any, enemyId: string): any
 	return catalog.byEnemyId(enemyId)
 end
 
-local function catalogLore(catalog: any, loreId: string): any
-	if type(catalog) ~= "table" or type(catalog.get) ~= "function" then
-		return nil
+local function isNewerVersion(value: any): boolean
+	return type(value) == "number"
+		and value == value
+		and value ~= math.huge
+		and value ~= -math.huge
+		and value > CodexModel.Version
+end
+
+-- Deep copy for unknown fields carried through from a newer save, so the
+-- cleaned save shares no table with the input (which is never changed).
+local function copyValue(value: any, seen: { [any]: any }): any
+	if type(value) ~= "table" then
+		return value
 	end
-	local entry = catalog.get("lore:" .. loreId)
-	if type(entry) == "table" and entry.namespace == "lore" then
-		return entry
+	if seen[value] ~= nil then
+		return seen[value]
 	end
-	return nil
+	local copy: { [any]: any } = {}
+	seen[value] = copy
+	for key, item in value do
+		copy[copyValue(key, seen)] = copyValue(item, seen)
+	end
+	return copy
 end
 
 local function isExcluded(catalog: any, enemyId: string): boolean
@@ -130,27 +152,50 @@ end
 -- The starting `profile.codex`: the hub lore page is unlocked from the
 -- start (spec 09 section 7); everything else is empty.
 function CodexModel.default(): CodexSave
-	return { v = CodexModel.Version, b = {}, l = { hub_intro = 0 } }
+	return { v = CodexModel.Version, b = {}, lore = { hub_intro = 0 } }
 end
 
 -- A stored `profile.codex` cleaned for saving. See the header for the
--- whitelist and clamping rules. The input is never changed.
+-- whitelist and clamping rules. The input is never changed, and the short
+-- legacy key `l` is never written back out.
 function CodexModel.sanitize(raw: any, catalog: any): CodexSave
 	local out = CodexModel.default()
 	if type(raw) ~= "table" then
 		return out
 	end
-	out.l = {}
-	if type(raw.l) == "table" then
-		for loreId, read in raw.l do
-			if isId(loreId) and (catalog == nil or catalogLore(catalog, loreId) ~= nil) then
-				out.l[loreId] = if read == 1 or read == true then 1 else 0
+	local newer = isNewerVersion(raw.v)
+	if newer then
+		out.v = raw.v
+		-- Preserve unknown top-level fields (and the extra data they hold)
+		-- from a newer save, so a load or rollback cannot discard them.
+		local seen: { [any]: any } = {}
+		for key, value in raw do
+			if key ~= "v" and key ~= "b" and key ~= "lore" and key ~= "l" then
+				(out :: any)[key] = copyValue(value, seen)
+			end
+		end
+	end
+	out.lore = {}
+	-- An older in-memory shape may still carry `l`; migrate those rows into
+	-- `lore` when `lore` itself is absent, rather than dropping them.
+	local loreSource: any = nil
+	if type(raw.lore) == "table" then
+		loreSource = raw.lore
+	elseif type(raw.l) == "table" then
+		loreSource = raw.l
+	end
+	if type(loreSource) == "table" then
+		for loreId, read in loreSource do
+			-- Well-formed lore ids are kept even when absent from the
+			-- catalog (hidden-quest and retired pages); malformed ids go.
+			if isId(loreId) then
+				out.lore[loreId] = if read == 1 or read == true then 1 else 0
 			end
 		end
 	end
 	-- The hub intro page is unlocked from the start, even in an old save.
-	if out.l.hub_intro == nil then
-		out.l.hub_intro = 0
+	if out.lore.hub_intro == nil then
+		out.lore.hub_intro = 0
 	end
 	if type(raw.b) == "table" then
 		for enemyId, row in raw.b do
@@ -208,12 +253,15 @@ end
 
 -- True when a lore page is unlocked in the save.
 function CodexModel.hasLore(save: any, loreId: any): boolean
-	return type(save) == "table" and type(save.l) == "table" and type(loreId) == "string" and save.l[loreId] ~= nil
+	return type(save) == "table"
+		and type(save.lore) == "table"
+		and type(loreId) == "string"
+		and save.lore[loreId] ~= nil
 end
 
 -- True when an unlocked lore page has been opened and marked read.
 function CodexModel.isLoreRead(save: any, loreId: any): boolean
-	return CodexModel.hasLore(save, loreId) and save.l[loreId] == 1
+	return CodexModel.hasLore(save, loreId) and save.lore[loreId] == 1
 end
 
 -- Number of unread rows across the bestiary and the lore journal, for the
@@ -230,8 +278,8 @@ function CodexModel.unreadCount(save: any): number
 			end
 		end
 	end
-	if type(save.l) == "table" then
-		for loreId in save.l do
+	if type(save.lore) == "table" then
+		for loreId in save.lore do
 			if not CodexModel.isLoreRead(save, loreId) then
 				count += 1
 			end
