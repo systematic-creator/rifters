@@ -73,12 +73,20 @@ local function matchesTag(family: any, tag: any): boolean
 	if not registry then
 		local shared = script.Parent.Parent.Parent
 		local TagRegistry = require(shared.TagRegistry)
+		local mobs: { { id: string, genres: { string } } } = {
+			require(shared.Mobs.clockwork_chick),
+			require(shared.Mobs.dust_coyote),
+			require(shared.Mobs.glimmer),
+			require(shared.Mobs.gremlin),
+			require(shared.Mobs.hollowed),
+			require(shared.Mobs.jelly_heckler),
+			require(shared.Mobs.prospector_husk),
+			require(shared.Mobs.thornling),
+			require(shared.Mobs.training_dummy),
+		}
 		local enemies = {}
-		for _, child in shared.Mobs:GetChildren() do
-			if child:IsA("ModuleScript") then
-				local mob = require(child)
-				enemies[mob.id] = { id = mob.id, genres = mob.genres, mob = true }
-			end
+		for _, mob in mobs do
+			enemies[mob.id] = { id = mob.id, genres = mob.genres, mob = true }
 		end
 		registry = TagRegistry.build(require(shared.TagData), { enemy = enemies })
 	end

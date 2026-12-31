@@ -1,21 +1,15 @@
 --!strict
 return function(ctx: any)
 	local function rules()
-		local children = {}
-		for _, id in { "glimmer", "gremlin" } do
-			table.insert(children, {
-				IsA = function(_, class: string)
-					return class == "ModuleScript"
-				end,
-				data = ctx.loadModule(ctx.SHARED .. "Mobs/" .. id .. ".luau"),
-			})
+		local mobs = {}
+		for _, name in ctx.fs.readDir(ctx.SHARED .. "Mobs") do
+			local id = name:match("^(.*)%.luau$")
+			if id then
+				mobs[id] = { data = ctx.loadModule(ctx.SHARED .. "Mobs/" .. name) }
+			end
 		end
 		local shared = {
-			Mobs = {
-				GetChildren = function()
-					return children
-				end,
-			},
+			Mobs = mobs,
 			TagRegistry = { data = ctx.loadModule(ctx.SHARED .. "TagRegistry.luau") },
 			TagData = { data = ctx.loadModule(ctx.SHARED .. "TagData.luau") },
 		}
