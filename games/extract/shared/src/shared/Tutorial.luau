@@ -8,7 +8,16 @@
 -- The starter kit is granted once per profile: the flag and the items live in the same
 -- record, so any save holds both or neither (no dupes from rejoining or repeating).
 
-export type State = { step: string, skipped: boolean, starterKit: boolean, raidTips: boolean }
+-- OT-525 (spec 08 section 11, D268, D269, D357, D117): `completed` is set by the first
+-- completed tutorial run; `replayDay` is the last UTC day a replay reward was given (-1 none).
+export type State = {
+	step: string,
+	skipped: boolean,
+	starterKit: boolean,
+	raidTips: boolean,
+	completed: boolean,
+	replayDay: number,
+}
 
 local Tutorial = {}
 
@@ -69,8 +78,23 @@ Tutorial.RaidTips = {
 	{ title = "Light and noise", body = "Your flashlight drains its battery. Running makes noise." },
 }
 
+-- OT-525: a completed replay gives this small fixed bundle of common materials from the
+-- tutorial's genre corners (western, and two that drop in every genre), once per UTC day
+-- (D357, proposed 3 units; the amount is a lead default for the economy simulation).
+-- Item ids must exist in ItemDb as common items (tested). Never Credits, XP, FP, rare or
+-- legendary items.
+Tutorial.ReplayReward = table.freeze({ scrap_metal = 1, cloth = 1, lumber = 1 })
+Tutorial.DaySeconds = 86400
+
 function Tutorial.default(): State
-	return { step = "welcome", skipped = false, starterKit = false, raidTips = false }
+	return {
+		step = "welcome",
+		skipped = false,
+		starterKit = false,
+		raidTips = false,
+		completed = false,
+		replayDay = -1,
+	}
 end
 
 function Tutorial.index(step: string): number?
@@ -88,6 +112,11 @@ function Tutorial.sanitize(raw: any, record: any): State
 		s.skipped = raw.skipped == true
 		s.starterKit = raw.starterKit == true
 		s.raidTips = raw.raidTips == true
+		s.completed = raw.completed == true
+		local day = raw.replayDay
+		if type(day) == "number" and day == day and day >= 0 and day < math.huge and day == math.floor(day) then
+			s.replayDay = day
+		end
 		return s
 	end
 	local stats = if type(record) == "table" and type(record.stats) == "table" then record.stats else nil
@@ -140,6 +169,51 @@ function Tutorial.handle(profile: any, event: string, cap: number): (boolean, bo
 		return true, granted
 	end
 	return false, false
+end
+
+-- The UTC day number for a time in seconds (day 0 is 1970-01-01).
+function Tutorial.utcDay(now: number): number
+	return math.floor(now / Tutorial.DaySeconds)
+end
+
+export type Finish = { kind: string, items: { [string]: number } }
+
+-- What finishing a tutorial run gives, without changing anything (OT-525):
+--   "unfinished"     the run was not completed: nothing.
+--   "first"          the first completed run: its current rewards stay as they are (found
+--                    loot and the Camp Kit, D117, granted by the raid); nothing extra here.
+--   "replay"         a completed replay on a UTC day with no replay reward yet: the bundle.
+--   "already_today"  a second completed replay on the same UTC day: nothing.
+-- A skip is not a run: skipping gives the starter kit only, once (handle "skip"), and no
+-- tutorial loot (D269).
+function Tutorial.finishReward(t: State, finished: boolean, now: number): Finish
+	if not finished then
+		return { kind = "unfinished", items = {} }
+	end
+	if not t.completed then
+		return { kind = "first", items = {} }
+	end
+	if t.replayDay == Tutorial.utcDay(now) then
+		return { kind = "already_today", items = {} }
+	end
+	return { kind = "replay", items = table.clone(Tutorial.ReplayReward) }
+end
+
+-- Applies a finished run to profile.tutorial and profile.stash (like grantStarterKit: the
+-- flag and the items change in the same record, so one save holds both or neither).
+-- Returns the Finish that was applied.
+function Tutorial.finish(profile: any, finished: boolean, now: number, cap: number): Finish
+	local t: State = profile.tutorial
+	local result = Tutorial.finishReward(t, finished, now)
+	if result.kind == "first" then
+		t.completed = true
+	elseif result.kind == "replay" then
+		t.replayDay = Tutorial.utcDay(now)
+		for id, n in result.items do
+			profile.stash[id] = math.min(cap, (profile.stash[id] or 0) + n)
+		end
+	end
+	return result
 end
 
 return Tutorial
