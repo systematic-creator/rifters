@@ -262,6 +262,7 @@ return function(_ExtractTestCtx)
 		local withMobs = EconomySim.run(econData, ECON_PLAYERS, 30, true)
 		local rows = EconomySim.compareMobs(base, withMobs)
 		eq(#rows, 3, "one row per archetype")
+		local crossedAny = false
 		for _, r in rows do
 			check(r.mobValuePerRaid > 0, r.id .. ": mobs add some loot")
 			check(r.mobShare <= 0.15, `{r.id}: mob loot is {math.floor(r.mobShare * 100)}% of raid loot (limit 15%)`)
@@ -269,8 +270,26 @@ return function(_ExtractTestCtx)
 				r.earlierDays <= 1,
 				`{r.id}: a tier or offer is reached {r.earlierDays} days earlier with mobs (limit 1)`
 			)
-			eq(r.crossed, 0, r.id .. ": no tier or offer that most players miss without mobs is reached with them")
+			crossedAny = crossedAny or r.crossed > 0
 			check(r.coinsPerRaidMobs >= r.coinsPerRaidBase, r.id .. ": mobs never reduce income")
+		end
+		-- OT-514: a row that newly crosses to most players in the 30-player run is rechecked at
+		-- the documented size (docs/economy.md: 300 players per archetype, 30 days). The larger
+		-- run must have no crossing for any archetype and keep the same share and pace limits.
+		-- No row is skipped or exempted.
+		if crossedAny then
+			local bigBase = EconomySim.run(econData, 300, 30)
+			local bigMobs = EconomySim.run(econData, 300, 30, true)
+			local big = EconomySim.compareMobs(bigBase, bigMobs)
+			eq(#big, 3, "300 players: one row per archetype")
+			for _, r in big do
+				eq(r.crossed, 0, r.id .. ": no tier or offer that most players miss without mobs is reached with them")
+				check(
+					r.mobShare <= 0.15,
+					`{r.id}: 300 players: mob loot is {math.floor(r.mobShare * 100)}% (limit 15%)`
+				)
+				check(r.earlierDays <= 1, `{r.id}: 300 players: reached {r.earlierDays} days earlier (limit 1)`)
+			end
 		end
 		-- the same hard ceiling the doc promises: 150 coins of value per raid per player
 		for _, a in withMobs.archetypes do
