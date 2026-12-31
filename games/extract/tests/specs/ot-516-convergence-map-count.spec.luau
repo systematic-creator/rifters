@@ -2,6 +2,7 @@
 -- Tests: OT-516 Convergence chapter 1 saved map count (D349, D258, spec 07 section 7.2)
 -- Loaded by games/extract/tests/run.luau. Do not run this file directly.
 return function(_ExtractTestCtx)
+	local Config = _ExtractTestCtx.Config
 	local Evolution = _ExtractTestCtx.Evolution
 	local EvolutionConfig = _ExtractTestCtx.EvolutionConfig
 	local ItemDb = _ExtractTestCtx.ItemDb
@@ -120,5 +121,77 @@ return function(_ExtractTestCtx)
 			true,
 			"the completed chapter is never taken away"
 		)
+	end)
+
+	-- Reloads go through Stash.sanitize with the base Config, as ProfileStore loads
+	-- (ProfileStore passes Config, which carries no MapList).
+	test("OT-516 the saved count survives a reload", function()
+		local p = Stash.defaultProfile(EvolutionConfig)
+		check(Evolution.start(p, true, 10, MapList), "chapter 1 starts")
+		extract(p, MapList[1].id, configWith(MapList))
+		local reloaded = Stash.sanitize(p, ItemDb, Config)
+		eq(reloaded.hub.evolution.chapters.three_fronts_required, #MapList, "the saved count is kept on load")
+		eq(reloaded.hub.evolution.chapters.three_fronts[MapList[1].id], true, "progress is kept on load")
+		local grown = table.clone(MapList)
+		table.insert(grown, { id = "later_map" })
+		eq(
+			Evolution.view(reloaded, grown, configWith(grown)).three_fronts.total,
+			#MapList,
+			"a later map does not raise the reloaded total"
+		)
+	end)
+
+	test("OT-516 progress on a newly registered map survives a reload", function()
+		local grown = table.clone(MapList)
+		table.insert(grown, { id = "later_map" })
+		local p = Stash.defaultProfile(EvolutionConfig)
+		check(Evolution.start(p, true, 10, MapList), "chapter 1 starts")
+		extract(p, "later_map", configWith(grown))
+		eq(p.hub.evolution.chapters.three_fronts.later_map, true, "the new map is recorded")
+		local reloaded = Stash.sanitize(p, ItemDb, Config)
+		eq(reloaded.hub.evolution.chapters.three_fronts.later_map, true, "the new map is kept on load")
+		eq(reloaded.hub.evolution.chapters.three_fronts_required, #MapList, "the saved count is kept on load")
+		eq(
+			Evolution.view(reloaded, grown, configWith(grown)).three_fronts.progress,
+			1,
+			"the new map still counts after the reload"
+		)
+	end)
+
+	test("OT-516 an older save without a saved count still loads", function()
+		local reloaded = Stash.sanitize({
+			version = 4,
+			coins = 50,
+			hub = {
+				evolution = {
+					state = "active",
+					startedAt = 10,
+					chapters = {
+						three_fronts = { slasher_town = true, forest_cabin = true, dust_creek = true },
+						hold_the_line = 3,
+						tribute = false,
+					},
+				},
+			},
+		}, ItemDb, Config)
+		eq(reloaded.hub.evolution.state, "active", "the older save keeps its state")
+		eq(reloaded.hub.evolution.chapters.three_fronts_required, nil, "the older save has no saved count")
+		eq(reloaded.hub.evolution.chapters.three_fronts.slasher_town, true, "the older progress is kept")
+		eq(reloaded.hub.evolution.chapters.three_fronts.forest_cabin, true, "the legacy map progress is kept")
+		eq(reloaded.hub.evolution.chapters.hold_the_line, 3, "the older chapter progress is kept")
+		eq(
+			Evolution.view(reloaded, MapList, EvolutionConfig).three_fronts.done,
+			true,
+			"the older save keeps its finished chapter 1"
+		)
+		local hostile = Stash.sanitize({
+			hub = {
+				evolution = {
+					state = "active",
+					chapters = { three_fronts = {}, three_fronts_required = 0, hold_the_line = 0, tribute = false },
+				},
+			},
+		}, ItemDb, Config)
+		eq(hostile.hub.evolution.chapters.three_fronts_required, nil, "a saved count below one is dropped")
 	end)
 end
