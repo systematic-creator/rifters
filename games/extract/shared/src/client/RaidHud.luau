@@ -2,8 +2,8 @@
 -- Raid HUD: timer, backpack, battery, stamina, weapon, extract countdown, chase warning,
 -- messages, result screen, chase music and UI sounds.
 -- Controls (keyboard / controller / touch button); the controller map is shared/Controls.luau:
---   F / LB / Light = flashlight, Shift / L3 or LT (hold) / Run = sprint (D58 plans to move
---   the flashlight to L3 and leave LT alone as Run; that change is not made yet),
+--   F / L3 / Light = flashlight, Shift / LT (hold) / Run = sprint (D58: the flashlight is
+--   on L3 and LT alone is Run),
 --   E / RT / Hit = swing, prompt key / X (native prompt) / Use = interact,
 --   G / RS (click) / Drop = drop the selected item, B / Y / Bag = show or hide the backpack,
 --   V / D-pad Down / View = camera (third person by default, first person on toggle,
@@ -727,7 +727,7 @@ function RaidHud.start()
 		Enum.KeyCode.E
 	)
 	bind("EX_Sprint", sprint, true, "Run", "run", Enum.KeyCode.LeftShift)
-	-- One button toggles the light (LB on a controller, F on a keyboard, Light on touch).
+	-- One button toggles the light (L3 on a controller, F on a keyboard, Light on touch).
 	-- FlashlightInput decides: press only, never while a menu is open, debounced, and it
 	-- tells the player when the battery is empty instead of doing nothing.
 	local flashInput = FlashlightInput.new()

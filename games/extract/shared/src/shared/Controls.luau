@@ -17,10 +17,11 @@ Controls.PromptGamepadKey = "ButtonX"
 -- id -> label, keyboard key (shown only in docs/tutorial), controller keys (first = main).
 Controls.Actions = {
 	hit = { label = "Hit", key = "E", pad = { "ButtonR2" } },
-	run = { label = "Run", key = "LeftShift", pad = { "ButtonL3", "ButtonL2" } },
-	-- LB, not the D-pad: Roblox console UI navigation and the core Avatar Context Menu both
-	-- take D-pad Up, so a D-pad flashlight stayed unreliable on Xbox (PR "Xbox panels").
-	light = { label = "Light", key = "F", pad = { "ButtonL1" } },
+	run = { label = "Run", key = "LeftShift", pad = { "ButtonL2" } },
+	-- L3, not the D-pad or LB: Roblox console UI navigation and the core Avatar Context Menu
+	-- both take D-pad Up, so a D-pad flashlight stayed unreliable on Xbox (PR "Xbox panels"),
+	-- and LB is now the hold layer for skills (D45), so the flashlight moves to L3 (D58).
+	light = { label = "Light", key = "F", pad = { "ButtonL3" } },
 	use = { label = "Use", key = "E", pad = { "ButtonX" } }, -- ProximityPrompt (native)
 	-- RS click, not the D-pad (OT-151): the owner's Xbox playtest showed D-pad Down and Right
 	-- clashing with console UI navigation, the same bug that moved the flashlight to LB.
@@ -40,11 +41,11 @@ Controls.Actions = {
 	leave = { label = "Leave squad", key = nil, pad = { "ButtonB" } },
 	region = { label = "Region", key = nil, pad = { "ButtonL1", "ButtonR1" } },
 	-- Class combat kit (OT-286, D169). Dodge is B in the world: B has no raid world action
-	-- (Nav takes it first only while a panel is open). Skills are a hold layer: hold RB, then
-	-- A / X / B cast slots 1 to 3 (they go back to normal on release). The planned hold-LB
-	-- layer (D45) waits for the flashlight's move to L3 (D58); LB is still the light.
+	-- (Nav takes it first only while a panel is open). Skills are a hold layer: hold LB, then
+	-- A / X / B cast slots 1 to 3 (they go back to normal on release) (D45; the flashlight
+	-- moved to L3, D58). Hold RB stays the utility layer (crouch, Vanish, map, Quick Search).
 	dodge = { label = "Dodge", key = "C", pad = { "ButtonB" } },
-	skills = { label = "Skills", key = nil, pad = { "ButtonR1" } },
+	skills = { label = "Skills", key = nil, pad = { "ButtonL1" } },
 }
 
 -- The class kit binds, kept out of RaidActions: they are a layer over the world binds (B is
@@ -52,7 +53,7 @@ Controls.Actions = {
 Controls.CombatActions = { "dodge", "skills" }
 Controls.CombatHints = { "dodge", "skills" }
 -- Skill slots: keyboard keys (D62, controls.md section 2.4) and the face buttons of the
--- hold-RB layer, slot 1 first.
+-- hold-LB layer, slot 1 first.
 Controls.SkillKeys = { "Q", "R", "Z", "X" }
 Controls.SkillPad = { "ButtonA", "ButtonX", "ButtonB", "ButtonY" }
 
