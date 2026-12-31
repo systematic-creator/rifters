@@ -353,24 +353,41 @@ local function cleanEvolution(raw: any, config: any): any
 	if type(chapters) ~= "table" then
 		return out
 	end
+	-- With a map list, only registered maps keep progress. ProfileStore loads with the
+	-- base Config (no MapList), so without one every well-formed map id is kept: a map
+	-- registered after the save was written must not lose its progress on load.
+	local hasMapList = type(config.MapList) == "table"
 	local allowed: { [string]: boolean } = {}
-	if type(config.MapList) == "table" then
+	if hasMapList then
 		for _, map in config.MapList do
 			if type(map) == "table" and type(map.id) == "string" then
 				allowed[map.id] = true
 			end
 		end
-	else
-		for _, id in { "slasher_town", "forest_cabin", "dust_creek" } do
-			allowed[id] = true
-		end
 	end
 	if type(chapters.three_fronts) == "table" then
 		for id, value in chapters.three_fronts do
-			if type(id) == "string" and allowed[id] and value == true then
-				out.chapters.three_fronts[id] = true
+			if type(id) == "string" and value == true then
+				local keep = if hasMapList
+					then allowed[id] == true
+					else #id <= 32 and string.match(id, "^[a-z][a-z0-9_]*$") ~= nil
+				if keep then
+					out.chapters.three_fronts[id] = true
+				end
 			end
 		end
+	end
+	-- The saved chapter 1 required count (D349) is optional: older saves have none, and
+	-- a rejoining player's count must not rise when new maps are registered.
+	local required = chapters.three_fronts_required
+	if
+		type(required) == "number"
+		and required == required
+		and required ~= math.huge
+		and required ~= -math.huge
+		and required >= 1
+	then
+		out.chapters.three_fronts_required = math.floor(required)
 	end
 	out.chapters.hold_the_line = int(chapters.hold_the_line, 0, 8, 0)
 	out.chapters.tribute = chapters.tribute == true
