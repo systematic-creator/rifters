@@ -16,6 +16,15 @@
 -- Progress is earned in a raid and only committed at extraction (commitRaid), in the same
 -- save as the extraction; rewards are paid at claim, in the same save that checks the caps.
 
+-- OT-510: contract FP pays through the weekly FP allowance (spec 07 section 3, D209, D345).
+-- The offline harness and tools load this file without a ModuleScript, as with Faction.luau.
+local function offlineModule(name: string): any
+	local path = "games/extract/shared/src/shared/" .. name .. ".luau"
+	local luneRequire: any = require
+	return luneRequire("@lune/luau").load(luneRequire("@lune/fs").readFile(path), { debugName = path })()
+end
+local Cap = if script then require(script.Parent.FactionWeeklyCap) else offlineModule("FactionWeeklyCap")
+
 local Quests = {}
 
 Quests.DaySeconds = 86400
@@ -419,8 +428,13 @@ local function openCount(block: Block): number
 	return n
 end
 
+-- OT-510 (D345): a ready (completed) contract stays claimable for 7 days after its period,
+-- so a player at the weekly FP cap can wait for the reset: 7 days of grace for a daily,
+-- one week for a weekly.
+Quests.ClaimDays = 7
+
 -- Whether prune drops this entry at `now`: a malformed key, or a daily or weekly whose period
--- has passed (a ready one keeps one period of grace to be claimed). Line steps never expire.
+-- has passed (a ready one stays claimable for Quests.ClaimDays). Line steps never expire.
 function Quests.expired(key: string, e: Entry, now: number): boolean
 	local _, tag, n = Quests.parseKey(key)
 	if tag == nil then
@@ -429,7 +443,7 @@ function Quests.expired(key: string, e: Entry, now: number): boolean
 		return false
 	end
 	local current = Quests.period(if tag == "w" then "weekly" else "daily", now)
-	local grace = if e.state == "ready" then 1 else 0
+	local grace = if e.state ~= "ready" then 0 elseif tag == "w" then 1 else Quests.ClaimDays
 	return (n :: number) < current - grace
 end
 
@@ -691,7 +705,13 @@ function Quests.claim(
 		return false, err, nil
 	end
 	profile.coins = (profile.coins or 0) + coins
+	local cpFull = cp
 	if c.faction and cp > 0 then
+		-- OT-510: only the FP the faction's weekly allowance has left is paid; the counter is
+		-- written in this same record, so the one save holds both
+		local pay, counts = Cap.pay(profile.fpWeek, c.faction, cp, now)
+		profile.fpWeek = counts
+		cp = pay.paid
 		profile.factions = profile.factions or {}
 		local s = profile.factions[c.faction]
 		if not s then
@@ -700,6 +720,8 @@ function Quests.claim(
 		end
 		s.cp += cp
 		s.cpTotal += cp
+	elseif not c.faction then
+		cp = 0
 	end
 	for id, count in paidItems do
 		profile.stash[id] = (profile.stash[id] or 0) + count
@@ -730,7 +752,7 @@ function Quests.claim(
 		block.lines[c.line :: string] = l
 	end
 	trimClaimed(block)
-	return true, nil, { coins = coins, cp = cp, items = paidItems }
+	return true, nil, { coins = coins, cp = cp, cpFull = cpFull, items = paidItems }
 end
 
 -- Drop entries whose offer has gone: an active contract lasts its own period, a ready one
