@@ -306,7 +306,8 @@ function HubEvolution.start()
 		end
 		local ok, err
 		if action == "start" then
-			ok, err = Evolution.start(profile, personalReady(profile, FactionRegistry.all(), config), os.time())
+			ok, err =
+				Evolution.start(profile, personalReady(profile, FactionRegistry.all(), config), os.time(), MapList)
 		else
 			ok, err = Evolution.tribute(profile, ItemDb, config)
 		end
