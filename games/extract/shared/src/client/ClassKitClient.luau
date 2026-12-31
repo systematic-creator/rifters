@@ -13,10 +13,10 @@
 -- Inputs (Controls.luau):
 --   * Dodge: B on a controller (only in the world: Nav takes B first while a panel is open),
 --     C on a keyboard, and a Dodge touch button.
---   * Skills: hold RB, then A / X / B for slots 1 to 3 (A does not jump and X does not open a
---     prompt while RB is held); Q / R / Z on a keyboard; one Skills touch button: tap for
+--   * Skills: hold LB, then A / X / B for slots 1 to 3 (A does not jump and X does not open a
+--     prompt while LB is held); Q / R / Z on a keyboard; one Skills touch button: tap for
 --     slot 1, hold for a short fan with the other open slots.
---   * Vanish swap (OT-486, D319): Vanish sits in slot 3 by default. Hold RB and press LB, press
+--   * Vanish swap (OT-486, D319): Vanish sits in slot 3 by default. Hold LB and press RB, press
 --     H, or tap "Move Vanish" in the touch fan to move it to slot 2, then 1, then swap it out
 --     (the signature skill comes back), then back to slot 3. The server (SetVanishSlot)
 --     validates the slot and keeps every cooldown running.
@@ -44,7 +44,7 @@ ClassKitClient.SkillsAction = "EX_Skills"
 ClassKitClient.PadLayerAction = "EX_SkillPad"
 ClassKitClient.SwapAction = "EX_VanishSwap"
 ClassKitClient.SwapKey = Enum.KeyCode.H -- T is the old Vanish control (StealthClient), V the camera
-ClassKitClient.SwapPad = Enum.KeyCode.ButtonL1 -- with RB held (RB + Y is the old Vanish)
+ClassKitClient.SwapPad = Enum.KeyCode.ButtonR1 -- with LB held (RB + Y is the old Vanish)
 ClassKitClient.HoldSeconds = 0.3 -- touch: hold the Skills button this long for the fan
 ClassKitClient.FanSeconds = 3 -- the fan closes on its own after this
 
@@ -112,11 +112,11 @@ function ClassKitClient.start()
 		end
 		Net.get("Dodge"):FireServer()
 	end
-	local function rbHeld(): boolean
-		return UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonR1)
+	local function lbHeld(): boolean
+		return UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonL1)
 	end
 
-	-- Hold-RB layer: A / X / B cast slots 1 to 3. Above the world binds (A jump, X prompts,
+	-- Hold-LB layer: A / X / B cast slots 1 to 3. Above the world binds (A jump, X prompts,
 	-- B dodge), below Nav's B (High + 100), so panels keep their back button.
 	local padSlots: { [Enum.KeyCode]: number } = {}
 	for i = 1, ClassKits.MaxSkills do
@@ -125,13 +125,13 @@ function ClassKitClient.start()
 	ContextActionService:BindActionAtPriority(
 		ClassKitClient.PadLayerAction,
 		function(_name: string, inputState: Enum.UserInputState, input: InputObject)
-			if Nav.active() or not rbHeld() then
+			if Nav.active() or not lbHeld() then
 				return Enum.ContextActionResult.Pass
 			end
 			if inputState == Enum.UserInputState.Begin then
 				local slot = padSlots[input.KeyCode]
 				if input.KeyCode == ClassKitClient.SwapPad then
-					swapVanish() -- RB + LB: LB stays the light when RB is up
+					swapVanish() -- LB + RB: RB stays the utility layer when LB is up
 				elseif slot then
 					cast(slot)
 				end
@@ -430,7 +430,7 @@ function ClassKitClient.start()
 			if swapHint.Visible then
 				local at = ClassKits.vanishSlot(player:GetAttribute("VanishSlot"))
 				local keys = if Device.isGamepad()
-					then `{Device.glyph("ButtonR1")}+{Device.glyph("ButtonL1")}`
+					then `{Device.glyph("ButtonL1")}+{Device.glyph("ButtonR1")}`
 					else ClassKitClient.SwapKey.Name
 				swapHint.Text = `{keys} Move Vanish ({placementText(at)})`
 			end
@@ -452,7 +452,7 @@ function ClassKitClient.start()
 						else
 							local left = slotReadyIn(slot)
 							local prefix = if Device.isGamepad()
-								then `{Device.glyph("ButtonR1")}+{Device.glyph(Controls.SkillPad[slot])} `
+								then `{Device.glyph("ButtonL1")}+{Device.glyph(Controls.SkillPad[slot])} `
 								else hint(nil, Controls.SkillKeys[slot])
 							local value, _, _, family = poolNow()
 							-- Vanish costs no class resource (OT-486)
