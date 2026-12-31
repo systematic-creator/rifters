@@ -464,6 +464,8 @@ function HubServer.start(world: World)
 			table.insert(factions, Faction.view(profile, f, now, ItemDb, MapList, Stash))
 		end
 		pcall(paintLevels, player, Stash.level(profile.xp)) -- cosmetic: never blocks HubState
+		-- OT-489: the rolled pieces and what is equipped, for the one hub inventory (read-only)
+		local ownedGear, equipped = Inventory.ownedGearPayload(profile)
 		Remotes.fire("HubState", player, {
 			coins = profile.coins,
 			xp = profile.xp,
@@ -475,6 +477,8 @@ function HubServer.start(world: World)
 			stash = mergedCounts(profile.stash, profile.gear),
 			loadout = mergedCounts(profile.loadout, packed),
 			gear = gearView(profile),
+			ownedGear = ownedGear,
+			equipped = equipped,
 			loadoutGear = profile.loadoutGear,
 			lastRaid = profile.lastRaid,
 			stats = profile.stats,
