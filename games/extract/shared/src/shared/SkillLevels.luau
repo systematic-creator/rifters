@@ -20,13 +20,13 @@ SkillLevels.Names = table.freeze({
 	stealth = "Stealth",
 })
 
-SkillLevels.Cap = 50
--- The curve (RuneScape's shape): the XP for level L+1 grows by about 10% a level, so the first
--- levels come in a raid or two and the last ones take weeks. total(L) is the lifetime XP that
--- reaches level L; total(1) = 0.
+SkillLevels.Cap = 100
+SkillLevels.CurveVersion = 1
+
+-- D343 rounds each step before accumulating lifetime XP.
 local totals = { 0 }
 for level = 1, SkillLevels.Cap - 1 do
-	totals[level + 1] = totals[level] + math.floor((level + 300 * 2 ^ (level / 7)) / 4)
+	totals[level + 1] = totals[level] + math.floor(159.33 * 1.0475 ^ (level - 1))
 end
 SkillLevels.MaxXp = totals[SkillLevels.Cap]
 
@@ -51,21 +51,55 @@ function SkillLevels.total(level: number): number
 	return totals[math.clamp(math.floor(level), 1, SkillLevels.Cap)]
 end
 
--- The level for an amount of XP (1..Cap). Bad input is level 1.
-function SkillLevels.level(xp: number): number
-	if type(xp) ~= "number" or xp ~= xp or xp <= 0 then
-		return 1
-	end
-	local low, high = 1, SkillLevels.Cap
+local function levelAt(curve: { number }, xp: number): number
+	local low, high = 1, #curve
 	while low < high do
 		local mid = math.ceil((low + high) / 2)
-		if totals[mid] <= xp then
+		if curve[mid] <= xp then
 			low = mid
 		else
 			high = mid - 1
 		end
 	end
 	return low
+end
+
+-- The level for an amount of XP (1..Cap). Bad input is level 1.
+function SkillLevels.level(xp: number): number
+	if type(xp) ~= "number" or xp ~= xp or xp <= 0 then
+		return 1
+	end
+	return levelAt(totals, xp)
+end
+
+local legacyTotals = { 0 }
+for level = 1, 49 do
+	legacyTotals[level + 1] = legacyTotals[level] + math.floor((level + 300 * 2 ^ (level / 7)) / 4)
+end
+
+-- Call on cleaned skills at load and persist both results together. Missing version
+-- means the original cap-50 curve. Preserve unknown skills and future versions.
+function SkillLevels.migrateSkills(skills: { [string]: number }, version: number?): ({ [string]: number }, number)
+	if version and version >= SkillLevels.CurveVersion then
+		return skills, version
+	end
+
+	local converted = table.clone(skills)
+	for _, id in SkillLevels.Ids do
+		local xp = skills[id]
+		if xp then
+			local level = levelAt(legacyTotals, xp)
+			-- The old cap stored no progress toward 51.
+			local progressXp = 0
+			if level < #legacyTotals then
+				local oldCost = legacyTotals[level + 1] - legacyTotals[level]
+				local newCost = totals[level + 1] - totals[level]
+				progressXp = math.floor((xp - legacyTotals[level]) * newCost / oldCost)
+			end
+			converted[id] = totals[level] + progressXp
+		end
+	end
+	return converted, SkillLevels.CurveVersion
 end
 
 -- The fraction of the current level earned (1 at the cap).
@@ -90,10 +124,7 @@ local function u(level: number, id: string, kind: string, name: string, value: n
 end
 
 -- D174 (rev 42): gear unlocks follow the rarity ladder: Common at 1, Uncommon at 15, Rare at
--- 35, Epic at 60 and Legendary at 85, each with a higher upgrade cap. Epic and Legendary sit
--- above the current Cap (50): they stay ladder data that no level reaches until the lead or
--- the owner decides on the cap. Alchemy follows the same ladder for heals, wards and D171
--- Resource tonics.
+-- 35, Epic at 60 and Legendary at 85, each with a higher upgrade cap. Alchemy follows the same ladder.
 export type Rung = { rarity: string, rank: number, name: string, level: number, upgradeCap: number }
 local function rung(rarity: string, rank: number, name: string, level: number, upgradeCap: number): Rung
 	return table.freeze({ rarity = rarity, rank = rank, name = name, level = level, upgradeCap = upgradeCap })
@@ -114,7 +145,6 @@ SkillLevels.LadderSkills = table.freeze({ combat = true, smithing = true, alchem
 -- bonus stays inside the economy caps when OT-293 applies it).
 SkillLevels.Unlocks = table.freeze({
 	combat = table.freeze({
-		-- D174: the reachable rungs (Epic 60 and Legendary 85 wait on the cap decision)
 		u(15, "combat_gear_2", "gear_tier", "Wield Uncommon gear", 2),
 		u(35, "combat_gear_3", "gear_tier", "Wield Rare gear", 3),
 	}),
@@ -222,8 +252,7 @@ function SkillLevels.alchemyTier(alchemyXp: number): number
 	return SkillLevels.rungAt("alchemy", alchemyXp).rank
 end
 
--- Salvaging: the extra share of components from salvaging, +0.4 % a level above 1, so +19.6 %
--- at the cap (never past MaxSalvageBonus, inside the economy caps).
+-- Salvaging: the extra share of components from salvaging, +0.4 % a level above 1, up to +20 % (never past MaxSalvageBonus, inside the economy caps).
 SkillLevels.MaxSalvageBonus = 0.2
 function SkillLevels.salvageBonus(salvagingXp: number): number
 	return math.min(SkillLevels.MaxSalvageBonus, (SkillLevels.level(salvagingXp) - 1) * 0.004)

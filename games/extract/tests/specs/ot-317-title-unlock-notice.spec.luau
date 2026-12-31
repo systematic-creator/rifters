@@ -126,7 +126,7 @@ return function(ctx: any)
 		eq(TitleNotice.cleanCharacterLevel({ level = "15" }), nil, "a malformed HubState level ignored")
 		eq(TitleNotice.cleanCharacterLevel({ level = 0 / 0 }), nil, "NaN character level ignored")
 		eq(TitleNotice.cleanCharacterLevel({ level = 0 }), nil, "level 0 ignored")
-		eq(TitleNotice.cleanCharacterLevel({ level = 51 }), nil, "past the cap ignored")
+		eq(TitleNotice.cleanCharacterLevel({ level = 101 }), nil, "past the cap ignored")
 		eq(TitleNotice.cleanCharacterLevel({ level = 15.9 }), 15, "a fractional HubState level floors")
 
 		-- A malformed HubState does not spend the first-read baseline.
