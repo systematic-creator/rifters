@@ -35,7 +35,82 @@ local function evolutionOf(profile: any): any
 			},
 		}
 	end
-	return profile.hub.evolution
+	local e = profile.hub.evolution
+	if type(e.chapters) ~= "table" then
+		e.chapters = { three_fronts = {}, hold_the_line = 0, tribute = false }
+	end
+	if type(e.chapters.three_fronts) ~= "table" then
+		e.chapters.three_fronts = {}
+	end
+	if type(e.chapters.hold_the_line) ~= "number" then
+		e.chapters.hold_the_line = 0
+	end
+	return e
+end
+
+-- Chapter 1 saved required count (D349): a positive whole number, or nil when not saved yet.
+local function savedRequired(e: any): number?
+	local v = e.chapters.three_fronts_required
+	if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge or v < 1 then
+		return nil
+	end
+	return math.floor(v)
+end
+
+-- A map source is a registered map count, a map list, or a config carrying one.
+local function countFrom(source: any): number?
+	if type(source) == "number" then
+		if source ~= source or source == math.huge or source == -math.huge or source < 1 then
+			return nil
+		end
+		return math.floor(source)
+	end
+	if type(source) == "table" then
+		if type(source.MapList) == "table" then
+			return countFrom(source.MapList)
+		end
+		if #source > 0 then
+			return #source
+		end
+	end
+	return nil
+end
+
+-- Players already in chapter 1 get the current registered count saved on first sight.
+-- A saved count is never overwritten, so maps added later cannot raise it.
+local function ensureRequired(e: any, source: any): number?
+	local saved = savedRequired(e)
+	if saved then
+		return saved
+	end
+	if e.state ~= "active" then
+		return nil
+	end
+	local count = countFrom(source)
+	if count then
+		e.chapters.three_fronts_required = count
+		return count
+	end
+	return nil
+end
+
+-- Each distinct map extracted from counts once, including maps added later.
+local function frontsProgress(e: any): number
+	local fronts = e.chapters.three_fronts
+	local count = 0
+	for id, done in fronts do
+		if type(id) == "string" and done == true then
+			count += 1
+		end
+	end
+	return count
+end
+
+local function frontsDone(e: any, required: number?): boolean
+	if e.state == "done" then
+		return true
+	end
+	return required ~= nil and required > 0 and frontsProgress(e) >= required
 end
 
 function Evolution.default(): any
@@ -155,13 +230,13 @@ end
 
 function Evolution.view(profile: any, mapList: { any }, config: any, factions: { any }?): any
 	local e = evolutionOf(profile)
-	local fronts = e.chapters.three_fronts
-	local complete = 0
-	for _, map in mapList do
-		if fronts[map.id] == true then
-			complete += 1
-		end
+	local required = ensureRequired(e, mapList)
+	if not required then
+		required = ensureRequired(e, config)
 	end
+	local complete = frontsProgress(e)
+	local total = required or countFrom(mapList) or countFrom(config) or 0
+	local frontsCompleteNow = frontsDone(e, if required then required else total)
 	local targetLine = cfg(config, "HoldTheLine")
 	local haveRare = 0
 	local itemDb = config and config.ItemDb
@@ -175,7 +250,12 @@ function Evolution.view(profile: any, mapList: { any }, config: any, factions: {
 	end
 	return {
 		state = e.state,
-		three_fronts = { progress = complete, total = #mapList, done = complete >= #mapList },
+		three_fronts = {
+			progress = if total > 0 then math.min(complete, total) else complete,
+			total = total,
+			required = total,
+			done = frontsCompleteNow,
+		},
 		hold_the_line = {
 			progress = math.min(targetLine, e.chapters.hold_the_line),
 			total = targetLine,
@@ -189,7 +269,7 @@ function Evolution.view(profile: any, mapList: { any }, config: any, factions: {
 			done = e.chapters.tribute == true,
 		},
 		ritualOpen = e.state == "active"
-			and complete >= #mapList
+			and frontsCompleteNow
 			and e.chapters.hold_the_line >= targetLine
 			and e.chapters.tribute == true,
 		ready = if factions then Evolution.unlockReady(profile, factions, config) else nil,
@@ -199,7 +279,9 @@ function Evolution.view(profile: any, mapList: { any }, config: any, factions: {
 	}
 end
 
-function Evolution.start(profile: any, ready: boolean, now: number?): (boolean, string?)
+-- `mapSource` is optional for older callers: a registered map count, a map list, or a
+-- config carrying one. When it is given, the registered count is saved as chapter 1 starts.
+function Evolution.start(profile: any, ready: boolean, now: number?, mapSource: any?): (boolean, string?)
 	local e = evolutionOf(profile)
 	if e.state ~= "locked" then
 		return false, "The Convergence has already begun."
@@ -209,14 +291,19 @@ function Evolution.start(profile: any, ready: boolean, now: number?): (boolean, 
 	end
 	e.state = "active"
 	e.startedAt = now or os.time()
+	local count = countFrom(mapSource)
+	if count then
+		e.chapters.three_fronts_required = count
+	end
 	return true, nil
 end
 
 function Evolution.recordRaid(profile: any, info: any, config: any)
 	local e = evolutionOf(profile)
-	if e.state ~= "active" or info.result ~= "extracted" then
+	if e.state ~= "active" or type(info) ~= "table" or info.result ~= "extracted" then
 		return
 	end
+	ensureRequired(e, config)
 	if type(info.mapId) == "string" then
 		e.chapters.three_fronts[info.mapId] = true
 	end
@@ -234,6 +321,7 @@ function Evolution.tribute(profile: any, itemDb: any, config: any): (boolean, st
 	if e.state ~= "active" then
 		return false, "The Convergence is not active."
 	end
+	ensureRequired(e, config)
 	if e.chapters.tribute then
 		return false, "Tribute has already been paid."
 	end
@@ -279,28 +367,15 @@ function Evolution.tribute(profile: any, itemDb: any, config: any): (boolean, st
 end
 
 local function frontsComplete(e: any, config: any): boolean
-	local fronts = e.chapters.three_fronts
-	if type(fronts) ~= "table" then
+	if type(e.chapters.three_fronts) ~= "table" then
 		return false
 	end
-	local mapList = config and config.MapList
-	if type(mapList) == "table" then
-		for _, map in mapList do
-			if fronts[map.id] ~= true then
-				return false
-			end
-		end
-		return true
+	local required = ensureRequired(e, config)
+	if required then
+		return frontsDone(e, required)
 	end
-	-- Config.MapList was not part of the original shared config. Until the config
-	-- is extended by the hub wiring, the live game has three registered maps.
-	local count = 0
-	for id, complete in fronts do
-		if type(id) == "string" and complete == true then
-			count += 1
-		end
-	end
-	return count >= 3
+	-- No saved count and no map source: keep the original three-map fallback.
+	return frontsProgress(e) >= 3
 end
 
 function Evolution.complete(
