@@ -1,27 +1,34 @@
 --!strict
 -- Client presentation for the Convergence. The server owns every state change.
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local InputMode = require(Shared:WaitForChild("InputMode"))
-local Net = require(Shared:WaitForChild("Net"))
-local SafeArea = require(Shared:WaitForChild("SafeArea"))
-local Strings = require(Shared:WaitForChild("Strings"))
-local UiTheme = require(Shared:WaitForChild("UiTheme"))
-
-local Device = require(script.Parent:WaitForChild("Device"))
-local Nav = require(script.Parent:WaitForChild("Nav"))
-local Ui = require(script.Parent:WaitForChild("Ui"))
-
 local EvolutionPanel = {}
 
 type Api = { open: (any?) -> (), update: (any) -> (), close: () -> () }
 
-local function text(key: string, args: { [string]: any }?): string
-	return Strings.get("hub.evolution." .. key, args)
+function EvolutionPanel.soloNotice(ready: boolean, ritualOpen: boolean, inside: boolean, players: number): string?
+	if ready and ritualOpen and inside and players == 1 then
+		return "You can finish the ritual alone. It takes longer solo."
+	end
+	return nil
 end
 
 function EvolutionPanel.mount(gui: Instance): Api
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+	local Shared = ReplicatedStorage:WaitForChild("Shared")
+	local InputMode = require(Shared:WaitForChild("InputMode"))
+	local Net = require(Shared:WaitForChild("Net"))
+	local SafeArea = require(Shared:WaitForChild("SafeArea"))
+	local Strings = require(Shared:WaitForChild("Strings"))
+	local UiTheme = require(Shared:WaitForChild("UiTheme"))
+
+	local Device = require(script.Parent:WaitForChild("Device"))
+	local Nav = require(script.Parent:WaitForChild("Nav"))
+	local Ui = require(script.Parent:WaitForChild("Ui"))
+
+	local function text(key: string, args: { [string]: any }?): string
+		return Strings.get("hub.evolution." .. key, args)
+	end
+
 	local panel = Ui.panel(gui, UDim2.fromOffset(420, 420), UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5))
 	panel.Visible = false
 	Ui.label(panel, text("title"), UDim2.new(1, -42, 0, 30), {
@@ -95,8 +102,39 @@ function EvolutionPanel.mount(gui: Instance): Api
 		Ui.corner(fill, 4)
 	end
 
+	local root = workspace:WaitForChild("HubWorld")
+	local viewer = game:GetService("Players").LocalPlayer
+	local notice: TextLabel? = nil
+
+	local function updateNotice()
+		local label = notice
+		if not label or not panel.Visible then
+			return
+		end
+		-- RitualPlayers is shared. Match Zones.contains so the lone charger is the viewer.
+		local beacon = root:FindFirstChild("Beacon")
+		local ring = beacon and beacon:FindFirstChild("RitualRing")
+		local character = viewer.Character
+		local part = character and character:FindFirstChild("HumanoidRootPart")
+		local inside = false
+		if ring and ring:IsA("BasePart") and part and part:IsA("BasePart") then
+			local pos = ring.CFrame:PointToObjectSpace(part.Position)
+			local half = ring.Size / 2
+			inside = math.abs(pos.X) <= half.X and math.abs(pos.Y) <= half.Y + 3 and math.abs(pos.Z) <= half.Z
+		end
+		local message = EvolutionPanel.soloNotice(
+			state.ready == true,
+			state.ritualOpen == true,
+			inside,
+			attributes.RitualPlayers or 0
+		)
+		label.Text = message or ""
+		label.Visible = message ~= nil
+	end
+
 	local render: () -> ()
 	render = function()
+		notice = nil
 		Ui.clear(list)
 		if not state then
 			line(text("loading"), Ui.Colors.Dim)
@@ -160,6 +198,11 @@ function EvolutionPanel.mount(gui: Instance): Api
 		if state.ritualOpen then
 			line(text("ritual", { players = attributes.RitualPlayers or 0 }), Ui.Colors.Accent)
 			progressBar(progress)
+			local label = line("", Ui.Colors.Accent)
+			label.Size = UDim2.new(1, -8, 0, 52)
+			label.Visible = false
+			notice = label
+			updateNotice()
 		end
 		if state.state == "done" then
 			line(text("complete"), Ui.Colors.Accent)
@@ -169,6 +212,7 @@ function EvolutionPanel.mount(gui: Instance): Api
 
 	local function show(visible: boolean)
 		panel.Visible = visible
+		updateNotice()
 		if visible then
 			Nav.open("convergence", {
 				root = panel,
@@ -189,7 +233,18 @@ function EvolutionPanel.mount(gui: Instance): Api
 		show(false)
 	end)
 
-	local root = workspace:WaitForChild("HubWorld")
+	-- Players can trade places without changing the replicated count.
+	local elapsed = 0
+	local heartbeat = game:GetService("RunService").Heartbeat:Connect(function(dt)
+		elapsed += dt
+		if elapsed >= 0.25 then
+			elapsed = 0
+			updateNotice()
+		end
+	end)
+	panel.Destroying:Connect(function()
+		heartbeat:Disconnect()
+	end)
 	for _, name in { "RitualProgress", "RitualPlayers", "RitualState", "RitualSurge" } do
 		attributes[name] = root:GetAttribute(name)
 		root:GetAttributeChangedSignal(name):Connect(function()
