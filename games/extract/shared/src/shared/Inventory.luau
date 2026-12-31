@@ -309,6 +309,44 @@ function Inventory.gearView(catalog: any, owned: any, equipped: any, itemDb: any
 	return rows
 end
 
+-- What HubState sends the hub inventory for the rolled pieces (OT-489): copies of the
+-- profile's `ownedGear` with their saved values, and `equipped` ({ [slot] = uid }, only uids
+-- of pieces the player owns). Read-only: the profile is never changed and no saved table is
+-- handed out, so nothing the client echoes back can reach the save.
+function Inventory.ownedGearPayload(profile: any): ({ any }, { [string]: string })
+	local pieces: { any } = {}
+	local equipped: { [string]: string } = {}
+	if type(profile) ~= "table" or type(profile.ownedGear) ~= "table" then
+		return pieces, equipped
+	end
+	local worn = if type(profile.equipped) == "table" then profile.equipped else {}
+	for _, p in profile.ownedGear do
+		if type(p) == "table" and type(p.uid) == "string" and type(p.slot) == "string" then
+			local affixes = {}
+			if type(p.affixes) == "table" then
+				for _, r in p.affixes do
+					if type(r) == "table" then
+						table.insert(affixes, { id = r.id, value = r.value })
+					end
+				end
+			end
+			table.insert(pieces, {
+				uid = p.uid,
+				slot = p.slot,
+				base = p.base,
+				rarity = p.rarity,
+				itemLevel = p.itemLevel,
+				durability = p.durability,
+				affixes = affixes,
+			})
+			if worn[p.slot] == p.uid then
+				equipped[p.slot] = p.uid
+			end
+		end
+	end
+	return pieces, equipped
+end
+
 -- The one weapon Combat reads (D328 step 2). When a catalog weapon and a rolled Weapon piece
 -- are both selected, the player's `choice` ("catalog" or "gear") picks one; without a choice
 -- the catalog weapon stays in hand, as before. Bonuses never stack: this returns one weapon

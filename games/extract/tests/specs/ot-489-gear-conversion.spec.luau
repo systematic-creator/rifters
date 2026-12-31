@@ -218,6 +218,53 @@ return function(ctx: any)
 		eq(#results, 2, "one weapon and its kind, never two weapons")
 	end)
 
+	test("OT-489 HubState sends the rolled pieces and equipped, read-only, from the saved profile", function()
+		local p = Stash.defaultProfile(Config)
+		p.gear = sampleCatalog()
+		p.ownedGear = sampleOwned()
+		p.equipped = { weapon = "g_0003", armor = "not_owned" }
+		local before = deep(p)
+		local pieces, equipped = Inventory.ownedGearPayload(p)
+		eq(#pieces, 2, "every rolled piece is sent")
+		eq(equipped.weapon, "g_0003", "the equipped weapon piece")
+		eq(equipped.armor, nil, "a uid the player does not own is not sent")
+		for i, piece in pieces do
+			local saved = p.ownedGear[i]
+			eq(piece.uid, saved.uid, "uid")
+			eq(piece.base, saved.base, "base")
+			eq(piece.rarity, saved.rarity, "rarity")
+			eq(piece.itemLevel, saved.itemLevel, "saved item level")
+			check(piece ~= saved and piece.affixes ~= saved.affixes, "copies, never the saved tables")
+			for j, r in saved.affixes do
+				eq(piece.affixes[j].value, r.value, "saved affix value")
+			end
+		end
+		-- a client that edits what it got cannot touch the save
+		pieces[1].itemLevel = 999
+		pieces[1].affixes[1] = nil
+		check(same(before, p), "the profile is never changed")
+		-- the payload is what the grid reads: both collections, through the one view
+		local rows = Inventory.gearView(p.gear, Inventory.ownedGearPayload(p), equipped, ItemDb, G)
+		eq(#rows, 4, "the hub inventory shows both collections")
+		eq(rows[3].equipped, true, "and marks the equipped piece")
+		-- old profiles with no rolled pieces send empty lists
+		local empty, none = Inventory.ownedGearPayload({ gear = {} })
+		eq(#empty, 0, "no rolled pieces")
+		eq(next(none), nil, "nothing equipped")
+
+		-- HubServer sends exactly this in HubState, beside the catalog list, and refreshes it
+		local hub = ctx.fs.readFile(ctx.GAME .. "/shared/src/server/HubServer.luau")
+		check(hub:find("local ownedGear, equipped = Inventory.ownedGearPayload(profile)", 1, true) ~= nil, "built")
+		local state = hub:match('Remotes%.fire%("HubState", player, (%b{})%)')
+		check(state ~= nil, "the HubState payload")
+		check(state and state:find("ownedGear = ownedGear,", 1, true) ~= nil, "sends ownedGear")
+		check(state and state:find("equipped = equipped,", 1, true) ~= nil, "sends equipped")
+		check(state and state:find("gear = gearView(profile),", 1, true) ~= nil, "the catalog list is unchanged")
+		check(hub:find("HubServer.refresh = sendState", 1, true) ~= nil, "a refresh resends it")
+		local smith = ctx.fs.readFile(ctx.GAME .. "/shared/src/server/Blacksmith.luau")
+		check(smith:find("d.refresh(player)", 1, true) ~= nil, "a gear change at the Blacksmith refreshes HubState")
+	end)
+
 	test("OT-489 the inventory grid draws both collections through the one view", function()
 		local src = ctx.fs.readFile(CLIENT .. "InventoryGrid.luau")
 		check(src:find("Inventory.gearView(nil, owned, equipped, ItemDb, GearSlots)", 1, true) ~= nil, "one view")
