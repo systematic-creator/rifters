@@ -1052,7 +1052,8 @@ function RaidManager.start(manifest: any, build: (Folder, any) -> ())
 		end
 	end)
 
-	-- The only path for mob damage: clamped at Config.Mobs.PlayerHealthFloor (15).
+	-- The only path for mob damage. Mob and elite hits can kill (spec 06, D384): no health
+	-- floor, only the player's remaining health caps the hit. Dodging still blocks it.
 	local function damagePlayerByMob(player: Player, amount: number, mobName: string)
 		if player:GetAttribute("Dodging") == true then
 			return
@@ -1060,7 +1061,7 @@ function RaidManager.start(manifest: any, build: (Folder, any) -> ())
 		local r = raiders[player]
 		local humanoid = Zones.humanoidOf(player)
 		if raidActive() and r and r.state == "alive" and humanoid and humanoid.Health > 0 then
-			local damage = MobRules.clampDamage(humanoid.Health, amount, Config.Mobs.PlayerHealthFloor)
+			local damage = MobRules.lethalDamage(humanoid.Health, amount)
 			if damage > 0 then
 				humanoid:TakeDamage(damage)
 				Remotes.fire("Message", player, mobName .. " hit you.")
