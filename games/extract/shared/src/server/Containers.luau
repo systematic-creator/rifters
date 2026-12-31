@@ -8,8 +8,11 @@
 --   * the found loot becomes normal pickups in front of the container, reserved for the
 --     searcher for Mobs.OwnerReserveSeconds, so taking it goes through RaidManager's pickup
 --     checks, the backpack and the stash like any other loot;
+--   * personal loot (OT-492, spec 05 section 7, D247, D330): each raider searches every
+--     container once and gets their own roll; one search never empties it for the others;
 --   * the opened look (doors swung, drawer pulled, lid up) is set on the server and
---     replicates; the model's Opened attribute is true once searched.
+--     replicates; the model's Opened attribute is true once every raider still in the
+--     server has searched it (until then it stays searchable for the rest).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -81,7 +84,8 @@ type Box = {
 	origin: CFrame,
 	prompt: ProximityPrompt,
 	lootTable: string,
-	searched: boolean,
+	searched: boolean, -- every raider in the server has searched it: the opened look
+	searchedBy: ContainerRules.SearchState, -- OT-492: who has searched it (user ids)
 	timeWindow: boolean?, -- OT-266: the bonus cache, searchable only in its time window
 }
 
@@ -130,6 +134,22 @@ local function openLook(box: Box)
 	box.prompt.Enabled = false
 end
 
+local function raiderIds(): { number }
+	local ids = {}
+	for _, p in Players:GetPlayers() do
+		table.insert(ids, p.UserId)
+	end
+	return ids
+end
+
+-- OT-492: opens the container once everyone still here has had their own search.
+local function openIfAllSearched(box: Box, ids: { number })
+	if not box.searched and ContainerRules.allSearched(box.searchedBy, ids) then
+		box.searched = true
+		openLook(box)
+	end
+end
+
 local function search(player: Player, box: Box, manifest: any, tables: { [string]: any }, ctx: Context)
 	local cfg = Config.Containers
 	local root = ctx.rootOf(player)
@@ -150,8 +170,16 @@ local function search(player: Player, box: Box, manifest: any, tables: { [string
 	end
 	local body = box.parts.Body
 	local distance = (root.Position - body.Position).Magnitude
-	local ok, reason =
-		ContainerRules.mayFinish(box.searched, holds[player], box, os.clock(), box.def.searchSeconds, distance, cfg)
+	local mine = ContainerRules.searchedBy(box.searchedBy, player.UserId)
+	local ok, reason = ContainerRules.mayFinish(
+		mine or box.searched,
+		holds[player],
+		box,
+		os.clock(),
+		box.def.searchSeconds,
+		distance,
+		cfg
+	)
 	if not ok then
 		if reason == "searched" then
 			ctx.message(player, "Already searched.")
@@ -163,8 +191,10 @@ local function search(player: Player, box: Box, manifest: any, tables: { [string
 		return
 	end
 	holds[player] = nil
-	box.searched = true
-	openLook(box)
+	-- OT-492: this player's own search; the others keep theirs
+	ContainerRules.markSearched(box.searchedBy, player.UserId)
+	box.model:SetAttribute("SearchCount", ContainerRules.searchCount(box.searchedBy))
+	openIfAllSearched(box, raiderIds())
 	SoundFx.play(box.def.sound or "door_creak", body)
 	Noise.emit(body.Position, cfg.SearchNoise, "search")
 
@@ -263,6 +293,7 @@ local function place(
 		prompt = nil :: any,
 		lootTable = lootTable,
 		searched = false,
+		searchedBy = ContainerRules.newSearchState(),
 	}
 	box.prompt = makePrompt(box)
 	box.prompt.PromptButtonHoldBegan:Connect(function(player: Player)
@@ -336,6 +367,16 @@ function Containers.start(lootMarkers: { BasePart }, manifest: any, parent: Inst
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		holds[player] = nil
+		-- OT-492: a raider leaving may leave only searchers behind
+		local ids = {}
+		for _, id in raiderIds() do
+			if id ~= player.UserId then
+				table.insert(ids, id)
+			end
+		end
+		for _, box in boxes do
+			openIfAllSearched(box, ids)
+		end
 	end)
 
 	local open: { BasePart } = {}
