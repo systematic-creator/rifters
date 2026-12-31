@@ -103,6 +103,65 @@ function ContainerRules.lootTableFor(placement: Placement, spot: Spot?, manifest
 	return placement.lootTable or (spot and spot.lootTable) or (manifest and manifest.defaultLootTable) or "common_room"
 end
 
+-- Personal container loot (OT-492, spec 05 section 7, D247, D330) ---------------------------
+-- Each squad member gets their own roll from each container and searches it separately: one
+-- member's search does not empty it for the others. The searched state is a set of user ids.
+ContainerRules.PersonalLoot = true
+
+export type SearchState = { [number]: boolean }
+
+function ContainerRules.newSearchState(): SearchState
+	return {}
+end
+
+local function validUserId(userId: any): boolean
+	return type(userId) == "number" and userId == userId and userId == math.floor(userId)
+end
+
+-- Whether this player has searched the container already.
+function ContainerRules.searchedBy(state: SearchState, userId: any): boolean
+	return validUserId(userId) and state[userId] == true
+end
+
+-- Marks the container searched by this player. False (and no change) when they already had,
+-- or the id is not a whole number.
+function ContainerRules.markSearched(state: SearchState, userId: any): boolean
+	if not validUserId(userId) or state[userId] then
+		return false
+	end
+	state[userId] = true
+	return true
+end
+
+-- How many players have searched it.
+function ContainerRules.searchCount(state: SearchState): number
+	local n = 0
+	for _ in state do
+		n += 1
+	end
+	return n
+end
+
+-- Whether everyone in `userIds` (the raiders still in the server) has searched it: then the
+-- container shows opened. An empty list counts as not all searched, so it never opens alone.
+function ContainerRules.allSearched(state: SearchState, userIds: { number }): boolean
+	if #userIds == 0 then
+		return false
+	end
+	for _, id in userIds do
+		if not state[id] then
+			return false
+		end
+	end
+	return true
+end
+
+-- How many loot rolls one container gives a squad of `members` (each searcher rolls once).
+function ContainerRules.rollsFor(members: number): number
+	local n = if type(members) == "number" and members == members then math.max(1, math.floor(members)) else 1
+	return if ContainerRules.PersonalLoot then n else 1
+end
+
 export type HoldRecord = { container: any, began: number, ended: number? }
 
 -- Whether a finished prompt counts as a real search. Server-side, from what the server saw:
