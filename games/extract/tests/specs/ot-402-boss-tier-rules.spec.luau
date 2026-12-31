@@ -94,7 +94,7 @@ return function(ctx: any)
 	end)
 
 	test("ot-402: squad health multipliers for squads 1 to 4", function()
-		local expectedBySize = { [1] = 1, [2] = 1.25, [3] = 1.5, [4] = 1.75 }
+		local expectedBySize = { [1] = 1, [2] = 1.1, [3] = 1.2, [4] = 1.3 }
 		for _, tier in { "boss", "quest_boss", "region_boss" } do
 			for size = 1, 4 do
 				eq(BossTiers.squadHealthMultiplier(tier, size), expectedBySize[size], tier .. " squad " .. size)
@@ -111,8 +111,8 @@ return function(ctx: any)
 		for _, tier in { "boss", "quest_boss", "region_boss" } do
 			eq(BossTiers.squadHealthMultiplier(tier, 0), 1, tier .. " squad 0 clamps to 1")
 			eq(BossTiers.squadHealthMultiplier(tier, -3), 1, tier .. " negative squad clamps to 1")
-			eq(BossTiers.squadHealthMultiplier(tier, 5), 1.75, tier .. " squad 5 clamps to 4")
-			eq(BossTiers.squadHealthMultiplier(tier, 100), 1.75, tier .. " squad 100 clamps to 4")
+			eq(BossTiers.squadHealthMultiplier(tier, 5), 1.3, tier .. " squad 5 clamps to 4")
+			eq(BossTiers.squadHealthMultiplier(tier, 100), 1.3, tier .. " squad 100 clamps to 4")
 		end
 		eq(BossTiers.squadHealthMultiplier("elite", 0), 1, "elite squad 0")
 		eq(BossTiers.squadHealthMultiplier("elite", 100), 1, "elite squad 100")
