@@ -22,6 +22,29 @@ if script ~= nil then
 	end)
 	LastDrop = if ok then mod else nil
 end
+-- OT-510 weekly FP allowance (FactionWeeklyCap). Roblox requires it; a stub loader (tests
+-- that supply only some modules) or a tool gets the same file loaded offline. Only a loader
+-- with neither pays knockout FP uncapped.
+local WeeklyCap: any = nil
+do
+	local function usable(mod: any): boolean
+		return type(mod) == "table" and type(mod.pay) == "function"
+	end
+	if script ~= nil then
+		local ok, mod = pcall(function(): any
+			return require(script.Parent.FactionWeeklyCap)
+		end)
+		WeeklyCap = if ok and usable(mod) then mod else nil
+	end
+	if WeeklyCap == nil then
+		local ok, mod = pcall(function(): any
+			local luneRequire: any = require
+			local path = "games/extract/shared/src/shared/FactionWeeklyCap.luau"
+			return luneRequire("@lune/luau").load(luneRequire("@lune/fs").readFile(path), { debugName = path })()
+		end)
+		WeeklyCap = if ok and usable(mod) then mod else nil
+	end
+end
 
 -- As with LevelCurve, old standalone loaders only supply the v5 dependencies.
 local GearSlots = if script == nil or (type(script.Parent) == "table" and not script.Parent.GearSlots)
@@ -110,6 +133,10 @@ export type Profile = {
 	-- skill XP, { [skillId] = xp } (SkillLevels.luau, OT-291); levels and unlocks are derived.
 	-- Optional in the format: a record without it loads with {} (no version bump).
 	skills: { [string]: number },
+	-- OT-510: the weekly FP counter (spec 07 section 3), { week, counted = { [key] = FP } }.
+	-- Optional: a record without it loads with none (no version bump). Written in the same
+	-- record as the FP it counts.
+	fpWeek: { week: number, counted: { [string]: number } }?,
 }
 
 local Stash = {}
@@ -235,6 +262,32 @@ local function cleanCounts(raw: any, itemDb: any, cap: number): Counts
 end
 
 local MAX_FACTIONS = 32
+
+-- OT-510: the weekly FP counter. Keys are faction ids or the shared "ashfall" key; counts are
+-- whole FP from 0 to the allowance (600). Anything else is dropped; a hostile or missing
+-- counter is nil, which reads as nothing counted this week.
+function Stash.cleanFpWeek(raw: any): { week: number, counted: { [string]: number } }?
+	if type(raw) ~= "table" or type(raw.week) ~= "number" or raw.week ~= raw.week then
+		return nil
+	end
+	if raw.week ~= math.floor(raw.week) or math.abs(raw.week) > 1e7 then
+		return nil
+	end
+	local counted: { [string]: number } = {}
+	if type(raw.counted) == "table" then
+		local n = 0
+		for key, v in raw.counted do
+			if n < MAX_FACTIONS and type(key) == "string" and #key <= 32 and string.match(key, "^[a-z][a-z0-9_]*$") then
+				local fp = int(v, 0, 600, 0)
+				if fp > 0 then
+					counted[key] = fp
+					n += 1
+				end
+			end
+		end
+	end
+	return { week = raw.week, counted = counted }
+end
 local MAX_QUESTS = 64
 
 -- Faction standing: { [factionId] = { cp, cpTotal, quests = { [questKey] = { progress, claimed } } } }.
@@ -1049,6 +1102,7 @@ function Stash.sanitize(raw: any, itemDb: any, config: any): Profile
 		p.progress = progress
 	end
 	p.skills = Stash.cleanSkills(raw.skills) -- OT-291; an older record has none and gets {}
+	p.fpWeek = Stash.cleanFpWeek(raw.fpWeek) -- OT-510; optional, nil when absent or hostile
 	-- a record from a newer build keeps its version (never lowered)
 	p.version = math.max(Stash.Version, int(raw.version, 0, 1e6, 0))
 	p.hub = { evolution = cleanEvolution(type(raw.hub) == "table" and raw.hub.evolution, config) }
@@ -1311,7 +1365,9 @@ end
 -- Banks knockout rewards (OT-059): coins to the profile, CP to the named faction's standing
 -- (spendable and lifetime, the same as Faction.addCp). CP without a valid faction id is
 -- dropped. Pure; callers clear the raid's pending fields (extract) or the raid itself (recover).
-function Stash.bankPending(p: Profile, coins: number?, cp: number?, factionId: string?)
+-- OT-510: the CP pays through the weekly FP allowance (knockdown FP counts toward the cap);
+-- the coins are paid in full. Returns the CP actually paid.
+function Stash.bankPending(p: Profile, coins: number?, cp: number?, factionId: string?, now: number?): number
 	local c = int(coins, 0, 1e9, 0)
 	local points = int(cp, 0, 1e9, 0)
 	if c > 0 then
@@ -1323,14 +1379,23 @@ function Stash.bankPending(p: Profile, coins: number?, cp: number?, factionId: s
 		and #factionId <= 32
 		and string.match(factionId, "^[a-z][a-z0-9_]*$")
 	then
-		local s = p.factions[factionId]
-		if not s then
-			s = { cp = 0, cpTotal = 0, quests = {} }
-			p.factions[factionId] = s
+		if WeeklyCap then
+			local pay, counts = WeeklyCap.pay(p.fpWeek, factionId, points, now or os.time())
+			p.fpWeek = counts
+			points = pay.paid
 		end
-		s.cp += points
-		s.cpTotal += points
+		if points > 0 then
+			local s = p.factions[factionId]
+			if not s then
+				s = { cp = 0, cpTotal = 0, quests = {} }
+				p.factions[factionId] = s
+			end
+			s.cp += points
+			s.cpTotal += points
+		end
+		return points
 	end
+	return 0
 end
 
 -- An unfinished raid that did not end in death (server crash, shutdown, failed teleport):
@@ -1353,7 +1418,7 @@ function Stash.recover(p: Profile, now: number, cap: number, reason: string?): n
 	Stash.add(p.stash, counts, cap)
 	addGear(p, gear)
 	-- D18: the checkpointed knockout rewards are banked here, once (the raid is cleared below)
-	Stash.bankPending(p, raid.pendingCoins, raid.pendingCp, raid.pendingFaction)
+	Stash.bankPending(p, raid.pendingCoins, raid.pendingCp, raid.pendingFaction, now)
 	p.raid = nil
 	prunePacked(p)
 	p.lastRaid = { mapId = raid.mapId, result = reason or "recovered", value = 0, at = now }
