@@ -16,6 +16,8 @@ local DEFAULT_CONFIG = {
 	TributeRarity = "rare",
 	HoldTheLine = 8,
 	RewardCp = 150,
+	UnlockRank = 4,
+	UnlockFactions = 3,
 }
 
 local function cfg(config: any, key: string): any
@@ -33,7 +35,82 @@ local function evolutionOf(profile: any): any
 			},
 		}
 	end
-	return profile.hub.evolution
+	local e = profile.hub.evolution
+	if type(e.chapters) ~= "table" then
+		e.chapters = { three_fronts = {}, hold_the_line = 0, tribute = false }
+	end
+	if type(e.chapters.three_fronts) ~= "table" then
+		e.chapters.three_fronts = {}
+	end
+	if type(e.chapters.hold_the_line) ~= "number" then
+		e.chapters.hold_the_line = 0
+	end
+	return e
+end
+
+-- Chapter 1 saved required count (D349): a positive whole number, or nil when not saved yet.
+local function savedRequired(e: any): number?
+	local v = e.chapters.three_fronts_required
+	if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge or v < 1 then
+		return nil
+	end
+	return math.floor(v)
+end
+
+-- A map source is a registered map count, a map list, or a config carrying one.
+local function countFrom(source: any): number?
+	if type(source) == "number" then
+		if source ~= source or source == math.huge or source == -math.huge or source < 1 then
+			return nil
+		end
+		return math.floor(source)
+	end
+	if type(source) == "table" then
+		if type(source.MapList) == "table" then
+			return countFrom(source.MapList)
+		end
+		if #source > 0 then
+			return #source
+		end
+	end
+	return nil
+end
+
+-- Players already in chapter 1 get the current registered count saved on first sight.
+-- A saved count is never overwritten, so maps added later cannot raise it.
+local function ensureRequired(e: any, source: any): number?
+	local saved = savedRequired(e)
+	if saved then
+		return saved
+	end
+	if e.state ~= "active" then
+		return nil
+	end
+	local count = countFrom(source)
+	if count then
+		e.chapters.three_fronts_required = count
+		return count
+	end
+	return nil
+end
+
+-- Each distinct map extracted from counts once, including maps added later.
+local function frontsProgress(e: any): number
+	local fronts = e.chapters.three_fronts
+	local count = 0
+	for id, done in fronts do
+		if type(id) == "string" and done == true then
+			count += 1
+		end
+	end
+	return count
+end
+
+local function frontsDone(e: any, required: number?): boolean
+	if e.state == "done" then
+		return true
+	end
+	return required ~= nil and required > 0 and frontsProgress(e) >= required
 end
 
 function Evolution.default(): any
@@ -45,6 +122,105 @@ function Evolution.default(): any
 	}
 end
 
+local function amount(v: any): number
+	if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge or v < 0 then
+		return 0
+	end
+	return v
+end
+
+local function isHiddenFaction(faction: any): boolean
+	return faction.hidden == true or faction.status == "hidden" or faction.id == "fusion"
+end
+
+local function tierOf(faction: any, cpTotal: number): number
+	if type(faction) ~= "table" or type(faction.tiers) ~= "table" then
+		return 1
+	end
+	local tier = 1
+	for i, t in faction.tiers do
+		if type(t) == "table" and type(t.cp) == "number" and cpTotal >= t.cp then
+			tier = i
+		end
+	end
+	return tier
+end
+
+local function lifetimeOf(profile: any, id: string): number
+	if type(profile) ~= "table" or type(profile.factions) ~= "table" then
+		return 0
+	end
+	local standing = profile.factions[id]
+	return if type(standing) == "table" then amount(standing.cpTotal) else 0
+end
+
+local function isAshfallId(id: any): boolean
+	return id == "western" or id == "postapoc"
+end
+
+-- D382/D211: how many visible factions this player's own lifetime FP puts at the unlock
+-- rank. The Ashfall Union (western + postapoc) counts once on its combined lifetime FP;
+-- hidden factions never count.
+function Evolution.qualifyingCount(profile: any, factions: { any }, config: any): number
+	if type(factions) ~= "table" then
+		return 0
+	end
+	local rank = cfg(config, "UnlockRank")
+	local count = 0
+	local ashfallCounted = false
+	local ashfallTotal = lifetimeOf(profile, "western") + lifetimeOf(profile, "postapoc")
+	for _, faction in factions do
+		if type(faction) ~= "table" or isHiddenFaction(faction) then
+			continue
+		end
+		if isAshfallId(faction.id) then
+			if ashfallCounted then
+				continue
+			end
+			ashfallCounted = true
+			if tierOf(faction, ashfallTotal) >= rank then
+				count += 1
+			end
+		elseif tierOf(faction, lifetimeOf(profile, faction.id)) >= rank then
+			count += 1
+		end
+	end
+	return count
+end
+
+function Evolution.unlockReady(profile: any, factions: { any }, config: any): boolean
+	return Evolution.qualifyingCount(profile, factions, config) >= cfg(config, "UnlockFactions")
+end
+
+-- Visible factions this player has not yet put at the unlock rank (Ashfall listed once,
+-- under the first of its ids present).
+function Evolution.missingFactions(profile: any, factions: { any }, config: any): { string }
+	local out = {}
+	if type(factions) ~= "table" then
+		return out
+	end
+	local rank = cfg(config, "UnlockRank")
+	local ashfallCounted = false
+	local ashfallTotal = lifetimeOf(profile, "western") + lifetimeOf(profile, "postapoc")
+	for _, faction in factions do
+		if type(faction) ~= "table" or isHiddenFaction(faction) or type(faction.id) ~= "string" then
+			continue
+		end
+		if isAshfallId(faction.id) then
+			if ashfallCounted then
+				continue
+			end
+			ashfallCounted = true
+			if tierOf(faction, ashfallTotal) < rank then
+				table.insert(out, faction.id)
+			end
+		elseif tierOf(faction, lifetimeOf(profile, faction.id)) < rank then
+			table.insert(out, faction.id)
+		end
+	end
+	return out
+end
+
 function Evolution.minRitualPlayers(config: any, gameId: number): number
 	if gameId == cfg(config, "DevGameId") then
 		return cfg(config, "DevMinRitualPlayers")
@@ -52,15 +228,15 @@ function Evolution.minRitualPlayers(config: any, gameId: number): number
 	return cfg(config, "MinRitualPlayers")
 end
 
-function Evolution.view(profile: any, mapList: { any }, config: any): any
+function Evolution.view(profile: any, mapList: { any }, config: any, factions: { any }?): any
 	local e = evolutionOf(profile)
-	local fronts = e.chapters.three_fronts
-	local complete = 0
-	for _, map in mapList do
-		if fronts[map.id] == true then
-			complete += 1
-		end
+	local required = ensureRequired(e, mapList)
+	if not required then
+		required = ensureRequired(e, config)
 	end
+	local complete = frontsProgress(e)
+	local total = required or countFrom(mapList) or countFrom(config) or 0
+	local frontsCompleteNow = frontsDone(e, if required then required else total)
 	local targetLine = cfg(config, "HoldTheLine")
 	local haveRare = 0
 	local itemDb = config and config.ItemDb
@@ -74,7 +250,12 @@ function Evolution.view(profile: any, mapList: { any }, config: any): any
 	end
 	return {
 		state = e.state,
-		three_fronts = { progress = complete, total = #mapList, done = complete >= #mapList },
+		three_fronts = {
+			progress = if total > 0 then math.min(complete, total) else complete,
+			total = total,
+			required = total,
+			done = frontsCompleteNow,
+		},
 		hold_the_line = {
 			progress = math.min(targetLine, e.chapters.hold_the_line),
 			total = targetLine,
@@ -88,13 +269,19 @@ function Evolution.view(profile: any, mapList: { any }, config: any): any
 			done = e.chapters.tribute == true,
 		},
 		ritualOpen = e.state == "active"
-			and complete >= #mapList
+			and frontsCompleteNow
 			and e.chapters.hold_the_line >= targetLine
 			and e.chapters.tribute == true,
+		ready = if factions then Evolution.unlockReady(profile, factions, config) else nil,
+		qualifying = if factions then Evolution.qualifyingCount(profile, factions, config) else nil,
+		qualifyingNeeded = if factions then cfg(config, "UnlockFactions") else nil,
+		missingFactions = if factions then Evolution.missingFactions(profile, factions, config) else nil,
 	}
 end
 
-function Evolution.start(profile: any, ready: boolean, now: number?): (boolean, string?)
+-- `mapSource` is optional for older callers: a registered map count, a map list, or a
+-- config carrying one. When it is given, the registered count is saved as chapter 1 starts.
+function Evolution.start(profile: any, ready: boolean, now: number?, mapSource: any?): (boolean, string?)
 	local e = evolutionOf(profile)
 	if e.state ~= "locked" then
 		return false, "The Convergence has already begun."
@@ -104,14 +291,19 @@ function Evolution.start(profile: any, ready: boolean, now: number?): (boolean, 
 	end
 	e.state = "active"
 	e.startedAt = now or os.time()
+	local count = countFrom(mapSource)
+	if count then
+		e.chapters.three_fronts_required = count
+	end
 	return true, nil
 end
 
 function Evolution.recordRaid(profile: any, info: any, config: any)
 	local e = evolutionOf(profile)
-	if e.state ~= "active" or info.result ~= "extracted" then
+	if e.state ~= "active" or type(info) ~= "table" or info.result ~= "extracted" then
 		return
 	end
+	ensureRequired(e, config)
 	if type(info.mapId) == "string" then
 		e.chapters.three_fronts[info.mapId] = true
 	end
@@ -129,6 +321,7 @@ function Evolution.tribute(profile: any, itemDb: any, config: any): (boolean, st
 	if e.state ~= "active" then
 		return false, "The Convergence is not active."
 	end
+	ensureRequired(e, config)
 	if e.chapters.tribute then
 		return false, "Tribute has already been paid."
 	end
@@ -174,28 +367,15 @@ function Evolution.tribute(profile: any, itemDb: any, config: any): (boolean, st
 end
 
 local function frontsComplete(e: any, config: any): boolean
-	local fronts = e.chapters.three_fronts
-	if type(fronts) ~= "table" then
+	if type(e.chapters.three_fronts) ~= "table" then
 		return false
 	end
-	local mapList = config and config.MapList
-	if type(mapList) == "table" then
-		for _, map in mapList do
-			if fronts[map.id] ~= true then
-				return false
-			end
-		end
-		return true
+	local required = ensureRequired(e, config)
+	if required then
+		return frontsDone(e, required)
 	end
-	-- Config.MapList was not part of the original shared config. Until the config
-	-- is extended by the hub wiring, the live game has three registered maps.
-	local count = 0
-	for id, complete in fronts do
-		if type(id) == "string" and complete == true then
-			count += 1
-		end
-	end
-	return count >= 3
+	-- No saved count and no map source: keep the original three-map fallback.
+	return frontsProgress(e) >= 3
 end
 
 function Evolution.complete(

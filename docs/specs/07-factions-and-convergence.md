@@ -1,8 +1,8 @@
 # Rifters spec 07: Factions and Convergence
 
-**Status:** Approved provisionally by lead under owner overnight authority (D327) 2026-12-29; owner reviews in the morning
+**Status:** Approved by the owner on 2026-12-30 (D393, Game Bible rev 63)
 **Provisional approval:** 2026-12-29 evening AKST, under the owner's overnight authority (D327). The lead's recommended answer is applied to each open question in [§15](#15-open-questions-with-the-answers-applied). The owner can overturn any of them in the morning. Build listings follow the split in §17.
-**Date:** 2026-12-29 · **Checked against:** Game Bible rev 59, decisions D1 to D351 · **Updated:** 2026-12-30, owner decisions D382 (Game Bible rev 62); the rest of this spec keeps its provisional status
+**Date:** 2026-12-29 · **Checked against:** Game Bible rev 59, decisions D1 to D351 · **Updated:** 2026-12-30, owner decisions D382 (Game Bible rev 62); **Updated:** 2026-12-30, approved by the owner with D387 (Game Bible rev 63, D393)
 **Scope:** The six visible factions and the merged Ashfall Union, slow faction progression, the weekly FP cap of 600 per faction, genre FP multipliers after the cap, faction ranks and rank rewards (better faction loot and gear access, faction-tied gear, rank cosmetics, Credits on rank up), the Convergence requirement, chapters, map rule, ritual and reward, hunted-contract marks, and the rule that boosters never give FP.
 
 *Sources: D20, D29, D34, D41, D52, D59, D75, D110, D120, D132, D136, D137, D141, D145, D164, D167, D179, D181, D204, D208, D209, D210, D211, D218, D239, D240, D244, D256, D257, D258, D288, D292, D297, D300, D313, D323, D327, D333, D339; PR #60 (hunted-contract marks in the raid tracker); PR #70 (Convergence pays the merged Ashfall Union 150 FP once); [spec 05](05-loot-gear-and-economy.md) (provisional); [spec 06](06-combat-raids-and-loss-protection.md) (provisional); [research 09](../research/09-factions-and-fp-pacing.md); [research 17](../research/17-retention-and-live-ops.md); [research 24](../research/24-owner-decisions-consistency-check.md); [`games/extract/docs/convergence.md`](../../games/extract/docs/convergence.md).*
@@ -111,7 +111,8 @@ Faction ranks give **cosmetic rewards** [fixed, D256], especially at rank 4, and
 
 ### 7.3 Ritual with few players
 
-- *Lead decision under owner authority (D350):* the ritual **keeps its two-player minimum** outside Dev. When an eligible player waits alone at the rift pillar, the hub shows **"A Convergence ritual is waiting"**. Players who already finished can keep helping.
+- ~~*Lead decision under owner authority (D350):* the ritual **keeps its two-player minimum** outside Dev. When an eligible player waits alone at the rift pillar, the hub shows **"A Convergence ritual is waiting"**.~~ *(Superseded by D387.)* Players who already finished can keep helping.
+- **Owner decision (D387, 2026-12-30):** a solo eligible player **can do a longer solo Convergence ritual**. *Lead default:* the ritual takes **45 s** with two or more charging players and **90 s** for one player. Progress is kept as a fraction, so a second player joining speeds up the rest. A lone player sees a notice that the ritual works alone and takes longer, not that it needs two players. The merged notice from PR #94 (OT-447) needs a follow-up. The unlock still counts only each player's own FP (D382).
 
 ### 7.4 Reward
 
@@ -207,7 +208,8 @@ Under D327 the lead applied the recommended option (A) to each question. The own
 
 ### Q7. How should the Convergence ritual work when a player is alone?
 
-- A. Keep the two-player minimum and show "A Convergence ritual is waiting" (recommended, applied, D350).
+- ~~A. Keep the two-player minimum and show "A Convergence ritual is waiting" (recommended, applied, D350).~~ *(Superseded.)*
+- **Owner answer (D387):** C. Allow a longer solo ritual; lead default 90 s solo against 45 s with two or more players.
 - B. Let any hub player help, even without finishing earlier chapters.
 - C. Allow a longer solo ritual after waiting.
 
@@ -238,13 +240,13 @@ Each is Size S or M. Posted after this spec under D327, staged by dependency.
 
 | # | Listing | Size | Scope | Depends on | Auto-merge |
 | --- | --- | --- | --- | --- | --- |
-| F1 | Weekly FP cap, part 1: pure weekly allowance rules | M | §3. | Spec 7 provisional | no (economy) |
+| F1 | Weekly FP cap, part 1: pure weekly allowance rules | M | §3. | Spec 7 approved (D393) | no (economy) |
 | F2 | Weekly FP cap, part 2: sales, quests, contracts and knockdown FP | M | §3. | F1 | no (economy, saves) |
 | F3 | Faction panel: FP left this week, reset time and cap preview | S | §3, §13. | F2 | yes (UI only) |
 | F4 | Genre FP multipliers after the weekly cap, behind a flag | M | §4. | F2 | no (economy) |
 | F5 | Faction rank rewards: cosmetics record and rank-up Credits | M | §5. | F1 | no (economy, saves) |
 | F6 | Ashfall Union: one shared quest rotation and combined weekly allowance | M | §6. | F2 | no (economy) |
-| F7 | Convergence unlock: any three visible factions at rank 4 | M | §7.1. | Spec 7 provisional | no (hub) |
+| F7 | Convergence unlock: any three visible factions at rank 4 | M | §7.1. | Spec 7 approved (D393) | no (hub) |
 | F8 | Convergence chapter 1: saved map count, any maps count | S | §7.2. | F7 | no (saves) |
 | F9 | Convergence ritual waiting notice | S | §7.3. | F7 | yes (UI only) |
 | F10 | Faction and Convergence economy simulation | M | §11. | F2, F4, F5 | no (economy) |

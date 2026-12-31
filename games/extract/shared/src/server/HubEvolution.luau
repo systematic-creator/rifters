@@ -31,12 +31,23 @@ local function evolutionConfig(): any
 	return out
 end
 
+-- Pure (D382): whether this player's own FP unlocks the Convergence.
+function HubEvolution.personalReady(profile: any, factions: { any }): boolean
+	return Evolution.unlockReady(profile, factions, evolutionConfig())
+end
+
+local function personalReady(profile: any, factions: { any }, config: any): boolean
+	return Evolution.unlockReady(profile, factions, config)
+end
+
 -- The `evolution` field of the HubState payload (HubServer calls this through its hook).
+-- D382: ready/missing are per player, from that player's own FP only.
 function HubEvolution.view(profile: any): any
-	local view = Evolution.view(profile, MapList, evolutionConfig())
-	local root = workspace:FindFirstChild("HubWorld")
-	view.ready = root ~= nil and root:GetAttribute("ConvergenceReady") == true
-	view.missing = if root then root:GetAttribute("MissingFactions") or "" else ""
+	local config = evolutionConfig()
+	local factions = FactionRegistry.all()
+	local view = Evolution.view(profile, MapList, config, factions)
+	view.ready = personalReady(profile, factions, config)
+	view.missing = table.concat(Evolution.missingFactions(profile, factions, config), ",")
 	return view
 end
 
@@ -226,11 +237,12 @@ local function present(root: Instance): ({ Player }, number)
 	end
 	local result, helpers = {}, 0
 	local config = evolutionConfig()
+	local factions = FactionRegistry.all()
 	for _, player in Players:GetPlayers() do
 		local profile = ProfileStore.get(player)
 		if profile and insideRing(player, ringPart) then
 			local view = Evolution.view(profile, MapList, config)
-			if view.ritualOpen then
+			if view.ritualOpen and personalReady(profile, factions, config) then
 				table.insert(result, player)
 			elseif view.state == "done" then
 				helpers += 1
@@ -294,7 +306,8 @@ function HubEvolution.start()
 		end
 		local ok, err
 		if action == "start" then
-			ok, err = Evolution.start(profile, root:GetAttribute("ConvergenceReady") == true, os.time())
+			ok, err =
+				Evolution.start(profile, personalReady(profile, FactionRegistry.all(), config), os.time(), MapList)
 		else
 			ok, err = Evolution.tribute(profile, ItemDb, config)
 		end
@@ -317,7 +330,6 @@ function HubEvolution.start()
 		while root.Parent do
 			task.wait(0.5)
 			ticks += 1
-			local ready = root:GetAttribute("ConvergenceReady") == true
 			if ticks % 4 == 1 then
 				-- Every 2 s: pillars, and the Evolved ratchet from a finished player present.
 				updatePillars(root)
@@ -331,12 +343,14 @@ function HubEvolution.start()
 					end
 				end
 			end
+			local players, helpers = present(root)
+			local charging = HubEvolution.chargeCount(#players, helpers)
+			-- D382: the ritual runs while at least one player in the ring personally qualifies.
+			local ready = #players > 0
 			local ring = beacon:FindFirstChild("RitualRing")
 			if ring and ring:IsA("BasePart") then
 				ring.Transparency = if ready then 0.3 else 1
 			end
-			local players, helpers = present(root)
-			local charging = HubEvolution.chargeCount(#players, helpers)
 			root:SetAttribute("RitualPlayers", charging)
 			local progress = math.round(state.progress * 50) / 50
 			if progress ~= lastProgress then
@@ -377,7 +391,8 @@ function HubEvolution.start()
 				root:SetAttribute("RitualProgress", 1)
 				for _, player in players do
 					local profile = ProfileStore.get(player)
-					if profile then
+					-- D382 lead default: check the player's own FP again before the reward.
+					if profile and personalReady(profile, FactionRegistry.all(), config) then
 						local ok, rewards =
 							Evolution.complete(profile, ItemDb, math.random, config, FactionRegistry.all(), os.time())
 						if ok then

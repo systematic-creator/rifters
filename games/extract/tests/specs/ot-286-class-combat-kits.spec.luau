@@ -207,7 +207,8 @@ return function(_ExtractTestCtx)
 		for _ in src:gmatch(":FireServer%(") do
 			fires += 1
 		end
-		eq(fires, 2, "two requests in all")
+		-- OT-486 adds the one Vanish swap request (SetVanishSlot, the slot only)
+		eq(fires, 3, "three requests in all")
 		check(src:find("Nav.active()", 1, true) ~= nil, "binds step aside in panels")
 		check(src:find("MobileControls.manage(", 1, true) ~= nil, "touch buttons are placed by MobileControls")
 		check(src:find("High.Value + 50", 1, true) ~= nil, "the RB layer sits below Nav's B (High + 100)")

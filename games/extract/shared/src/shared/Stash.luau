@@ -22,6 +22,53 @@ if script ~= nil then
 	end)
 	LastDrop = if ok then mod else nil
 end
+-- OT-510 weekly FP allowance (FactionWeeklyCap). Roblox requires it; a stub loader (tests
+-- that supply only some modules) or a tool gets the same file loaded offline. Only a loader
+-- with neither pays knockout FP uncapped.
+local WeeklyCap: any = nil
+do
+	local function usable(mod: any): boolean
+		return type(mod) == "table" and type(mod.pay) == "function"
+	end
+	if script ~= nil then
+		local ok, mod = pcall(function(): any
+			return require(script.Parent.FactionWeeklyCap)
+		end)
+		WeeklyCap = if ok and usable(mod) then mod else nil
+	end
+	if WeeklyCap == nil then
+		local ok, mod = pcall(function(): any
+			local luneRequire: any = require
+			local path = "games/extract/shared/src/shared/FactionWeeklyCap.luau"
+			return luneRequire("@lune/luau").load(luneRequire("@lune/fs").readFile(path), { debugName = path })()
+		end)
+		WeeklyCap = if ok and usable(mod) then mod else nil
+	end
+end
+
+-- OT-482 skill curve (SkillLevels, D343). Loaded like FactionWeeklyCap: Roblox requires it,
+-- an offline loader reads the same file. A loader with neither leaves skill XP as it is and
+-- writes no curve version, so the record still converts on its next real load.
+local SkillCurve: any = nil
+do
+	local function usable(mod: any): boolean
+		return type(mod) == "table" and type(mod.migrateSkills) == "function" and type(mod.CurveVersion) == "number"
+	end
+	if script ~= nil then
+		local ok, mod = pcall(function(): any
+			return require(script.Parent.SkillLevels)
+		end)
+		SkillCurve = if ok and usable(mod) then mod else nil
+	end
+	if SkillCurve == nil then
+		local ok, mod = pcall(function(): any
+			local luneRequire: any = require
+			local path = "games/extract/shared/src/shared/SkillLevels.luau"
+			return luneRequire("@lune/luau").load(luneRequire("@lune/fs").readFile(path), { debugName = path })()
+		end)
+		SkillCurve = if ok and usable(mod) then mod else nil
+	end
+end
 
 -- As with LevelCurve, old standalone loaders only supply the v5 dependencies.
 local GearSlots = if script == nil or (type(script.Parent) == "table" and not script.Parent.GearSlots)
@@ -110,6 +157,14 @@ export type Profile = {
 	-- skill XP, { [skillId] = xp } (SkillLevels.luau, OT-291); levels and unlocks are derived.
 	-- Optional in the format: a record without it loads with {} (no version bump).
 	skills: { [string]: number },
+	-- OT-482: the skill curve `skills` is stored on (SkillLevels.CurveVersion). A record
+	-- without it is on the original cap-50 curve and is converted once on load, keeping each
+	-- skill's level and progress; a newer value is kept and never lowered.
+	skillCurve: number?,
+	-- OT-510: the weekly FP counter (spec 07 section 3), { week, counted = { [key] = FP } }.
+	-- Optional: a record without it loads with none (no version bump). Written in the same
+	-- record as the FP it counts.
+	fpWeek: { week: number, counted: { [string]: number } }?,
 }
 
 local Stash = {}
@@ -169,6 +224,7 @@ function Stash.defaultProfile(config: any): Profile
 		quests = Stash.emptyQuests(),
 		lastDrop = {},
 		skills = {},
+		skillCurve = if SkillCurve then SkillCurve.CurveVersion else nil, -- new profiles start on it
 		hub = {
 			evolution = {
 				state = "locked",
@@ -185,6 +241,30 @@ local function int(v: any, min: number, max: number, default: number): number
 		return default
 	end
 	return math.clamp(math.floor(v), min, max)
+end
+
+-- OT-482: the skill curve a record is on. Missing or malformed is the original cap-50 curve
+-- (0); a whole number at or above 1 is kept as it is.
+function Stash.skillCurveOf(raw: any): number
+	if type(raw) ~= "number" or raw ~= raw or raw < 1 or raw ~= math.floor(raw) or raw >= 2 ^ 31 then
+		return 0
+	end
+	return raw
+end
+
+-- Cleaned skills and the curve they are now on. A record already on this curve or a newer
+-- one is returned as it is (never converted twice, never lowered). Without SkillLevels (a
+-- stub loader) nothing changes and the curve stays unset, so the next real load converts.
+function Stash.convertSkills(skills: { [string]: number }, rawCurve: any): ({ [string]: number }, number?)
+	local curve = Stash.skillCurveOf(rawCurve)
+	if SkillCurve == nil then
+		return skills, if curve > 0 then curve else nil
+	end
+	if curve >= SkillCurve.CurveVersion then
+		return skills, curve
+	end
+	local converted, version = SkillCurve.migrateSkills(skills, nil)
+	return converted, version
 end
 
 -- The skills block (OT-291): { [skillId] = xp }. Kept dependency-free: any well-formed id is
@@ -235,6 +315,32 @@ local function cleanCounts(raw: any, itemDb: any, cap: number): Counts
 end
 
 local MAX_FACTIONS = 32
+
+-- OT-510: the weekly FP counter. Keys are faction ids or the shared "ashfall" key; counts are
+-- whole FP from 0 to the allowance (600). Anything else is dropped; a hostile or missing
+-- counter is nil, which reads as nothing counted this week.
+function Stash.cleanFpWeek(raw: any): { week: number, counted: { [string]: number } }?
+	if type(raw) ~= "table" or type(raw.week) ~= "number" or raw.week ~= raw.week then
+		return nil
+	end
+	if raw.week ~= math.floor(raw.week) or math.abs(raw.week) > 1e7 then
+		return nil
+	end
+	local counted: { [string]: number } = {}
+	if type(raw.counted) == "table" then
+		local n = 0
+		for key, v in raw.counted do
+			if n < MAX_FACTIONS and type(key) == "string" and #key <= 32 and string.match(key, "^[a-z][a-z0-9_]*$") then
+				local fp = int(v, 0, 600, 0)
+				if fp > 0 then
+					counted[key] = fp
+					n += 1
+				end
+			end
+		end
+	end
+	return { week = raw.week, counted = counted }
+end
 local MAX_QUESTS = 64
 
 -- Faction standing: { [factionId] = { cp, cpTotal, quests = { [questKey] = { progress, claimed } } } }.
@@ -300,24 +406,41 @@ local function cleanEvolution(raw: any, config: any): any
 	if type(chapters) ~= "table" then
 		return out
 	end
+	-- With a map list, only registered maps keep progress. ProfileStore loads with the
+	-- base Config (no MapList), so without one every well-formed map id is kept: a map
+	-- registered after the save was written must not lose its progress on load.
+	local hasMapList = type(config.MapList) == "table"
 	local allowed: { [string]: boolean } = {}
-	if type(config.MapList) == "table" then
+	if hasMapList then
 		for _, map in config.MapList do
 			if type(map) == "table" and type(map.id) == "string" then
 				allowed[map.id] = true
 			end
 		end
-	else
-		for _, id in { "slasher_town", "forest_cabin", "dust_creek" } do
-			allowed[id] = true
-		end
 	end
 	if type(chapters.three_fronts) == "table" then
 		for id, value in chapters.three_fronts do
-			if type(id) == "string" and allowed[id] and value == true then
-				out.chapters.three_fronts[id] = true
+			if type(id) == "string" and value == true then
+				local keep = if hasMapList
+					then allowed[id] == true
+					else #id <= 32 and string.match(id, "^[a-z][a-z0-9_]*$") ~= nil
+				if keep then
+					out.chapters.three_fronts[id] = true
+				end
 			end
 		end
+	end
+	-- The saved chapter 1 required count (D349) is optional: older saves have none, and
+	-- a rejoining player's count must not rise when new maps are registered.
+	local required = chapters.three_fronts_required
+	if
+		type(required) == "number"
+		and required == required
+		and required ~= math.huge
+		and required ~= -math.huge
+		and required >= 1
+	then
+		out.chapters.three_fronts_required = math.floor(required)
 	end
 	out.chapters.hold_the_line = int(chapters.hold_the_line, 0, 8, 0)
 	out.chapters.tribute = chapters.tribute == true
@@ -1049,6 +1172,9 @@ function Stash.sanitize(raw: any, itemDb: any, config: any): Profile
 		p.progress = progress
 	end
 	p.skills = Stash.cleanSkills(raw.skills) -- OT-291; an older record has none and gets {}
+	-- OT-482: convert cleaned skills once to the D343 curve and record the curve with them
+	p.skills, p.skillCurve = Stash.convertSkills(p.skills, raw.skillCurve)
+	p.fpWeek = Stash.cleanFpWeek(raw.fpWeek) -- OT-510; optional, nil when absent or hostile
 	-- a record from a newer build keeps its version (never lowered)
 	p.version = math.max(Stash.Version, int(raw.version, 0, 1e6, 0))
 	p.hub = { evolution = cleanEvolution(type(raw.hub) == "table" and raw.hub.evolution, config) }
@@ -1311,7 +1437,9 @@ end
 -- Banks knockout rewards (OT-059): coins to the profile, CP to the named faction's standing
 -- (spendable and lifetime, the same as Faction.addCp). CP without a valid faction id is
 -- dropped. Pure; callers clear the raid's pending fields (extract) or the raid itself (recover).
-function Stash.bankPending(p: Profile, coins: number?, cp: number?, factionId: string?)
+-- OT-510: the CP pays through the weekly FP allowance (knockdown FP counts toward the cap);
+-- the coins are paid in full. Returns the CP actually paid.
+function Stash.bankPending(p: Profile, coins: number?, cp: number?, factionId: string?, now: number?): number
 	local c = int(coins, 0, 1e9, 0)
 	local points = int(cp, 0, 1e9, 0)
 	if c > 0 then
@@ -1323,14 +1451,23 @@ function Stash.bankPending(p: Profile, coins: number?, cp: number?, factionId: s
 		and #factionId <= 32
 		and string.match(factionId, "^[a-z][a-z0-9_]*$")
 	then
-		local s = p.factions[factionId]
-		if not s then
-			s = { cp = 0, cpTotal = 0, quests = {} }
-			p.factions[factionId] = s
+		if WeeklyCap then
+			local pay, counts = WeeklyCap.pay(p.fpWeek, factionId, points, now or os.time())
+			p.fpWeek = counts
+			points = pay.paid
 		end
-		s.cp += points
-		s.cpTotal += points
+		if points > 0 then
+			local s = p.factions[factionId]
+			if not s then
+				s = { cp = 0, cpTotal = 0, quests = {} }
+				p.factions[factionId] = s
+			end
+			s.cp += points
+			s.cpTotal += points
+		end
+		return points
 	end
+	return 0
 end
 
 -- An unfinished raid that did not end in death (server crash, shutdown, failed teleport):
@@ -1353,7 +1490,7 @@ function Stash.recover(p: Profile, now: number, cap: number, reason: string?): n
 	Stash.add(p.stash, counts, cap)
 	addGear(p, gear)
 	-- D18: the checkpointed knockout rewards are banked here, once (the raid is cleared below)
-	Stash.bankPending(p, raid.pendingCoins, raid.pendingCp, raid.pendingFaction)
+	Stash.bankPending(p, raid.pendingCoins, raid.pendingCp, raid.pendingFaction, now)
 	p.raid = nil
 	prunePacked(p)
 	p.lastRaid = { mapId = raid.mapId, result = reason or "recovered", value = 0, at = now }

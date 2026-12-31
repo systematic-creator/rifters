@@ -69,6 +69,7 @@ The test `every client -> server remote is handled, and every handler validates 
 | `UseSkill` | `slot: number` | New (OT-286) | `RemoteArgs.integer(1..4)` + `bad_args` | raider alive in the raid, slot open at their level and filled by their kit, off cooldown (`ClassKits`). Effects use fixed numbers; strikes hit mobs only | the raid phase (deploying counts as alive); `ClassSkills` cannot see `RaidManager`'s phase |
 | `Crouch` | `on: boolean` | New (OT-293) | `RemoteArgs.boolean` + `bad_args` | `Stealth.setCrouch`: raider alive in the raid (`Movement.active`). Crouch only lowers the server-set WalkSpeed (`Movement.setCrouch`, sprint off), so the speed check sees it; noise and sight factors are fixed (`StealthRules`) | the raid phase (deploying counts as alive), as for `Dodge` |
 | `Vanish` | none | New (OT-293) | `RemoteArgs.none` + `bad_args` | `Stealth.vanish`: raider alive in the raid, off the 30 s cooldown (`StealthRules`). No movement: vanish only hides the raider from enemy sight for 2.5 s and breaks chases briefly | the raid phase, as for `Dodge` |
+| `SetVanishSlot` | `slot: number` | New (OT-486) | `RemoteArgs.integer(0..3)` + `bad_args`, 0.5 s rate limit | `ClassSkills.setVanishSlot`: 1 to 3 places Vanish in that active slot in place of the signature skill, 0 swaps it back out. No effect and no cooldown change: each slot's running cooldown is republished as it is | none (a placement, not an action; works in any phase) |
 
 ## Wrong place or phase
 

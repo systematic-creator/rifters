@@ -24,7 +24,7 @@ Design for mobs (owner request t28u, decision D30): weaker enemies that spawn in
 | Anti-farm | Per-player loot-kill cap per raid, diminishing drop chance, a value cap, no drops for a kill within 10 s of spawning, a finite spawn budget, weapon wear on every hit, one drop roll per mob. |
 | Kill credit | The server credits damage from `Melee.swing`; the top damage dealer still alive in the raid owns the kill, and its drop for 10 s. Mob kills do not count for faction `drive_off` quests. |
 | Killers | Killers ignore mobs and mobs ignore killers. Mobs are quiet by default; only a mob's data-defined alert noise (rare, capped) is heard. The player's own swings already make noise, which is the natural cost of fighting. |
-| Players | Mobs can never reduce a player below 15 health: only killers and hazards kill. There is no "downed" state in this game, so the floor stands in for it. |
+| Players | ~~Mobs can never reduce a player below 15 health: only killers and hazards kill.~~ *(Superseded by D384, rev 63: mobs and elites can kill players everywhere.)* |
 | Slasher Town | **Gremlins** (small fast pack that snatches an item and runs) and the **Hollowed Townsfolk** (slow, muttering, grab and stagger). |
 | Forest Cabin | **Thornlings** (stump-still ambushers that dart in and out) and **Glimmers** (drifting lights that drain flashlight battery). |
 | Dust Creek | **Prospector Husks** (mine guards with a slow, heavy swing and knockback) and **Dust Coyotes** (a pair that circles, then darts in). |
@@ -376,7 +376,7 @@ The baseline never saw a mob on Slasher Town (20 of 30 raids) or Dust Creek (26 
 
 ## 13. Owner decisions needed
 
-**Confirmed by the owner (D143, Dec 16):** mobs do not count for quests at launch (no FP from mob kills); only Gremlins and Hollowed attract killers, rarely; mobs never take a player below 15 health; mob loot is capped at 150 Credits a raid per player.
+**Confirmed by the owner (D143, Dec 16):** mobs do not count for quests at launch (no FP from mob kills); only Gremlins and Hollowed attract killers, rarely; ~~mobs never take a player below 15 health~~ (floor superseded by D384); mob loot is capped at 150 Credits a raid per player.
 
 1. **Name of the "wandering insane":** this document recommends "Hollowed Townsfolk" (cursed, vacant townsfolk), so the game never calls anyone "insane". Confirm or give another name.
 2. **Do mobs count for quests?** Design says no (no FP from mob kills). A later `kill_mobs` faction quest kind is possible, with the anti-farm caps.

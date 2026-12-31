@@ -15,7 +15,19 @@ local function realm(genre: string): number?
 	end
 	return nil
 end
--- Display only, classes.md sections 2 and 7. Kits still use both Rust Lands ids.
+-- D266 (spec 04 section 13): each class is explained by a plain role and its skills; the stat
+-- summary is advanced and hidden until the player turns it on. Display only.
+local roles: { [string]: string } = {
+	lamplighter = "Steady and hard to drop. Lights the way and keeps creatures busy.",
+	sexton = "Up close and tough. Clears the way with a spade and a bell.",
+	drover = "Sturdy and fast on the trail. Shoves through and keeps going.",
+	prospector = "Careful and well equipped. Finds the good stuff and hits from range.",
+	scrapper = "A brawler who builds. Hits hard up close and patches gear.",
+	wayfarer = "Quick and far-sighted. Strikes from range and moves on.",
+	knight = "Holds the line. Shields the squad and stands firm.",
+	runecaller = "Calls on runes from a distance. Strong magic, fragile up close.",
+}
+-- Advanced stat summaries (classes.md sections 2 and 7). Kits still use both Rust Lands ids.
 local preview: { [string]: string } = {
 	lamplighter = "+3 per level · Defense good · Ranged bad",
 	sexton = "+2 per level · Melee good · Magic poor",
@@ -41,6 +53,47 @@ function Panel.rows(index: number): { string }
 	end
 	return rows
 end
+-- Pure: the class explanation. The plain role and the base always; the stat summary only
+-- when the advanced toggle is on.
+function Panel.explain(id: string, showStats: boolean): string
+	local kit = Kits.forClass(id)
+	local lines = { roles[id] or kit.name }
+	if showStats and preview[id] then
+		table.insert(lines, preview[id])
+	end
+	table.insert(lines, "Base: " .. (bases[kit.genre] or ""))
+	return table.concat(lines, "\n")
+end
+
+-- The advanced toggle, remembered per player: kept on the local player for the session, so
+-- every reopen of the class pick shows stats the way the player left them.
+Panel.StatsAttribute = "ClassPickStats"
+function Panel.statsShown(player: any): boolean
+	if type(player) ~= "table" and typeof(player) ~= "Instance" then
+		return false
+	end
+	return player:GetAttribute(Panel.StatsAttribute) == true
+end
+function Panel.toggleLabel(showStats: boolean): string
+	return if showStats then "Stats: On" else "Stats: Off"
+end
+
+-- D267 fallback until skill animations exist: a text glyph for the skill's effect, its name,
+-- description and cooldown. No asset ids.
+-- Glyphs from the same shape set the HUD already shows (▲ ▼ ◆), so they render on every device.
+local glyphs: { [string]: string } = { strike = "▲", heal = "+", stamina = "»", decoy = "◎" }
+function Panel.skillGlyph(skill: any): string
+	local kind = if type(skill) == "table" and type(skill.effect) == "table" then skill.effect.kind else nil
+	return glyphs[kind] or "◆"
+end
+function Panel.skillPreview(skill: any): string
+	if type(skill) ~= "table" or type(skill.name) ~= "string" then
+		return ""
+	end
+	local cooldown = if type(skill.cooldown) == "number" then math.max(0, math.floor(skill.cooldown)) else 0
+	return `{Panel.skillGlyph(skill)}  {skill.name}   ·   Cooldown {cooldown} s\n{skill.description or ""}`
+end
+
 function Panel.tap(index: number, selected: string?, id: string): (string?, boolean)
 	if not table.find(Panel.rows(index), id) then
 		return nil, false
@@ -72,6 +125,9 @@ function Panel.mount(gui: Instance, remote: RemoteEvent, gateFor: (string) -> In
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 	})
 	local content = Ui.make("Frame", { Parent = scroll, BackgroundTransparency = 1 })
+	-- Rows: title, Realm tabs, locked note, class cards, explanation, the three skills, the
+	-- skill preview, the stats toggle and Back.
+	local HEIGHT = 488
 	local zoom = Ui.make("UIScale", { Parent = content })
 	local function place()
 		local w, h = Device.screen()
@@ -83,8 +139,8 @@ function Panel.mount(gui: Instance, remote: RemoteEvent, gateFor: (string) -> In
 		-- Counter small HUD scales so a 46-unit button stays at least 44 physical pixels.
 		local factor = math.max(1, 44 / (46 * Device.hudScale))
 		zoom.Scale = factor
-		content.Size = UDim2.new(1 / factor, -6, 0, 320)
-		scroll.CanvasSize = UDim2.fromOffset(0, math.ceil(320 * factor))
+		content.Size = UDim2.new(1 / factor, -6, 0, HEIGHT)
+		scroll.CanvasSize = UDim2.fromOffset(0, math.ceil(HEIGHT * factor))
 	end
 	place()
 	Device.onChange(place)
@@ -99,15 +155,20 @@ function Panel.mount(gui: Instance, remote: RemoteEvent, gateFor: (string) -> In
 	label("Choose a class to raid   ·   LB / RB   Realm", 0, 24)
 	label("Locked: Cartoon and Neon Spire (Sci-Fi / Cyberpunk)\nOpens with its map", 76, 38)
 	local details = label("", 216, 52)
+	local skillPreview = label("", 322, 64)
+	local skillButtons: { TextButton } = {}
+	local skillShown = 0
 	local index = 1
 	local selected: string? = nil
 	local pending = false
 	local tabs: { TextButton } = {}
+	local statsButton: TextButton? = nil
 	local buttons: { TextButton } = {}
 	local function close()
 		actions:UnbindAction(key)
 		panel.Visible = false
 		selected = nil
+		skillShown = 0
 		pending = false
 	end
 	local function render()
@@ -124,8 +185,26 @@ function Panel.mount(gui: Instance, remote: RemoteEvent, gateFor: (string) -> In
 		end
 		local choice = selected
 		details.Text = if choice
-			then preview[choice] .. "\nBase: " .. bases[Kits.forClass(choice).genre]
+			then Panel.explain(choice, Panel.statsShown(me))
 			else "Select a class to preview it. Select again to confirm."
+		local skills = if choice then Kits.forClass(choice).skills else {}
+		for i, b in skillButtons do
+			local skill = skills[i]
+			b.Visible = skill ~= nil
+			if skill then
+				b.Text = Panel.skillGlyph(skill) .. " " .. skill.name
+			end
+		end
+		if skillShown > #skills then
+			skillShown = 0
+		end
+		skillPreview.Text = if skillShown > 0
+			then Panel.skillPreview(skills[skillShown])
+			elseif choice then "Tap a skill to see what it does. On a controller, move to it."
+			else ""
+		if statsButton then
+			statsButton.Text = Panel.toggleLabel(Panel.statsShown(me))
+		end
 	end
 	local function switch(i: number)
 		if pending then
@@ -133,6 +212,7 @@ function Panel.mount(gui: Instance, remote: RemoteEvent, gateFor: (string) -> In
 		end
 		index = (i - 1) % #genres + 1
 		selected = nil
+		skillShown = 0
 		render()
 		Nav.refocus(key)
 	end
@@ -156,6 +236,9 @@ function Panel.mount(gui: Instance, remote: RemoteEvent, gateFor: (string) -> In
 				return
 			end
 			local pick, confirmed = Panel.tap(index, selected, id)
+			if pick ~= selected then
+				skillShown = 0
+			end
 			selected = pick
 			render()
 			if confirmed then
@@ -165,7 +248,29 @@ function Panel.mount(gui: Instance, remote: RemoteEvent, gateFor: (string) -> In
 			end
 		end)
 	end
-	button(1, 1, 270, "Back   ·   B", function()
+	-- D267 fallback: tap a skill (phone), move to it (controller) or hover it (PC) to see its preview.
+	for i = 1, 3 do
+		local b = button(i, 3, 272, "", function()
+			skillShown = i
+			render()
+		end)
+		b.Visible = false
+		local function inspect()
+			if skillShown ~= i then
+				skillShown = i
+				render()
+			end
+		end
+		b.SelectionGained:Connect(inspect) -- Xbox: focus shows the preview
+		b.MouseEnter:Connect(inspect) -- PC: hovering shows it
+		skillButtons[i] = b
+	end
+	-- D266: stats stay hidden until this toggle is on; the choice is remembered on the player.
+	statsButton = button(1, 1, 390, Panel.toggleLabel(Panel.statsShown(me)), function()
+		me:SetAttribute(Panel.StatsAttribute, not Panel.statsShown(me))
+		render()
+	end)
+	button(1, 1, 440, "Back   ·   B", function()
 		Nav.close(key)
 		close()
 	end)

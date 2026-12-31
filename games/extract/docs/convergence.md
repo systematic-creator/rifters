@@ -15,7 +15,7 @@
 
 - In Hub V2 the ritual moves into the rift pillar and the Beacon retires (hub D4). References to the Beacon below describe the island hub that is still live.
 - The merged Ashfall Union counts as one faction and receives 150 FP once (D132, D136).
-- The ritual keeps its two-player minimum in the live game; a waiting notice should tell a lone player what is missing.
+- ~~The ritual keeps its two-player minimum in the live game; a waiting notice should tell a lone player what is missing.~~ *(Superseded by D387, rev 63: a solo eligible player can do a longer solo ritual; lead default 90 s solo, 45 s with two or more players.)*
 - **Open owner questions:** which factions the unlock requires, and whether an active player's required maps grow when a map is added. The rules below stay as they are until then. *(Resolved 2026-12-29, D211 and D258.)*
 
 ## 1. The Convergence quest

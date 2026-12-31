@@ -68,7 +68,11 @@ return function(_ExtractTestCtx)
 		eq(mobs.OwnerReserveSeconds, 10, "the credited player has the drop for 10 s")
 		eq(mobs.FarmFlagKills, 25, "more than 25 kills raises the mob_farm flag")
 		eq(mobs.NoDropIfKilledWithin, 10, "no drop for a kill within 10 s of spawning")
-		eq(mobs.PlayerHealthFloor, 15, "mobs never take a player below 15 health (D143)")
+		local raid = fs.readFile(GAME .. "/shared/src/server/RaidManager.luau")
+		check(
+			string.find(raid, "Config.Mobs.PlayerHealthFloor", 1, true) == nil,
+			"mob hits are no longer clamped to a health floor (OT-553, D384)"
+		)
 	end)
 
 	test("ot-230: the value cap trims the last drop to 150 and then nothing drops", function()

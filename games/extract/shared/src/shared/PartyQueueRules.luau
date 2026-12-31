@@ -13,6 +13,14 @@
 --     together (oldest first, never above the cap); a pack that fills launches, and after
 --     LaunchNowSeconds the leader may launch with whoever is in the pack.
 --   * Invites expire after InviteSeconds; a player who leaves the server leaves cleanly.
+--
+-- Variant queues (spec 08 section 14; D263, D273, D294, D355): normal and variant versions
+-- of a map have separate queues, so the queue key carries the map, the variant and the mode.
+-- A partly filled queue never launches on its own: it launches only on Launch Now, or when
+-- full. A variant queue that has waited MergeOfferSeconds offers to merge into the normal
+-- queue of the same map; the merge runs only when the leader chooses it, marks the party as
+-- merged, and still launches only on Launch Now. queueCounts reports how many players wait
+-- in each queue for the queue screens.
 
 local Rules = {}
 
@@ -22,6 +30,8 @@ Rules.ModeNames = { solo = "Solo", duos = "Duos", party = "Party" } :: { [string
 Rules.MaxParty = 4
 Rules.InviteSeconds = 30
 Rules.LaunchNowSeconds = 18 -- D178: 15 to 20 s, then Launch Now
+Rules.MergeOfferSeconds = 90 -- D355: a variant queue offers to merge after 90 s
+Rules.Variants = { "normal", "variant" }
 Rules.Actions = {
 	"invite",
 	"accept",
@@ -44,6 +54,8 @@ export type Party = {
 	mode: string,
 	fill: boolean,
 	mapId: string?,
+	variant: string, -- "normal" or "variant"; the two never share a queue (D273)
+	merged: boolean?, -- true once a variant party chose to merge into the normal queue (D294)
 	invites: { [number]: number }, -- invited UserId -> expires at
 	queuedAt: number?, -- set while waiting in the fill queue
 }
@@ -166,6 +178,7 @@ function Rules.ensure(book: Book, uid: number): Party
 		mode = "solo",
 		fill = false,
 		mapId = nil,
+		variant = "normal",
 		invites = {},
 		queuedAt = nil,
 	}
@@ -342,6 +355,34 @@ function Rules.pickMap(book: Book, uid: number, mapId: string, isOpen: (string) 
 	return true, nil
 end
 
+-- The map version a party queues for: "normal" or "variant" (D273). Anything else a caller
+-- may have stored counts as normal, so the two queues can never mix by accident.
+local function variantOf(party: Party): string
+	return if party.variant == "variant" then "variant" else "normal"
+end
+
+-- One queue's key: the map, the variant and the mode. Normal and variant versions of a map
+-- never share a queue (D273), and neither do different modes.
+function Rules.queueKey(mapId: string?, variant: string, mode: string): string
+	return `{mapId or ""}|{variant}|{mode}`
+end
+
+-- Leader-only, like the map pick: chooses the normal or variant version of the picked map.
+-- Changing it clears Ready, leaves the fill queue and drops any earlier merge mark.
+function Rules.setVariant(book: Book, uid: number, variant: string): (boolean, string?)
+	local party, err = isLeader(book, uid)
+	if not party then
+		return false, err
+	end
+	if not table.find(Rules.Variants, variant) then
+		return false, "Unknown variant."
+	end
+	party.variant = variant
+	party.merged = nil
+	reset(party)
+	return true, nil
+end
+
 function Rules.setReady(book: Book, uid: number, on: boolean): (boolean, string?)
 	local party = Rules.partyFor(book, uid)
 	if not party then
@@ -385,8 +426,8 @@ end
 
 export type Pack = { key: string, parties: { Party }, size: number, cap: number, since: number }
 
--- The fill queue packed into groups: parties waiting with the same map and mode, oldest first,
--- each placed in the first pack it fits (never above the cap).
+-- The fill queue packed into groups: parties waiting in the same queue (map, variant and
+-- mode), oldest first, each placed in the first pack it fits (never above the cap).
 function Rules.packs(book: Book, capOf: (Party) -> number): { Pack }
 	local waiting: { Party } = {}
 	for _, p in book.parties do
@@ -399,7 +440,7 @@ function Rules.packs(book: Book, capOf: (Party) -> number): { Pack }
 	end)
 	local out: { Pack } = {}
 	for _, p in waiting do
-		local key = `{p.mapId}|{p.mode}`
+		local key = Rules.queueKey(p.mapId, variantOf(p), p.mode)
 		local cap = capOf(p)
 		local placed = false
 		for _, pack in out do
@@ -470,6 +511,92 @@ function Rules.launchNowIn(party: Party, now: number): number?
 		return nil
 	end
 	return math.max(0, Rules.LaunchNowSeconds - (now - party.queuedAt))
+end
+
+-- Seconds until a queued variant party is offered a merge into the normal queue of the same
+-- map (0 = offered now), or nil when no offer can come: a normal party, a party that already
+-- merged, or one that is not waiting in the fill queue (D355).
+function Rules.mergeOfferIn(party: Party, now: number): number?
+	if variantOf(party) ~= "variant" or party.merged or party.queuedAt == nil then
+		return nil
+	end
+	return math.max(0, Rules.MergeOfferSeconds - (now - party.queuedAt))
+end
+
+-- Merge by choice only (D294, D355): the leader of a variant party that has waited
+-- MergeOfferSeconds moves their party into the normal queue of the same map and mode. The
+-- party keeps its place in line and its Ready state, is marked merged so the screens can
+-- show the merge happened, and still launches only on Launch Now (or when the pack fills).
+-- Nothing merges on its own: tick never calls this.
+function Rules.mergeIntoNormal(book: Book, uid: number, now: number): (boolean, string?)
+	local party, err = isLeader(book, uid)
+	if not party then
+		return false, err
+	end
+	if variantOf(party) ~= "variant" then
+		return false, "This party is already in the normal queue."
+	end
+	if party.queuedAt == nil then
+		return false, "Not in the fill queue."
+	end
+	local wait = Rules.mergeOfferIn(party, now)
+	if wait ~= nil and wait > 0 then
+		return false, `Merge offer in {math.ceil(wait)} s.`
+	end
+	party.variant = "normal"
+	party.merged = true
+	return true, nil
+end
+
+export type QueueCount = {
+	key: string,
+	mapId: string?,
+	variant: string,
+	mode: string,
+	waiting: number, -- players waiting in this queue
+	parties: number, -- parties waiting in this queue
+	cap: number, -- seats a full pack in this queue takes
+	since: number, -- when the longest-waiting party in this queue queued
+}
+
+-- How many players wait in each queue, for the queue screens (D294): one row per queue key
+-- (map, variant and mode) that has anyone waiting, longest-waiting queue first is not
+-- promised; rows come sorted by key so every screen shows the same order.
+function Rules.queueCounts(book: Book, capOf: (Party) -> number): { QueueCount }
+	local byKey: { [string]: QueueCount } = {}
+	for _, p in book.parties do
+		if p.queuedAt ~= nil then
+			local variant = variantOf(p)
+			local key = Rules.queueKey(p.mapId, variant, p.mode)
+			local row = byKey[key]
+			if row == nil then
+				row = {
+					key = key,
+					mapId = p.mapId,
+					variant = variant,
+					mode = p.mode,
+					waiting = 0,
+					parties = 0,
+					cap = capOf(p),
+					since = p.queuedAt,
+				}
+				byKey[key] = row
+			end
+			row.waiting += #p.members
+			row.parties += 1
+			if p.queuedAt < row.since then
+				row.since = p.queuedAt
+			end
+		end
+	end
+	local out: { QueueCount } = {}
+	for _, row in byKey do
+		table.insert(out, row)
+	end
+	table.sort(out, function(a, b)
+		return a.key < b.key
+	end)
+	return out
 end
 
 -- Launch Now: the leader of a queued party, once LaunchNowSeconds have passed, takes their
@@ -592,6 +719,10 @@ function Rules.view(book: Book, uid: number, now: number, capOf: (Party) -> numb
 		state = Rules.launchState(party, capOf(party)),
 		filling = if pack then pack.size else nil,
 		launchNowIn = Rules.launchNowIn(party, now),
+		variant = variantOf(party),
+		merged = party.merged == true,
+		mergeOfferIn = Rules.mergeOfferIn(party, now),
+		queueCounts = Rules.queueCounts(book, capOf),
 		invites = invites,
 	}
 end

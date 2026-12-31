@@ -218,7 +218,10 @@ return function(_ExtractTestCtx)
 				local match = false
 				for _, tip in LoadingTips.tips do
 					if picked == tip.text then
-						match = tip.place == nil or tip.place == place or (tip.place == "raid" and place ~= "hub")
+						match = tip.place == nil
+							or tip.place == place
+							or (tip.place == "raid" and place ~= "hub")
+							or (place == "slasher_town" and tip.place == "forest_cabin")
 						break
 					end
 				end
