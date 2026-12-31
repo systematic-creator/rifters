@@ -40,6 +40,54 @@ GearSlots.Bases = table.freeze({
 	}),
 })
 
+-- OT-489 (spec 05 section 2, D224, D328): one gear system. The 12 catalog weapons are
+-- Weapon-slot bases too, beside the rolled ones above. Their ids are the ItemDb ids and never
+-- change (D15). They are valid bases for a Weapon piece; drops still roll only `Bases`.
+GearSlots.CatalogWeaponBases = table.freeze({
+	table.freeze({ id = "crowbar", name = "Crowbar" }),
+	table.freeze({ id = "nail_bat", name = "Bat with Nails" }),
+	table.freeze({ id = "machete", name = "Machete" }),
+	table.freeze({ id = "fire_axe", name = "Fire Axe" }),
+	table.freeze({ id = "sexton_spade", name = "Sexton's Spade" }),
+	table.freeze({ id = "oath_blade", name = "Oath Blade" }),
+	table.freeze({ id = "arc_cutter", name = "Arc Cutter" }),
+	table.freeze({ id = "squeak_mallet", name = "Squeak Mallet" }),
+	table.freeze({ id = "road_hook", name = "Road Hook" }),
+	table.freeze({ id = "prospectors_pick", name = "Prospector's Pick" }),
+	table.freeze({ id = "neon_baton", name = "Neon Baton" }),
+	table.freeze({ id = "ritual_dagger", name = "Ritual Dagger" }),
+})
+
+-- Catalog weapon prefixes (WeaponAffix, docs/weapon-scaling.md section 2) stay a legacy
+-- prefix list with their own values (D328 step 3): they are never rewritten as GearAffixes.
+GearSlots.LegacyPrefixes = table.freeze({
+	"keen",
+	"heavy",
+	"sturdy",
+	"searing",
+	"silent",
+	"luminous",
+	"swift",
+	"hexed",
+	"warding",
+	"notched",
+	"assay",
+	"gilded",
+})
+
+function GearSlots.isCatalogWeapon(id: any): boolean
+	for _, b in GearSlots.CatalogWeaponBases do
+		if b.id == id then
+			return true
+		end
+	end
+	return false
+end
+
+function GearSlots.isLegacyPrefix(id: any): boolean
+	return type(id) == "string" and table.find(GearSlots.LegacyPrefixes, id) ~= nil
+end
+
 export type Gear = {
 	slot: string,
 	base: string,
@@ -64,7 +112,22 @@ local function baseOf(slot: string, id: any): { id: string, name: string }?
 			return b
 		end
 	end
+	if slot == "weapon" then
+		for _, b in GearSlots.CatalogWeaponBases do
+			if b.id == id then
+				return b
+			end
+		end
+	end
 	return nil
+end
+
+-- The base a piece names ({ id, name }), rolled or catalog, or nil when the slot has none.
+function GearSlots.baseOf(slot: any, id: any): { id: string, name: string }?
+	if not GearSlots.isSlot(slot) then
+		return nil
+	end
+	return baseOf(slot, id)
 end
 
 local function pickRarity(rand: () -> number): string
