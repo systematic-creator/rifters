@@ -255,4 +255,100 @@ return function(ctx: any)
 		check(string.find(src, "MobileControls.topRightLayout(w, h", 1, true) ~= nil, "the top-right pair is placed")
 		check(string.find(src, "place(name, nil)", 1, true) ~= nil, "folded buttons are hidden")
 	end)
+
+	test("ot-575: Character and View clear the raid Settings gear, timer and status line", function()
+		local mobile = loadMobile()
+		local cluster: { string } = {}
+		for _, name in registeredActions() do
+			if mobile.classify(name) == "cluster" then
+				table.insert(cluster, name)
+			end
+		end
+		-- The gear this pair must clear: RaidHud mounts it in the raid, and
+		-- SettingsPanel places it in the HUD-scaled safe frame.
+		local raid = ctx.fs.readFile(CLIENT .. "RaidHud.luau")
+		check(string.find(raid, "SettingsPanel.mount(gui, false)", 1, true) ~= nil, "the raid mounts the Settings gear")
+		local settings = ctx.fs.readFile(CLIENT .. "SettingsPanel.luau")
+		check(
+			string.find(settings, 'Ui.button(gui, Strings.get("settings.open"), UDim2.fromOffset(44, 44)', 1, true)
+				~= nil,
+			"the Settings gear is 44x44 HUD units"
+		)
+		check(
+			string.find(settings, "gear.Position = UDim2.new(1, -8, 0, 8)", 1, true) ~= nil,
+			"the Settings gear sits 8 HUD units from the top right"
+		)
+		check(
+			string.find(settings, "gear.AnchorPoint = Vector2.new(1, 0)", 1, true) ~= nil,
+			"the Settings gear anchors at its top right"
+		)
+		-- Separation in pixels: at least `need` along one axis.
+		local function clears(a: any, b: any, need: number): boolean
+			local dx = math.max(b.x - (a.x + a.w), a.x - (b.x + b.w))
+			local dy = math.max(b.y - (a.y + a.h), a.y - (b.y + b.h))
+			return math.max(dx, dy) >= need - 1e-6
+		end
+		local screens = { { 568, 320 }, { 667, 375 }, { 844, 390 }, { 932, 430 }, { 1024, 473 }, { 1024, 768 } }
+		for _, scr in screens do
+			local w, h = scr[1], scr[2]
+			for _, userHud in { 0.75, 1, 1.25 } do
+				local hs = InputMode.hudScale(w, h, userHud, false)
+				local gear = mobile.settingsGearRect(w, hs)
+				eq(gear.x, w - 52 * hs, "gear left edge scales with the HUD")
+				eq(gear.y, 8 * hs, "gear top scales with the HUD")
+				eq(gear.w, 44 * hs, "gear width scales with the HUD")
+				eq(gear.h, 44 * hs, "gear height scales with the HUD")
+				for _, scale in { 0.75, 1, 1.25, 1.5 } do
+					for _, left in { false, true } do
+						local tag = `{w}x{h} button {scale} hud {userHud}{if left then " left" else ""}`
+						local layout = InputMode.layout(cluster, w, h, 0, scale, left)
+						local avoid: { any } = {}
+						for _, name in cluster do
+							table.insert(avoid, InputMode.rectOf(layout[name]))
+						end
+						local placed = mobile.topRightLayout(w, h, scale, avoid, hs)
+						local character, view = placed.EX_Bag, placed.EX_Camera
+						check(character ~= nil and view ~= nil, tag .. " places Character and View")
+						check(view.x > character.x, tag .. " View is right of Character")
+						local hud = InputMode.raidHudRects(cluster, w, h, "touch", scale, left, hs, 0)
+						for _, spot in { character, view } do
+							check(spot.size >= 44, tag .. " top-right buttons are at least 44 px")
+							local rect = InputMode.rectOf(spot)
+							check(
+								rect.x >= 0 and rect.y >= 0 and rect.x + rect.w <= w and rect.y + rect.h < h / 2,
+								tag .. " stays at the top right on screen"
+							)
+							check(clears(rect, gear, InputMode.Gap), tag .. " keeps 8 px from the Settings gear")
+							check(not InputMode.overlaps(rect, hud.timer), tag .. " clear of the timer")
+							-- On the 568-wide screen the centred status frame is
+							-- wider than the space beside the gear, so the status
+							-- line is checked on the wider phones.
+							if w >= 667 then
+								check(not InputMode.overlaps(rect, hud.status), tag .. " clear of the status line")
+							end
+							check(not InputMode.overlaps(rect, InputMode.jumpRect(w, h)), tag .. " clear of jump")
+							for _, name in cluster do
+								check(
+									not InputMode.overlaps(rect, InputMode.rectOf(layout[name])),
+									tag .. " clear of the cluster: " .. name
+								)
+							end
+						end
+						check(
+							clears(InputMode.rectOf(character), InputMode.rectOf(view), InputMode.Gap),
+							tag .. " Character and View keep 8 px between them"
+						)
+					end
+				end
+			end
+		end
+		-- Without a HUD scale the pair still clears the gear at HUD scale 1.
+		local placed = mobile.topRightLayout(667, 375, 1)
+		local gear = mobile.settingsGearRect(667, 1)
+		check(clears(InputMode.rectOf(placed.EX_Camera), gear, InputMode.Gap), "default HUD scale clears the gear")
+		check(clears(InputMode.rectOf(placed.EX_Bag), gear, InputMode.Gap), "Character clears the gear by default")
+		-- The wiring passes the live HUD scale through.
+		local src = ctx.fs.readFile(CLIENT .. "MobileControls.luau")
+		check(string.find(src, "Device.hudScale", 1, true) ~= nil, "the pair is placed with the live HUD scale")
+	end)
 end

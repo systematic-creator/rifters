@@ -6,7 +6,7 @@
 --
 -- D222 (spec 10, issue 2): the raid cluster holds eight action buttons. Character
 -- (EX_Bag, the raid bag that opens the Character Menu) and View (EX_Camera) sit at
--- the top right instead of in the cluster, and Vanish (EX_Vanish) folds into the
+-- the top right with the raid Settings gear instead of in the cluster, and Vanish (EX_Vanish) folds into the
 -- Skills fan -- it is cast as a skill slot there (D243) -- so its standalone touch
 -- button is hidden rather than taking a ninth cell. With all three callers
 -- registered that places 8 + 2 buttons and folds 1, so no action is left unplaced;
@@ -43,59 +43,107 @@ function MobileControls.classify(name: string): string
 	return "cluster"
 end
 
+-- The raid Settings gear in screen pixels (below the top bar): SettingsPanel
+-- mounts it at UDim2.new(1, -8, 0, 8) with anchor (1, 0) and a 44x44 size inside
+-- the HUD-scaled safe frame, so the HUD scale (Device.hudScale) scales both its
+-- size and its inset from the top-right corner. On touch the safe margin is 0.
+function MobileControls.settingsGearRect(w: number, hudScale: number): InputMode.Rect
+	local s = math.max(0.1, hudScale)
+	return { x = w - (8 + 44) * s, y = 8 * s, w = 44 * s, h = 44 * s }
+end
+
+-- Nominal top-centre raid HUD rects (InputMode.raidHudRects: timer, then the
+-- status line under it), centred on the screen at the same HUD scale.
+local function topCentreRects(w: number, hudScale: number): { InputMode.Rect }
+	local s = math.max(0.1, hudScale)
+	local timer = { x = w / 2 - 228 * s / 2, y = InputMode.Gap, w = 228 * s, h = 34 * s }
+	local status = {
+		x = w / 2 - 360 * s / 2,
+		y = timer.y + timer.h + InputMode.Gap,
+		w = 360 * s,
+		h = 24 * s,
+	}
+	return { timer, status }
+end
+
 -- Button centres for Character and View at the top right, in the same screen
 -- pixels (below the top bar) as InputMode.layout. The size follows the cluster's
 -- rule (InputMode.layout: 56 on small screens, 72 otherwise, scaled, floored at
--- MinButton), so the pair matches the cluster and never drops under 44 px. On a
--- short screen at a large button scale the cluster staircase can reach the top
--- band, so the pair then shrinks toward MinButton (the same -4 step
--- InputMode.layout takes) until it clears the avoided rects, if any are given.
+-- MinButton), so the pair matches the cluster and never drops under 44 px. The
+-- pair sits to the left of the raid Settings gear with a Gap between touch
+-- targets, clear of the top-centre HUD rects and of any avoided rects (the
+-- cluster, passed in by the caller): it shrinks toward MinButton (the same -4
+-- step InputMode.layout takes), lifts to the top margin, then drops below the
+-- gear, in that order, until it clears them.
 function MobileControls.topRightLayout(
 	w: number,
 	h: number,
 	buttonScale: number,
-	avoid: { InputMode.Rect }?
+	avoid: { InputMode.Rect }?,
+	hudScale: number?
 ): { [string]: InputMode.Button }
+	local hs = math.max(0.1, hudScale or 1)
+	local gear = MobileControls.settingsGearRect(w, hs)
+	local centre = topCentreRects(w, hs)
+	local rects: { InputMode.Rect } = {}
+	if avoid then
+		for _, rect in avoid do
+			table.insert(rects, rect)
+		end
+	end
+	for _, rect in centre do
+		table.insert(rects, rect)
+	end
 	local base = if math.min(w, h) <= 500 then 56 else 72
-	local size = math.max(InputMode.MinButton, math.floor(base * buttonScale))
+	local start = math.max(InputMode.MinButton, math.floor(base * buttonScale))
 	local gap = InputMode.Gap
-	local function build(side: number): { [string]: InputMode.Button }
+	local function build(side: number, right: number, top: number): { [string]: InputMode.Button }
 		local out: { [string]: InputMode.Button } = {}
 		for i, name in MobileControls.TopRight do
 			-- View is the rightmost button; Character sits one cell to its left.
 			local fromRight = #MobileControls.TopRight - i
 			out[name] = {
-				x = w - InputMode.Margin - gap - side / 2 - fromRight * (side + gap),
-				y = InputMode.Margin + gap + side / 2,
+				x = right - side / 2 - fromRight * (side + gap),
+				y = top + side / 2,
 				size = side,
 			}
 		end
 		return out
 	end
-	local out = build(size)
-	if avoid then
-		while size > InputMode.MinButton do
-			local clear = true
-			for _, spot in out do
-				local rect = InputMode.rectOf(spot)
-				for _, other in avoid do
-					if InputMode.overlaps(rect, other) then
-						clear = false
-						break
-					end
-				end
-				if not clear then
-					break
+	local function hits(out: { [string]: InputMode.Button }, list: { InputMode.Rect }): boolean
+		for _, spot in out do
+			local rect = InputMode.rectOf(spot)
+			for _, other in list do
+				if InputMode.overlaps(rect, other) then
+					return true
 				end
 			end
-			if clear then
-				break
-			end
-			size = math.max(InputMode.MinButton, size - 4)
-			out = build(size)
 		end
+		return false
 	end
-	return out
+	local function placed(right: number, top: number): { [string]: InputMode.Button }
+		local size = start
+		local out = build(size, right, top)
+		while size > InputMode.MinButton and hits(out, rects) do
+			size = math.max(InputMode.MinButton, size - 4)
+			out = build(size, right, top)
+		end
+		return out
+	end
+	-- Left of the gear, in its row; then lifted; then below the gear.
+	local row = placed(gear.x - gap, InputMode.Margin + gap)
+	if not hits(row, rects) then
+		return row
+	end
+	local lifted = placed(gear.x - gap, InputMode.Margin)
+	if not hits(lifted, rects) then
+		return lifted
+	end
+	local below = placed(w - InputMode.Margin - gap, gear.y + gear.h + gap)
+	if not hits(below, rects) then
+		return below
+	end
+	return row
 end
 
 -- Cluster names, in the order manage() was called. One layout covers them all, so a
@@ -124,7 +172,7 @@ function MobileControls.manage(names: { string })
 		for _, spot in layout do
 			table.insert(avoid, InputMode.rectOf(spot))
 		end
-		local topLayout = MobileControls.topRightLayout(w, h, Device.settings.buttonScale, avoid)
+		local topLayout = MobileControls.topRightLayout(w, h, Device.settings.buttonScale, avoid, Device.hudScale)
 		local show = Device.isTouch()
 		local inset = GuiService:GetGuiInset()
 		local function place(name: string, spot: InputMode.Button?)
