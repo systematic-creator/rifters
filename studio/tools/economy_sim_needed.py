@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decide whether studio/tools/pre_pr.sh should run the slow economy simulation.
+"""Decide whether studio/tools/pre_pr.sh and .github/workflows/pr-gate.yml should run the slow economy simulation.
 
     python3 studio/tools/economy_sim_needed.py [--base origin/main]
 
