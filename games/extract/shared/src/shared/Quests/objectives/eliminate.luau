@@ -1,5 +1,5 @@
 --!strict
--- ELIMINATE OBJECTIVE (OT-139, pure; docs/quests.md section 2.1). Kill N of a mob family, N of
+-- ELIMINATE OBJECTIVE (OT-139; docs/quests.md section 2.1). Kill N of a mob family, N of
 -- any mob, or knock out a named killer once. It reuses the existing kill and knockout results
 -- (MobDirector retires a killed mob, KillerAI emits a knockout life event); there is no new
 -- combat code. The server module Server/QuestObjectives/Eliminate turns those results into
@@ -60,18 +60,53 @@ function Eliminate.validTarget(c: any, mobIds: { string }, killerIds: { string }
 	return #errs == 0, errs
 end
 
+-- D284 begins with the quest rework. Leave legacy contracts and boss bars alone.
+Eliminate.TaggedMobKillsEnabled = false
+
+-- Build once, only when a tagged objective needs it. Include the mob catalog so
+-- derived tier and genre tags work alongside authored creature tags.
+local registry: any = nil
+local function matchesTag(family: any, tag: any): boolean
+	if not Eliminate.TaggedMobKillsEnabled or type(tag) ~= "string" or type(family) ~= "string" then
+		return false
+	end
+	if not registry then
+		local shared = script.Parent.Parent.Parent
+		local TagRegistry = require(shared.TagRegistry)
+		local mobs: { { id: string, genres: { string } } } = {
+			require(shared.Mobs.clockwork_chick),
+			require(shared.Mobs.dust_coyote),
+			require(shared.Mobs.glimmer),
+			require(shared.Mobs.gremlin),
+			require(shared.Mobs.hollowed),
+			require(shared.Mobs.jelly_heckler),
+			require(shared.Mobs.prospector_husk),
+			require(shared.Mobs.thornling),
+			require(shared.Mobs.training_dummy),
+		}
+		local enemies = {}
+		for _, mob in mobs do
+			enemies[mob.id] = { id = mob.id, genres = mob.genres, mob = true }
+		end
+		registry = TagRegistry.build(require(shared.TagData), { enemy = enemies })
+	end
+	return registry.has("enemy", family, tag)
+end
+
 -- The objective function QuestService registers for "eliminate": progress one event adds.
 function Eliminate.progress(c: any, event: any): number
 	if type(c) ~= "table" or type(event) ~= "table" or c.kind ~= Eliminate.Kind then
 		return 0
 	end
 	local t = c.target or {}
-	if c.variant == "mob_any" then
-		return if event.kind == "mob_kill" then 1 else 0
-	elseif c.variant == "mob_family" then
-		return if event.kind == "mob_kill" and event.family == t.family then 1 else 0
-	elseif c.variant == "killer_knockout" then
+	if c.variant == "killer_knockout" then
 		return if event.kind == "killer_knockout" and event.killer == t.killer then 1 else 0
+	end
+	if event.kind ~= "mob_kill" then
+		return 0
+	end
+	if c.variant == "mob_any" or (c.variant == "mob_family" and event.family == t.family) then
+		return if t.tag == nil or matchesTag(event.family, t.tag) then 1 else 0
 	end
 	return 0
 end
