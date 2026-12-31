@@ -7,6 +7,9 @@ local HubLayout = require(Shared:WaitForChild("HubLayout"))
 local AntiCheat = require(Framework:WaitForChild("AntiCheat"))
 local Remotes = require(Framework:WaitForChild("Remotes"))
 local Zones = require(Framework:WaitForChild("Zones"))
+-- OT-467: Personal Realm pockets sit far outside the hub; the rules give their bounds.
+local okRules, realmRules = (pcall :: any)(require, Shared:WaitForChild("PersonalRealmRules"))
+local Realm: any = if okRules and type(realmRules) == "table" then realmRules else nil
 
 local HubSafety = {}
 local running = false
@@ -19,6 +22,21 @@ function HubSafety.inVoid(position: Vector3, voidY: number?): boolean
 		or math.abs(position.Z) > HORIZONTAL_LIMIT
 end
 
+-- OT-467: true only for a player the server records as visiting their own Personal Realm
+-- (PersonalRealmService sets `ex_realm_slot` after checking ownership; it is a server attribute)
+-- and only while they are inside that pocket's bounds. Anyone else out there is still void.
+function HubSafety.inRealm(player: Player, position: Vector3): boolean
+	if not Realm or type(Realm.origin) ~= "function" or position.Y < Realm.PocketHeight / 2 then
+		return false
+	end
+	local slot = player:GetAttribute("ex_realm_slot")
+	if type(slot) ~= "number" or player:GetAttribute("ex_plot_slot") ~= slot then
+		return false
+	end
+	local x, y, z = Realm.origin(slot)
+	return (position - Vector3.new(x, y, z)).Magnitude <= Realm.LeaveRadius
+end
+
 function HubSafety.start()
 	if running then
 		return
@@ -29,7 +47,12 @@ function HubSafety.start()
 			for _, player in Players:GetPlayers() do
 				local character = player.Character
 				local root = Zones.rootOf(player)
-				if not character or not root or not HubSafety.inVoid(root.Position) then
+				if
+					not character
+					or not root
+					or not HubSafety.inVoid(root.Position)
+					or HubSafety.inRealm(player, root.Position)
+				then
 					continue
 				end
 				local humanoid = Zones.humanoidOf(player)

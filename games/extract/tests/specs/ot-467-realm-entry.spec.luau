@@ -140,6 +140,63 @@ return function(ctx: any)
 		check((route.origin.Position - ctx.roblox.Vector3.new(ox, oy, oz)).Magnitude < 0.001, "same origin")
 	end)
 
+	test("OT-467 HubSafety leaves a visitor inside their own pocket alone; everyone else is still void", function()
+		local v = ctx.roblox.Vector3
+		local layout = ctx.loadModule(SRC .. "shared/HubLayout.luau")
+		local env = {
+			game = {
+				GetService = function()
+					return {
+						WaitForChild = function()
+							return {
+								WaitForChild = function(_, key: string)
+									return key
+								end,
+							}
+						end,
+					}
+				end,
+			},
+			require = function(n: any)
+				return if n == "HubLayout" then layout elseif n == "PersonalRealmRules" then Rules else {}
+			end,
+			Vector3 = v,
+		}
+		local Safety = ctx.loadModule(ctx.GAME .. "/places/hub/src/server/HubSafety.luau", env)
+		local function player(attrs: { [string]: any }): any
+			return {
+				GetAttribute = function(_, k: string)
+					return attrs[k]
+				end,
+			}
+		end
+		local x, y, z = Rules.origin(3)
+		local inPocket = v.new(x + 10, y + 4, z + 8)
+		check(Safety.inVoid(inPocket), "a pocket is outside the hub's bounds")
+		local visitor = player({ ex_realm_slot = 3, ex_plot_slot = 3 })
+		check(Safety.inRealm(visitor, inPocket), "a recorded visitor in their own pocket is exempt")
+		local edge = v.new(x + Rules.LeaveRadius - 1, y, z)
+		check(Safety.inRealm(visitor, edge), "anywhere within the pocket's bounds")
+		check(not Safety.inRealm(visitor, v.new(x + Rules.LeaveRadius + 1, y, z)), "outside the pocket: void")
+		check(not Safety.inRealm(visitor, v.new(x, y - 200, z)), "fell far below the pocket: void")
+		check(not Safety.inRealm(visitor, v.new(0, -160, 0)), "in the hub's void: still void")
+		local other = Rules.origin(5)
+		check(not Safety.inRealm(visitor, v.new(other, y + 4, z)), "another pocket: void")
+		check(not Safety.inRealm(player({}), inPocket), "no visit recorded: void")
+		check(not Safety.inRealm(player({ ex_realm_slot = 3, ex_plot_slot = 5 }), inPocket), "not their own Realm")
+		check(not Safety.inRealm(player({ ex_realm_slot = "3", ex_plot_slot = "3" }), inPocket), "numbers only")
+		-- the loop still corrects everyone inVoid catches; only the exemption skips a player
+		local src = fs.readFile(ctx.GAME .. "/places/hub/src/server/HubSafety.luau")
+		local voidAt = src:find("not HubSafety.inVoid(root.Position)", 1, true)
+		local realmAt = src:find("or HubSafety.inRealm(player, root.Position)", 1, true)
+		check(voidAt ~= nil and realmAt ~= nil and voidAt < realmAt, "exemption checked only for void positions")
+		local service = fs.readFile(SRC .. "server/PersonalRealmService.luau")
+		check(
+			service:find('Service.InsideAttribute = "ex_realm_slot"', 1, true) ~= nil,
+			"same attribute as the service"
+		)
+	end)
+
 	test("OT-467 the server moves the character; the client only asks and renders", function()
 		local server = fs.readFile(SRC .. "server/PersonalRealmService.luau")
 		local client = fs.readFile(SRC .. "client/PersonalRealmClient.luau")
