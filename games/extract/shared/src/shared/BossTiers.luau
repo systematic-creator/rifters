@@ -15,7 +15,7 @@ export type Tier = "elite" | "boss" | "quest_boss" | "region_boss" | "mob"
 
 BossTiers.EliteHealthThreshold = 750
 BossTiers.EliteRespawnSeconds = 300
-BossTiers.SquadHealthPerExtra = 0.25
+BossTiers.SquadHealthPerExtra = 0.10
 BossTiers.MinSquadSize = 1
 BossTiers.MaxSquadSize = 4
 
@@ -101,7 +101,7 @@ function BossTiers.respawnSeconds(tier: Tier): number?
 end
 
 -- Health multiplier for the squad size. Elites, mobs and unknown tiers get
--- 1. The other tiers get +25% per extra squad member. Squad size is
+-- 1. The other tiers get +10% per extra squad member (D381). Squad size is
 -- clamped to 1 to 4, so out-of-range sizes use the nearest end.
 function BossTiers.squadHealthMultiplier(tier: Tier, squadSize: number): number
 	if tier ~= "boss" and tier ~= "quest_boss" and tier ~= "region_boss" then
