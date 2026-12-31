@@ -233,10 +233,14 @@ function MainQuestRoutes.chooseRoute(state: any, route: any): (boolean, string?,
 end
 
 -- Abandons the chosen route, dropping its progress. The player may then choose
--- another route, as long as no route step was done (chooseRoute enforces that
--- a route with a done step cannot be replaced).
+-- another route. Once any route step is done or the finale is done, abandoning
+-- is refused and the existing progress is preserved, so the route cannot be
+-- swapped by abandoning and choosing again.
 function MainQuestRoutes.abandonRoute(state: any): Progress
 	local out = cleanProgress(state)
+	if #out.routeStepsDone > 0 or out.finaleDone then
+		return out
+	end
 	out.route = nil
 	out.routeStepsDone = {}
 	out.routeProgress = 0
@@ -244,9 +248,14 @@ function MainQuestRoutes.abandonRoute(state: any): Progress
 end
 
 -- Records partial progress toward the next route step (for example a count
--- earned in a raid). Dropped when the route is abandoned or changed.
+-- earned in a raid). Dropped when the route is abandoned or changed. Progress
+-- is recorded only while the opening is done, a route is active and a route
+-- step remains; otherwise the existing progress is left unchanged.
 function MainQuestRoutes.recordRouteProgress(state: any, amount: any): Progress
 	local out = cleanProgress(state)
+	if not out.openingDone or out.route == nil or out.finaleDone or #out.routeStepsDone >= 2 then
+		return out
+	end
 	if type(amount) == "number" and amount > 0 then
 		out.routeProgress += math.floor(amount)
 	end

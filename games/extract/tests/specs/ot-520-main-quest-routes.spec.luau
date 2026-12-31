@@ -147,6 +147,75 @@ return function(ctx: any)
 		eq(Routes.nextStage(abandoned), "choose_route", "a new route can be chosen after abandoning")
 	end)
 
+	test("OT-520 route abandon: refused after a route step or the finale is done", function()
+		local state = Routes.completeOpening(Routes.newProgress("lanterns_rest_main"))
+		local _, _, chosen = Routes.chooseRoute(state, "fight")
+		local withProgress = Routes.recordRouteProgress(chosen, 2)
+		local abandoned = Routes.abandonRoute(withProgress)
+		eq(abandoned.route, nil, "abandoning before any route step still drops the route")
+		eq(abandoned.routeProgress, 0, "abandoning before any route step still drops its progress")
+
+		local _, _, stepped = Routes.completeRouteStep(chosen, 1)
+		local steppedProgress = Routes.recordRouteProgress(stepped, 3)
+		eq(steppedProgress.routeProgress, 3, "partial progress toward the next step is recorded")
+		local kept = Routes.abandonRoute(steppedProgress)
+		eq(kept.route, "fight", "abandoning after the first route step keeps the route")
+		eq(#kept.routeStepsDone, 1, "abandoning after the first route step keeps done steps")
+		eq(kept.routeStepsDone[1], 1, "the first route step stays done")
+		eq(kept.routeProgress, 3, "abandoning after the first route step keeps partial progress")
+		local switched, switchReason = Routes.chooseRoute(kept, "stealth")
+		check(not switched, "abandoning then choosing cannot switch routes after a step is done")
+		eq(switchReason, "route_locked", "reason")
+
+		local _, _, afterTwo = Routes.completeRouteStep(stepped, 2)
+		local _, _, done = Routes.completeFinale(afterTwo)
+		local keptDone = Routes.abandonRoute(done)
+		eq(keptDone.route, "fight", "abandoning after the finale keeps the route")
+		eq(#keptDone.routeStepsDone, 2, "abandoning after the finale keeps done steps")
+		eq(keptDone.finaleDone, true, "abandoning after the finale keeps the finale done")
+		eq(Routes.nextStage(keptDone), "done", "the line stays done after a refused abandon")
+
+		local finaleOnly = Routes.newProgress("lanterns_rest_main")
+		finaleOnly.openingDone = true
+		finaleOnly.route = "stealth"
+		finaleOnly.routeProgress = 4
+		finaleOnly.finaleDone = true
+		local keptFinale = Routes.abandonRoute(finaleOnly)
+		eq(keptFinale.route, "stealth", "a done finale alone refuses abandoning")
+		eq(keptFinale.routeProgress, 4, "a done finale alone keeps partial progress")
+		eq(keptFinale.finaleDone, true, "a done finale alone stays done")
+	end)
+
+	test("OT-520 route progress: only while a route step remains on an active route", function()
+		local fresh = Routes.newProgress("lanterns_rest_main")
+		eq(Routes.recordRouteProgress(fresh, 5).routeProgress, 0, "no progress before the opening")
+
+		local beforeOpening = Routes.newProgress("lanterns_rest_main")
+		beforeOpening.route = "fight"
+		beforeOpening.routeProgress = 1
+		eq(Routes.recordRouteProgress(beforeOpening, 5).routeProgress, 1, "no progress before the opening is done")
+
+		local opened = Routes.completeOpening(fresh)
+		eq(Routes.recordRouteProgress(opened, 5).routeProgress, 0, "no progress without a chosen route")
+		opened.routeProgress = 4
+		eq(Routes.recordRouteProgress(opened, 5).routeProgress, 4, "existing progress is unchanged without a route")
+
+		local _, _, chosen = Routes.chooseRoute(Routes.completeOpening(fresh), "fight")
+		eq(Routes.recordRouteProgress(chosen, 2).routeProgress, 2, "progress is recorded on an active route")
+
+		local _, _, stepped = Routes.completeRouteStep(chosen, 1)
+		eq(Routes.recordRouteProgress(stepped, 3).routeProgress, 3, "progress is recorded while a step remains")
+
+		local _, _, afterTwo = Routes.completeRouteStep(stepped, 2)
+		eq(Routes.recordRouteProgress(afterTwo, 5).routeProgress, 0, "no progress after both route steps")
+		afterTwo.routeProgress = 3
+		eq(Routes.recordRouteProgress(afterTwo, 5).routeProgress, 3, "existing progress is unchanged at the finale")
+
+		local _, _, ready = Routes.completeRouteStep(stepped, 2)
+		local _, _, done = Routes.completeFinale(ready)
+		eq(Routes.recordRouteProgress(done, 5).routeProgress, 0, "no progress after the finale is done")
+	end)
+
 	test("OT-520 each route reaches the shared finale", function()
 		for _, lineId in LINE_IDS do
 			for _, route in Routes.Routes do

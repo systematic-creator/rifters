@@ -5,7 +5,7 @@
 -- Each line has a shared opening capture step (step 1), three routes of two
 -- steps (steps 2 and 3, marked by `route`), and a shared carry-out finale
 -- (step 4, marked `finale = true`). The finale objective is shared; its reward
--- varies by route (see MainQuestRoutes.FinaleRewards, tunable). The finale
+-- varies by route (see MainQuestRoutes.finaleReward, tunable). The finale
 -- contract also names the line's once-per-profile keepsake in `keepsake`,
 -- granted once per profile and the same on every route.
 -- No step requires a time stage, an event, a rare drop or a faction rank
