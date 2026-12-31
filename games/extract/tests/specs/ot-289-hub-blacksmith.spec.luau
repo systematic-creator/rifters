@@ -171,8 +171,12 @@ return function(ctx: any)
 		local up, cost = R.upgrade(piece("common", 11), 10, 0)
 		check(up ~= nil and up.itemLevel == 12 and cost.coins > 0, "one level up")
 		-- an upgraded piece stays valid (affixes inside the new range) and never mutates the input
-		-- Epic and Legendary sit above the Smithing cap (D174) until the owner raises it
-		check(not K.allows("smithing", K.MaxXp, "epic"), "Epic is above the current Smithing cap")
+		-- OT-482 (D335): Smithing caps at 100, so Epic (60) and Legendary (85) are reachable
+		check(not K.allows("smithing", K.total(59), "epic"), "Epic needs Smithing 60")
+		check(K.allows("smithing", K.total(60), "epic"), "Epic at Smithing 60")
+		check(not K.allows("smithing", K.total(84), "legendary"), "Legendary needs Smithing 85")
+		check(K.allows("smithing", K.total(85), "legendary"), "Legendary at Smithing 85")
+		check(K.allows("smithing", K.MaxXp, "legendary"), "the Smithing cap (100) reaches Legendary")
 		local r = piece("rare", 20)
 		local before = deep(r)
 		local up2 = assert(R.upgrade(r, 40, K.MaxXp), "rare upgrade")
